@@ -1,0 +1,118 @@
+@implements IDisposable
+
+<div class="shell">
+    <header>
+        <h1>Blazor Cram</h1>
+        <span class="tag">Step 0 trial: type a component, run it</span>
+    </header>
+
+    <section class="editor">
+        <div class="bar">
+            <label for="file">File</label>
+            <input id="file" @bind="fileName" @bind:event="oninput" spellcheck="false" />
+            <button id="run" @onclick="Run" disabled="@running">@(running ? "Compiling…" : "Run  (Ctrl+Enter)")</button>
+        </div>
+        <textarea id="editor" @bind="code" @bind:event="oninput" @onkeydown="OnKey"
+                  spellcheck="false" aria-label="Code editor"></textarea>
+        <div class="status" id="status">@status</div>
+        @if (errors.Count > 0)
+        {
+            <ul class="errors">
+                @foreach (var e in errors)
+                {
+                    <li class="@(e.IsError ? "err" : "warn")">
+                        <b>@e.File line @e.Line</b> <code>@e.Id</code> @e.Message
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="preview" aria-label="Your component, running">
+        @if (component is null)
+        {
+            <p class="empty">Press Run to see your component here.</p>
+        }
+        else
+        {
+            <ErrorBoundary @key="runNumber">
+                <ChildContent>
+                    <DynamicComponent Type="component" />
+                </ChildContent>
+                <ErrorContent Context="ex">
+                    <div class="crash"><b>Your component threw an exception while running.</b><pre>@ex.GetType().Name: @ex.Message</pre></div>
+                </ErrorContent>
+            </ErrorBoundary>
+        }
+    </section>
+</div>
+
+@code {
+    string fileName = "Counter.razor";
+    string code = """
+        <h3>Count: @count</h3>
+        <button @onclick="Increment">+1</button>
+
+        @if (count > 5)
+        {
+            <p>That's a lot of clicks.</p>
+        }
+
+        @code {
+            private int count;
+            private void Increment() => count++;
+        }
+        """;
+
+    bool running;
+    string status = "";
+    int runNumber;
+    List<CompileError> errors = [];
+    Type? component;
+    LoadedCode? loaded;
+
+    async Task OnKey(KeyboardEventArgs e)
+    {
+        if (e.CtrlKey && e.Key == "Enter") await Run();
+    }
+
+    async Task Run()
+    {
+        if (running) return;
+        running = true;
+        status = "Compiling…";
+        var name = fileName.Trim();
+        if (!name.EndsWith(".razor", StringComparison.OrdinalIgnoreCase)) name += ".razor";
+        var source = code;
+
+        var result = await Task.Run(() => new SnippetCompiler().Compile([new SourceFile(name, source)]));
+        errors = result.Errors.ToList();
+        running = false;
+
+        if (!result.Success)
+        {
+            status = $"Did not compile: {errors.Count(e => e.IsError)} error(s). {result.Elapsed.TotalMilliseconds:F0} ms";
+            return;
+        }
+
+        var next = new LoadedCode(result.AssemblyBytes!);
+        var type = next.FindComponent(System.IO.Path.GetFileNameWithoutExtension(name));
+        if (type is null)
+        {
+            next.Dispose();
+            status = "Compiled, but no component was found to show.";
+            return;
+        }
+
+        var previous = loaded;
+        loaded = next;
+        component = type;
+        runNumber++;
+        status = $"Compiled and running. {result.Elapsed.TotalMilliseconds:F0} ms";
+        StateHasChanged();
+        await Task.Yield();
+        previous?.Dispose();
+    }
+
+    public void Dispose() => loaded?.Dispose();
+}

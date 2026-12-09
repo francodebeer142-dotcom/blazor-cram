@@ -1,0 +1,68 @@
+name: Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Engine tests
+        run: dotnet test tests/Cram.Engine.Tests -c Release --logger "console;verbosity=normal"
+
+      - name: Build the app
+        run: dotnet publish src/Cram.App -c Release -r win-x64 --self-contained -o out/BlazorCram
+
+      - name: The Razor compiler ships beside the app
+        shell: pwsh
+        run: |
+          if (-not (Test-Path out/BlazorCram/razor-compiler/Microsoft.CodeAnalysis.Razor.Compiler.dll)) { throw "Razor compiler missing" }
+          "{0:N0} MB" -f ((Get-ChildItem out/BlazorCram -Recurse | Measure-Object Length -Sum).Sum / 1MB)
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Drive the real app
+        shell: pwsh
+        working-directory: tests/e2e
+        run: |
+          npm install --no-audit --no-fund
+          $env:BLAZORCRAM_TEST_PORT = "9222"
+          $app = Start-Process -FilePath "$env:GITHUB_WORKSPACE/out/BlazorCram/BlazorCram.exe" -PassThru
+          try { node step0.mjs "$env:GITHUB_WORKSPACE/screenshots"; if ($LASTEXITCODE -ne 0) { throw "end-to-end failed" } }
+          finally {
+            "app still running: $(-not $app.HasExited)"; if ($app.HasExited) { "exit code: $($app.ExitCode)" }
+            Get-Process | Where-Object { $_.ProcessName -match 'BlazorCram|msedgewebview2' } | Select-Object ProcessName, Id | Format-Table | Out-String
+            $log = Join-Path $env:LOCALAPPDATA 'BlazorCram/crash.log'; if (Test-Path $log) { "--- crash.log"; Get-Content $log }
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue |
+              Where-Object { $_.ProviderName -match '\.NET Runtime|Application Error' } | Select-Object -First 3 | Format-List TimeCreated, ProviderName, Message | Out-String -Width 400
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            New-Item -ItemType Directory -Force "$env:GITHUB_WORKSPACE/screenshots" | Out-Null; $bmp.Save("$env:GITHUB_WORKSPACE/screenshots/desktop.png")
+            if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+          }
+
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
+
+      - name: The app, ready to run
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlazorCram-win-x64
+          path: out/BlazorCram
