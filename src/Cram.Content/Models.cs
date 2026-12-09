@@ -1,7 +1,10 @@
 namespace Cram.Content;
 
-/// <summary>A lesson. Body, points and gotcha hold trusted HTML written for this app.</summary>
-public sealed record Lesson(string Id, string Title, string Body, string Code, IReadOnlyList<string> Points, string Gotcha);
+/// <summary>
+/// A lesson. Body, points and gotcha hold trusted HTML written for this app. Docs is the
+/// Microsoft Learn page (for .NET 10) the lesson was checked against.
+/// </summary>
+public sealed record Lesson(string Id, string Title, string Body, string Code, IReadOnlyList<string> Points, string Gotcha, string Docs);
 
 /// <summary>A flashcard. Front and back hold trusted HTML. Id never changes once published.</summary>
 public sealed record Card(string Id, string Topic, string Front, string Back);

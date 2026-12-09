@@ -10,7 +10,8 @@
       "<code>_Imports.razor</code> adds <code>@using</code> lines to every component in its folder and below.",
       "CSS isolation: <code>Counter.razor.css</code> is scoped to that component; use <code>::deep</code> to reach child components."
     ],
-    "gotcha": "Razor HTML-encodes <code>@value</code>. To output raw HTML you need <code>(MarkupString)html</code>, which is an XSS risk with user input."
+    "gotcha": "Razor HTML-encodes <code>@value</code>. To output raw HTML you need <code>(MarkupString)html</code>, which is an XSS risk with user input.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/index?view=aspnetcore-10.0"
   },
   {
     "id": "params",
@@ -22,7 +23,8 @@
       "<code>[Parameter(CaptureUnmatchedValues = true)] Dictionary&lt;string, object&gt;</code> collects extra attributes; spread them with <code>@attributes=\"Extra\"</code>.",
       "Generic components use <code>@typeparam TItem</code>."
     ],
-    "gotcha": "Never assign to your own [Parameter] property inside the component. The parent overwrites it on its next render (analyzer warning BL0005). Copy it to a private field instead."
+    "gotcha": "Never assign to your own [Parameter] property inside the component. The parent overwrites it on its next render (analyzer warning BL0005). Copy it to a private field instead.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/index?view=aspnetcore-10.0"
   },
   {
     "id": "events",
@@ -34,7 +36,8 @@
       "In a classic <code>for</code> loop, copy the loop variable to a local first, or every lambda sees the last value.",
       "Event handlers only run in an <b>interactive</b> render mode; under static SSR they do nothing."
     ],
-    "gotcha": "Code that runs outside Blazor's sync context (a Timer, an event from a service) must call InvokeAsync(StateHasChanged), not StateHasChanged() directly."
+    "gotcha": "Code that runs outside Blazor's sync context (a Timer, an event from a service) must call InvokeAsync(StateHasChanged), not StateHasChanged() directly.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/event-handling?view=aspnetcore-10.0"
   },
   {
     "id": "bind",
@@ -46,7 +49,8 @@
       "<code>@bind:get</code> / <code>@bind:set</code> replace the manual value + onchange pattern.",
       "A binding to an <code>int</code> field that receives unparseable text reverts to the old value."
     ],
-    "gotcha": "You cannot combine @bind with your own @onchange on the same element: @bind already uses onchange. Use @bind:after instead."
+    "gotcha": "You cannot combine @bind with your own @onchange on the same element: @bind already uses onchange. Use @bind:after instead.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/data-binding?view=aspnetcore-10.0"
   },
   {
     "id": "life",
@@ -58,7 +62,8 @@
       "<code>OnAfterRender</code> does not run during prerendering or static SSR.",
       "Calling <code>StateHasChanged()</code> inside <code>OnAfterRender</code> unconditionally causes an infinite render loop."
     ],
-    "gotcha": "Load data in OnInitializedAsync, not OnAfterRenderAsync: the latter renders the page once with no data, then again."
+    "gotcha": "Load data in OnInitializedAsync, not OnAfterRenderAsync: the latter renders the page once with no data, then again.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/lifecycle?view=aspnetcore-10.0"
   },
   {
     "id": "modes",
@@ -71,7 +76,8 @@
       "A child cannot switch to a <i>different</i> interactive mode than its interactive parent.",
       "Parameters crossing from static to interactive must be serializable; a <code>RenderFragment</code> (ChildContent) cannot cross that boundary."
     ],
-    "gotcha": "Scoped services in InteractiveServer live for the whole circuit (one browser tab), not one HTTP request. In WebAssembly, scoped behaves like singleton."
+    "gotcha": "Scoped services in InteractiveServer live for the whole circuit (one browser tab), not one HTTP request. In WebAssembly, scoped behaves like singleton.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/render-modes?view=aspnetcore-10.0"
   },
   {
     "id": "di",
@@ -83,7 +89,8 @@
       "For a <code>DbContext</code> use <code>AddDbContextFactory</code> and create a short-lived context per operation; a circuit-long scoped context gets concurrency errors.",
       "Use <code>OwningComponentBase</code> to get a DI scope tied to one component."
     ],
-    "gotcha": "Injected properties are not available in the constructor. Use them from OnInitialized onward."
+    "gotcha": "Injected properties are not available in the constructor. Use them from OnInitialized onward.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/fundamentals/dependency-injection?view=aspnetcore-10.0"
   },
   {
     "id": "route",
@@ -96,7 +103,8 @@
       "In <code>Routes.razor</code>, the <code>Router</code> shows <code>RouteView</code> with a <code>DefaultLayout</code>; a page picks another with <code>@layout</code>.",
       "Static SSR pages get <b>enhanced navigation</b>: link clicks fetch and patch the page without a full reload."
     ],
-    "gotcha": "Route parameters are case-insensitive, and the same component instance is reused when only the parameter changes, so OnInitialized does not run again: react in OnParametersSet."
+    "gotcha": "Route parameters are case-insensitive, and the same component instance is reused when only the parameter changes, so OnInitialized does not run again: react in OnParametersSet.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/fundamentals/routing?view=aspnetcore-10.0"
   },
   {
     "id": "forms",
@@ -108,7 +116,8 @@
       "Static SSR forms need a <code>FormName</code> and <code>[SupplyParameterFromForm]</code>; antiforgery is required (<code>app.UseAntiforgery()</code>; <code>EditForm</code> adds the token).",
       "Use <code>OnSubmit</code> instead when you want to call <code>editContext.Validate()</code> yourself."
     ],
-    "gotcha": "Give a form either Model or EditContext, never both. And a plain <form> needs <AntiforgeryToken /> added by hand."
+    "gotcha": "Give a form either Model or EditContext, never both. And a plain <form> needs <AntiforgeryToken /> added by hand.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/forms/index?view=aspnetcore-10.0"
   },
   {
     "id": "cascade",
@@ -119,7 +128,8 @@
       "<code>IsFixed=\"true\"</code> tells Blazor the value never changes, which saves work.",
       "A cascading value does not flow across a render-mode boundary unless registered as a root-level value."
     ],
-    "gotcha": "Changing a property inside a cascaded object does not re-render subscribers; only assigning a new Value does."
+    "gotcha": "Changing a property inside a cascaded object does not re-render subscribers; only assigning a new Value does.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/cascading-values-and-parameters?view=aspnetcore-10.0"
   },
   {
     "id": "frag",
@@ -131,7 +141,8 @@
       "<code>@key</code> on repeated elements keeps the right DOM and component instance attached to the right item.",
       "<code>@ref</code> captures a component or <code>ElementReference</code> (e.g. for <code>FocusAsync()</code>)."
     ],
-    "gotcha": "Without @key, inserting at the top of a list makes Blazor reuse elements by position, so focus and component state stick to the wrong rows."
+    "gotcha": "Without @key, inserting at the top of a list makes Blazor reuse elements by position, so focus and component state stick to the wrong rows.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/templated-components?view=aspnetcore-10.0"
   },
   {
     "id": "js",
@@ -143,7 +154,8 @@
       "Dispose <code>DotNetObjectReference</code> or it leaks.",
       "On Server, a disposed circuit makes interop throw <code>JSDisconnectedException</code>; catch it in <code>DisposeAsync</code>."
     ],
-    "gotcha": "Do not let JavaScript change DOM that Blazor renders. Blazor diffs its own copy and will overwrite or break on it."
+    "gotcha": "Do not let JavaScript change DOM that Blazor renders. Blazor diffs its own copy and will overwrite or break on it.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/javascript-interoperability/index?view=aspnetcore-10.0"
   },
   {
     "id": "state",
@@ -156,7 +168,8 @@
       "<code>&lt;ErrorBoundary&gt;</code> catches render exceptions in its children and shows <code>ErrorContent</code>.",
       "<code>[StreamRendering]</code> on a static SSR page sends the shell first, then the content when async loading finishes."
     ],
-    "gotcha": "Forgetting to unsubscribe from a service event keeps the component alive (memory leak) and calls StateHasChanged on a disposed component."
+    "gotcha": "Forgetting to unsubscribe from a service event keeps the component alive (memory leak) and calls StateHasChanged on a disposed component.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/rendering?view=aspnetcore-10.0"
   },
   {
     "id": "auth",
@@ -167,7 +180,218 @@
       "Use <code>AuthorizeRouteView</code> in the router so <code>[Authorize]</code> pages are blocked.",
       "Register <code>AddCascadingAuthenticationState()</code> to supply <code>Task&lt;AuthenticationState&gt;</code>."
     ],
-    "gotcha": "In WebAssembly, every check runs in the user's browser and can be bypassed. Real authorization must happen on the server API."
+    "gotcha": "In WebAssembly, every check runs in the user's browser and can be bypassed. Real authorization must happen on the server API.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/security/index?view=aspnetcore-10.0"
+  },
+  {
+    "id": "layout",
+    "title": "Layouts & sections",
+    "body": "<p>A <b>layout</b> is a component that inherits <code>LayoutComponentBase</code> and renders the page inside it with <code>@Body</code>. Apply one with <code>@layout</code> on a page, with <code>@layout</code> in a folder's <code>_Imports.razor</code> (it covers the folder and its subfolders), or as the app default with <code>&lt;RouteView DefaultLayout=\"typeof(MainLayout)\" /&gt;</code>.</p>\n<p>Layouts can nest: a layout can itself have a <code>@layout</code>. For arbitrary content use <code>&lt;LayoutView Layout=\"typeof(ErrorLayout)\"&gt;</code>.</p>\n<p><b>Sections</b> let a page put content into a slot in the layout: the layout places <code>&lt;SectionOutlet SectionName=\"top-bar\" /&gt;</code> and a page fills it with <code>&lt;SectionContent SectionName=\"top-bar\"&gt;...&lt;/SectionContent&gt;</code> (namespace <code>Microsoft.AspNetCore.Components.Sections</code>).</p>",
+    "code": "@* MainLayout.razor *@\n@inherits LayoutComponentBase\n\n<header>\n    <SectionOutlet SectionName=\"top-bar\" />\n</header>\n<main>@Body</main>\n\n@* Counter.razor *@\n@page \"/counter\"\n<SectionContent SectionName=\"top-bar\">\n    <button @onclick=\"() => count++\">+1</button>\n</SectionContent>",
+    "points": [
+      "A page's <code>@layout</code> wins over the one from <code>_Imports.razor</code> and over <code>DefaultLayout</code>.",
+      "If several <code>SectionContent</code> components target the same section, the outlet shows the <b>last one rendered</b>.",
+      "Use <code>SectionId</code> (a static <code>object</code>) instead of <code>SectionName</code> so a name can't match by accident; a component sets one or the other, never both.",
+      "With per-page interactivity, layouts render statically: putting <code>@rendermode InteractiveServer</code> on <code>MainLayout</code> throws, because <code>@Body</code> (a <code>RenderFragment</code>) can't be serialized."
+    ],
+    "gotcha": "A layout under per-page interactivity is static: a button in MainLayout does nothing. Make the whole app interactive (render mode on Routes) or move the interactive part into its own component.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/layouts?view=aspnetcore-10.0"
+  },
+  {
+    "id": "http",
+    "title": "Calling web APIs",
+    "body": "<p>Components call web APIs with <code>HttpClient</code>. Register it in <code>Program.cs</code> (<code>builder.Services.AddHttpClient()</code>, or a named or typed client) and inject <code>HttpClient</code> or <code>IHttpClientFactory</code>.</p>\n<p>The <code>System.Net.Http.Json</code> helpers do the JSON work: <code>GetFromJsonAsync&lt;T&gt;</code>, <code>PostAsJsonAsync</code>, <code>PutAsJsonAsync</code>, and <code>ReadFromJsonAsync&lt;T&gt;</code> on a response.</p>\n<p>On WebAssembly, <code>HttpClient</code> runs on the browser's Fetch API, so the browser's rules apply: a call to another origin needs that server to allow it with <b>CORS</b>.</p>",
+    "code": "@page \"/forecast\"\n@inject HttpClient Http\n\n@if (forecasts is null)\n{\n    <p>Loading…</p>\n}\nelse\n{\n    @foreach (var f in forecasts)\n    {\n        <p>@f.Date: @f.Summary</p>\n    }\n}\n\n@code {\n    Forecast[]? forecasts;\n\n    protected override async Task OnInitializedAsync() =>\n        forecasts = await Http.GetFromJsonAsync<Forecast[]>(\"forecast\") ?? [];\n}",
+    "points": [
+      "Start the call in <code>OnInitializedAsync</code> and render a loading state while the field is null.",
+      "<code>PostAsJsonAsync</code> returns the <code>HttpResponseMessage</code>: check <code>IsSuccessStatusCode</code> or call <code>EnsureSuccessStatusCode()</code>.",
+      "To send cookies with a cross-origin call on WebAssembly, set <code>request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include)</code>.",
+      "With prerendering, the call runs on the server first and again in the browser unless the result is persisted (see <i>Render modes</i>)."
+    ],
+    "gotcha": "A browser call to another site fails with \"blocked by CORS policy\". That is the browser enforcing the other server's rules: fix it on that server, not in Blazor.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/call-web-api?view=aspnetcore-10.0"
+  },
+  {
+    "id": "grid",
+    "title": "QuickGrid",
+    "body": "<p><code>QuickGrid</code> (package <code>Microsoft.AspNetCore.Components.QuickGrid</code>) shows data in a table with sorting, paging and virtualization. Give it <b>either</b> <code>Items</code> (an <code>IQueryable&lt;T&gt;</code>) <b>or</b> <code>ItemsProvider</code> (a callback for remote data), then columns:</p>\n<ul><li><code>&lt;PropertyColumn Property=\"@(p =&gt; p.Name)\" Sortable=\"true\" /&gt;</code> shows a property, with an optional <code>Format</code>.</li><li><code>&lt;TemplateColumn&gt;</code> shows any markup; give it <code>SortBy</code> to sort it.</li></ul>\n<p>Paging: pass a <code>PaginationState</code> to the grid's <code>Pagination</code> and to a <code>&lt;Paginator State=\"...\" /&gt;</code>. For large lists, <code>Virtualize=\"true\"</code> with a fixed <code>ItemSize</code> renders only the visible rows.</p>",
+    "code": "<QuickGrid Items=\"people\" Pagination=\"pagination\">\n    <PropertyColumn Property=\"@(p => p.Name)\" Sortable=\"true\" IsDefaultSortColumn=\"true\" />\n    <PropertyColumn Property=\"@(p => p.Born)\" Format=\"yyyy-MM-dd\" Sortable=\"true\" />\n    <TemplateColumn Title=\"Actions\">\n        <button @onclick=\"() => Edit(context)\">Edit</button>\n    </TemplateColumn>\n</QuickGrid>\n<Paginator State=\"pagination\" />\n\n@code {\n    PaginationState pagination = new() { ItemsPerPage = 10 };\n    IQueryable<Person> people = Person.All.AsQueryable();\n}",
+    "points": [
+      "Sorting and paging need an interactive render mode; under static SSR the grid only renders.",
+      "<code>ItemKey</code> sets the <code>@key</code> for each row (often the primary key), so rows keep their elements when data is reloaded.",
+      "With EF Core, call <code>builder.Services.AddQuickGridEntityFrameworkAdapter()</code> so queries run asynchronously.",
+      "<code>RowClass</code> styles a row from its item; <code>HideColumnOptionsAsync()</code> closes a column's options panel."
+    ],
+    "gotcha": "Virtualize needs every row to have the same height (set ItemSize). Don't combine it with paging; use one or the other.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/quickgrid?view=aspnetcore-10.0"
+  },
+  {
+    "id": "upload",
+    "title": "File uploads",
+    "body": "<p><code>&lt;InputFile OnChange=\"Load\" /&gt;</code> lets the user pick files. Its handler gets <code>InputFileChangeEventArgs</code>: use <code>e.File</code> for one file, or <code>e.GetMultipleFiles(max)</code> with the <code>multiple</code> attribute.</p>\n<p>Each file is an <code>IBrowserFile</code> with <code>Name</code>, <code>Size</code>, <code>ContentType</code> and <code>LastModified</code>. Read it with <code>OpenReadStream(maxAllowedSize)</code>. The default limit is 500 KB (512,000 bytes): a bigger file throws unless you pass a higher limit.</p>",
+    "code": "<InputFile OnChange=\"Load\" multiple accept=\".png,.jpg\" />\n\n@code {\n    const long MaxSize = 5 * 1024 * 1024;\n\n    async Task Load(InputFileChangeEventArgs e)\n    {\n        foreach (var file in e.GetMultipleFiles(maximumFileCount: 3))\n        {\n            var path = Path.Combine(folder, Path.GetRandomFileName());\n            await using var fs = new FileStream(path, FileMode.Create);\n            await file.OpenReadStream(MaxSize).CopyToAsync(fs);\n        }\n    }\n}",
+    "points": [
+      "Copy the stream straight to its destination; don't read a whole file into a <code>MemoryStream</code> or byte array.",
+      "<code>GetMultipleFiles</code> throws if more files were picked than its maximum (10 by default).",
+      "Never trust the file's <code>Name</code> or <code>ContentType</code>: save under a name you generate, and check content on the server.",
+      "<code>accept</code> only filters the file picker; it is not a security check."
+    ],
+    "gotcha": "OpenReadStream() with no argument fails on any file over 500 KB. Pass the largest size you mean to accept.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/file-uploads?view=aspnetcore-10.0"
+  },
+  {
+    "id": "ssr",
+    "title": "Static rendering, streaming & enhanced navigation",
+    "body": "<p>In a Blazor Web App, a page with no interactive render mode is rendered on the server as plain HTML: <b>static SSR</b>. Three features make it feel live:</p>\n<ul><li><b>Streaming rendering</b>: <code>@attribute [StreamRendering]</code> sends the page at once with its placeholders, then streams the updates as <code>OnInitializedAsync</code> finishes.</li><li><b>Enhanced navigation</b>: links within the app are fetched and patched into the page instead of a full reload. Turn it off for a link or a region with <code>data-enhance-nav=\"false\"</code>.</li><li><b>Enhanced forms</b>: <code>&lt;EditForm Enhance&gt;</code> or <code>&lt;form data-enhance&gt;</code> posts without a full reload.</li></ul>",
+    "code": "@page \"/weather\"\n@attribute [StreamRendering]\n\n@if (forecasts is null)\n{\n    <p>Loading…</p>\n}\nelse\n{\n    <ul>@foreach (var f in forecasts) { <li>@f</li> }</ul>\n}\n\n@code {\n    string[]? forecasts;\n\n    protected override async Task OnInitializedAsync()\n    {\n        await Task.Delay(500);   // slow data\n        forecasts = [\"Sunny\", \"Rain\"];\n    }\n}",
+    "points": [
+      "Static SSR pages have no events: <code>@onclick</code> does nothing until the component is interactive.",
+      "Enhanced navigation can undo changes made to the page by JavaScript; mark such elements <code>data-permanent</code> to keep them.",
+      "<code>NavigationManager.Refresh()</code> reloads the current page, enhanced when possible; <code>Refresh(forceReload: true)</code> forces a full reload.",
+      "In .NET 10, <code>NavigationManager.NotFound()</code> sets a 404 and shows the router's <code>NotFoundPage</code>."
+    ],
+    "gotcha": "JavaScript that sets up the page on load runs once: after an enhanced navigation the page changed but no load event fired. Listen for Blazor's enhancedload event instead.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/fundamentals/navigation?view=aspnetcore-10.0"
+  },
+  {
+    "id": "errors",
+    "title": "Handling errors",
+    "body": "<p>An <code>&lt;ErrorBoundary&gt;</code> catches exceptions thrown by the components inside it, shows <code>ErrorContent</code> in their place, and lets the rest of the page carry on. Call <code>Recover()</code> on it (through <code>@ref</code>) to try the content again, for example after navigating.</p>\n<p>Without a boundary, an unhandled exception in an interactive server component ends the <b>circuit</b>: the page stops responding and the <code>#blazor-error-ui</code> bar appears. Turn on <code>DetailedErrors</code> only in development to see the exception in the browser.</p>",
+    "code": "<ErrorBoundary @ref=\"boundary\">\n    <ChildContent>\n        <WeatherChart />\n    </ChildContent>\n    <ErrorContent Context=\"ex\">\n        <p class=\"error\">The chart failed: @ex.Message</p>\n        <button @onclick=\"() => boundary?.Recover()\">Try again</button>\n    </ErrorContent>\n</ErrorBoundary>\n\n@code {\n    ErrorBoundary? boundary;\n}",
+    "points": [
+      "An error boundary only works where it is interactive: around a static layout it catches errors during static SSR only.",
+      "After 100 errors (its <code>MaximumErrorCount</code>) a boundary stops recovering and rethrows.",
+      "A boundary does not catch exceptions in your own event-handler code that you catch and swallow, or in work started with <code>Task.Run</code> and not awaited.",
+      "Log with an injected <code>ILogger&lt;T&gt;</code>; on the server the full exception goes to the log while the user sees a generic message."
+    ],
+    "gotcha": "Putting one ErrorBoundary around @Body in a static MainLayout does not protect interactive pages: put boundaries inside interactive components, around the parts that can fail.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/fundamentals/handle-errors?view=aspnetcore-10.0"
+  },
+  {
+    "id": "css",
+    "title": "CSS isolation",
+    "body": "<p>A file named after a component, <code>Counter.razor.css</code>, holds styles that apply <b>only to that component</b>. At build time Blazor adds an attribute like <code>b-3xxtam6d07</code> to the component's elements, rewrites each selector to require it, and bundles every component's styles into <code>{ASSEMBLY}.styles.css</code>, which the app links in its <code>&lt;head&gt;</code>.</p>\n<p>To style a child component's elements from the parent, use <code>::deep</code>: <code>.panel ::deep h1 { ... }</code>.</p>",
+    "code": "/* Parent.razor.css */\n.panel {\n    border: 1px solid #ccc;\n}\n\n/* reaches into child components rendered inside .panel */\n.panel ::deep h1 {\n    color: darkred;\n}\n\n<!-- App.razor -->\n<link rel=\"stylesheet\" href=\"@Assets[\"MyApp.styles.css\"]\" />",
+    "points": [
+      "<code>::deep</code> needs an element of the parent around the child: a scope attribute only goes on the parent's own HTML elements.",
+      "Isolation is done at build time: styles set at run time (a <code>style</code> attribute, JavaScript) are not scoped.",
+      "Turn it off for a project with <code>&lt;ScopedCssEnabled&gt;false&lt;/ScopedCssEnabled&gt;</code>; set your own scope name with <code>CssScope</code>.",
+      "A Razor class library's scoped styles are bundled too: link <code>{PACKAGE ID}.styles.css</code>, or the app's bundle imports them."
+    ],
+    "gotcha": "If none of your .razor.css styles apply, check that the {ASSEMBLY}.styles.css link is in App.razor or index.html.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/components/css-isolation?view=aspnetcore-10.0"
+  },
+  {
+    "id": "l10n",
+    "title": "Globalization & localization",
+    "body": "<p><b>Globalization</b> is showing numbers and dates in the user's culture; <b>localization</b> is translating the text. Blazor formats values with <code>CultureInfo.CurrentCulture</code> and looks up text with <code>CultureInfo.CurrentUICulture</code>.</p>\n<p>For text, call <code>builder.Services.AddLocalization()</code>, keep translations in <code>.resx</code> files (<code>Strings.resx</code>, <code>Strings.fr.resx</code>), and inject <code>IStringLocalizer&lt;T&gt;</code>: <code>@Loc[\"Greeting\"]</code>.</p>\n<p>On the server, the request localization middleware picks the culture (from a cookie or the <code>Accept-Language</code> header). On WebAssembly, the culture is set when the app starts, before it runs.</p>",
+    "code": "@inject IStringLocalizer<Greeting> Loc\n\n<h1>@Loc[\"Welcome\"]</h1>\n<p>@DateTime.Today.ToString(\"D\")</p>\n<p>@price.ToString(\"C\")</p>\n\n@code {\n    decimal price = 1234.5m;\n}",
+    "points": [
+      "An <code>@bind</code> to a number or date uses the current culture to format and parse; <code>@bind:culture</code> sets one for a single field.",
+      "<code>&lt;input type=\"date\"&gt;</code> and <code>type=\"number\"</code> always use the browser's invariant format; don't set <code>@bind:culture</code> on them.",
+      "WebAssembly loads only the app culture's globalization data; set <code>BlazorWebAssemblyLoadAllGlobalizationData</code> to load all of it.",
+      "An app that never localizes can set <code>InvariantGlobalization</code> to true for a smaller download."
+    ],
+    "gotcha": "Changing CultureInfo.CurrentCulture in one component does not change it for the app: on the server set it per request (middleware and a cookie), on WebAssembly before the app starts, then reload.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/globalization-localization?view=aspnetcore-10.0"
+  },
+  {
+    "id": "perf",
+    "title": "Rendering performance",
+    "body": "<p>Blazor re-renders a component after its events and parameter changes, then diffs the result. Most speed problems come from rendering too much:</p>\n<ul><li><b>Virtualize</b> long lists: <code>&lt;Virtualize Items=\"rows\" Context=\"row\"&gt;</code> renders only the rows in view (or use <code>ItemsProvider</code> to fetch them).</li><li><b>Skip renders</b> that change nothing by overriding <code>ShouldRender()</code>.</li><li><b>Use <code>@key</code></b> on list items so a reorder moves elements instead of rebuilding them.</li><li><b>Avoid thousands of tiny components</b>; render repeated markup inline or with a <code>RenderFragment</code>.</li></ul>",
+    "code": "<div style=\"height: 400px; overflow-y: auto\">\n    <Virtualize Items=\"people\" Context=\"person\" ItemSize=\"32\" OverscanCount=\"5\">\n        <div class=\"row\" @key=\"person.Id\">@person.Name</div>\n    </Virtualize>\n</div>\n\n@code {\n    List<Person> people = Person.LoadMany(100_000);\n}",
+    "points": [
+      "<code>Virtualize</code> defaults: <code>ItemSize</code> 50 px and <code>OverscanCount</code> 3 rows either side.",
+      "Every <code>EventCallback</code> or <code>@onclick</code> re-renders the component, even when nothing changed; implement <code>IHandleEvent</code> to opt out.",
+      "Fixed cascading values (<code>IsFixed=\"true\"</code>) stop children from subscribing to changes.",
+      "On WebAssembly, ahead-of-time compilation (<code>RunAOTCompilation</code>) speeds up CPU-heavy work at the cost of a bigger download."
+    ],
+    "gotcha": "Virtualize needs a scrolling container with a fixed height around it; in a page that grows with its content, it renders every item anyway.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/performance/rendering?view=aspnetcore-10.0"
+  },
+  {
+    "id": "signalr",
+    "title": "Real-time with SignalR",
+    "body": "<p>Interactive server components already run over a SignalR connection (the <b>circuit</b>). To push your own messages between users, such as a chat, add a <b>hub</b>: a class that inherits <code>Hub</code>, mapped with <code>app.MapHub&lt;ChatHub&gt;(\"/chathub\")</code>.</p>\n<p>A component connects with the <code>Microsoft.AspNetCore.SignalR.Client</code> package: build a <code>HubConnection</code>, register handlers with <code>On</code>, <code>StartAsync</code> it, send with <code>SendAsync</code>, and dispose it with the component.</p>",
+    "code": "@implements IAsyncDisposable\n@inject NavigationManager Navigation\n\n@code {\n    HubConnection? hub;\n    List<string> messages = [];\n\n    protected override async Task OnInitializedAsync()\n    {\n        hub = new HubConnectionBuilder()\n            .WithUrl(Navigation.ToAbsoluteUri(\"/chathub\"))\n            .Build();\n        hub.On<string, string>(\"ReceiveMessage\", (user, text) =>\n        {\n            messages.Add($\"{user}: {text}\");\n            InvokeAsync(StateHasChanged);\n        });\n        await hub.StartAsync();\n    }\n\n    public async ValueTask DisposeAsync()\n    {\n        if (hub is not null) await hub.DisposeAsync();\n    }\n}",
+    "points": [
+      "Hub messages arrive off the renderer's thread: update state, then call <code>InvokeAsync(StateHasChanged)</code>.",
+      "In the hub, <code>Clients.All.SendAsync(\"ReceiveMessage\", user, text)</code> sends to everyone connected.",
+      "A lost circuit is kept for 3 minutes (<code>DisconnectedCircuitRetentionPeriod</code>) so a reconnecting browser gets its state back; the template's <code>ReconnectModal</code> shows progress.",
+      "Each open tab of an interactive server app holds a circuit, with its state, in server memory."
+    ],
+    "gotcha": "Forgetting to dispose the HubConnection leaves a connection open for every visit to the page.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/tutorials/signalr-blazor?view=aspnetcore-10.0"
+  },
+  {
+    "id": "hybrid",
+    "title": "Blazor Hybrid",
+    "body": "<p>In a <b>Blazor Hybrid</b> app, Razor components run natively in .NET inside a desktop or mobile app, and render into an embedded web view through a local channel. There is no server and no WebAssembly: the components have full access to the device through .NET.</p>\n<p>The <code>BlazorWebView</code> control hosts them in .NET MAUI (Android, iOS, macOS, Windows), WPF and Windows Forms. It takes a host page (<code>wwwroot/index.html</code>) and the root component to show. This app, Blazor Cram, is a Blazor Hybrid app built on WPF.</p>",
+    "code": "<!-- MainWindow.xaml (WPF) -->\n<blazor:BlazorWebView HostPage=\"wwwroot\\index.html\"\n                     Services=\"{DynamicResource services}\">\n    <blazor:BlazorWebView.RootComponents>\n        <blazor:RootComponent Selector=\"#app\"\n                              ComponentType=\"{x:Type local:Main}\" />\n    </blazor:BlazorWebView.RootComponents>\n</blazor:BlazorWebView>\n\n// MainWindow.xaml.cs\nvar services = new ServiceCollection();\nservices.AddWpfBlazorWebView();\nResources.Add(\"services\", services.BuildServiceProvider());",
+    "points": [
+      "Register the control's services: <code>AddWpfBlazorWebView()</code>, <code>AddWindowsFormsBlazorWebView()</code>, or <code>AddMauiBlazorWebView()</code> in MAUI.",
+      "The web view is the platform's own: WebView2 on Windows, WKWebView on Apple platforms, Android's WebView.",
+      "Put shared components in a Razor class library to use them in a Hybrid app and a web app alike.",
+      "Links to other sites open in the system browser by default; links within the app stay in the web view."
+    ],
+    "gotcha": "Hybrid components are not sandboxed like a browser page: they run with the app's full rights, so treat anything they load from outside as untrusted.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/hybrid/index?view=aspnetcore-10.0"
+  },
+  {
+    "id": "test",
+    "title": "Testing components",
+    "body": "<p>There is no official Microsoft test framework for components; the community library <b>bUnit</b> is the usual choice, and it runs in xUnit, NUnit or MSTest. A test creates a <code>BunitContext</code>, renders a component with <code>Render&lt;T&gt;()</code>, finds elements with CSS selectors, fires events and checks the markup. No browser is involved.</p>\n<p>For whole-app tests in a real browser, use an end-to-end tool such as Playwright.</p>",
+    "code": "public class CounterTests\n{\n    [Fact]\n    public void Clicking_adds_one()\n    {\n        using var ctx = new BunitContext();\n        var cut = ctx.Render<Counter>(ps => ps.Add(p => p.Step, 2));\n\n        cut.Find(\"button\").Click();\n\n        cut.Find(\"p\").MarkupMatches(\"<p>Count: 2</p>\");\n    }\n}",
+    "points": [
+      "Register a component's services on the context: <code>ctx.Services.AddSingleton&lt;IWeather&gt;(new FakeWeather())</code>.",
+      "JavaScript interop is faked: set <code>ctx.JSInterop.Mode = JSRuntimeMode.Loose</code>, or set up each expected call.",
+      "For async rendering, wait with <code>cut.WaitForAssertion(...)</code> or <code>WaitForState(...)</code> instead of sleeping.",
+      "<code>MarkupMatches</code> compares HTML semantically: whitespace and attribute order don't matter."
+    ],
+    "gotcha": "bUnit 2 renamed TestContext to BunitContext and RenderComponent to Render; older examples online use the old names. The checks in this app use bUnit 2.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/test?view=aspnetcore-10.0"
+  },
+  {
+    "id": "security",
+    "title": "Securing interactive apps",
+    "body": "<p>In an interactive app, every event, bound value and JavaScript interop call is a request from the client, and a malicious client can send <b>anything</b>: a <code>&lt;select&gt;</code> value that wasn't in the list, text that skips client validation, an event for a button that was never shown.</p>\n<p>So: validate every event's data on the server, check authorization <b>inside</b> the handler (hiding a button is not a check), and never render user input as raw HTML with <code>MarkupString</code>.</p>",
+    "code": "@attribute [Authorize]\n@inject AuthenticationStateProvider Auth\n\n@if (isAdmin)\n{\n    <button @onclick=\"Delete\">Delete</button>\n}\n\n@code {\n    bool isAdmin;\n\n    async Task Delete()\n    {\n        // Check again here: the hidden button can still be \"clicked\".\n        var user = (await Auth.GetAuthenticationStateAsync()).User;\n        if (!user.IsInRole(\"Admin\")) return;\n        // ...\n    }\n}",
+    "points": [
+      "Events are asynchronous: several can arrive before the next render, so limits (\"at most 3\") must be enforced inside the handler.",
+      "<code>@userText</code> is HTML-encoded and safe; <code>@((MarkupString)userText)</code> is not.",
+      "Don't use <code>IHttpContextAccessor</code>/<code>HttpContext</code> in interactive components: it isn't there for the circuit's lifetime.",
+      "Forms rendered statically need antiforgery: <code>app.UseAntiforgery()</code>; <code>EditForm</code> adds the token for you."
+    ],
+    "gotcha": "Hiding a button is presentation, not security. Any handler can be invoked with any data: check rights and validate inputs inside it.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/security/interactive-server-side-rendering?view=aspnetcore-10.0"
+  },
+  {
+    "id": "identity",
+    "title": "Identity & passkeys (.NET 10)",
+    "body": "<p>ASP.NET Core Identity stores users, passwords and sign-in data. The Blazor Web App template with <b>Individual Accounts</b> (<code>dotnet new blazor -au Individual</code>) generates its account pages as Razor components: register, log in, manage the account, two-factor sign-in.</p>\n<p>New in .NET 10, that template also supports <b>passkeys</b>: sign-in with the Web Authentication API (WebAuthn), using a key held by the device or a password manager instead of a password. An existing app adds them by moving Identity's store to schema version 3 and adding a database migration.</p>",
+    "code": "// Program.cs, an existing Identity app moving to passkeys\nbuilder.Services.AddIdentityCore<ApplicationUser>(options =>\n    {\n        options.SignIn.RequireConfirmedAccount = true;\n        options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;\n    })\n    .AddEntityFrameworkStores<ApplicationDbContext>()\n    .AddSignInManager()\n    .AddDefaultTokenProviders();\n\n// then: dotnet ef migrations add AddPasskeySupport",
+    "points": [
+      "Only the Blazor Web App template has built-in passkey support in .NET 10.",
+      "A passkey is phishing-resistant: it is bound to the site's domain and the private key never leaves the authenticator.",
+      "In the template, the Identity pages render statically (static SSR) so they can set the sign-in cookie.",
+      "<code>&lt;AuthorizeView&gt;</code> and <code>[Authorize]</code> work the same whether the user signed in with a password or a passkey."
+    ],
+    "gotcha": "Identity's pages need a real HTTP request to set the cookie: they are statically rendered. Don't give them an interactive render mode.",
+    "docs": "https://learn.microsoft.com/aspnet/core/security/authentication/passkeys/blazor?view=aspnetcore-10.0"
+  },
+  {
+    "id": "deploy",
+    "title": "Publishing & hosting",
+    "body": "<p><code>dotnet publish -c Release</code> builds the app for release into <code>bin/Release/{TARGET FRAMEWORK}/publish</code>. What you host depends on the app:</p>\n<ul><li>A <b>Blazor Web App</b> is an ASP.NET Core app: host it wherever ASP.NET Core runs (a Linux or Windows server, a container, Azure App Service).</li><li>A <b>standalone Blazor WebAssembly</b> app is only static files: any static host works, such as a CDN, GitHub Pages or Azure Static Web Apps.</li></ul>\n<p>Interactive server rendering needs WebSockets and, when there are several servers, <b>session affinity</b> (sticky sessions), so each user's circuit stays on one server. Azure SignalR Service can carry the connections instead.</p>",
+    "code": "# publish\ndotnet publish -c Release\n\n# the app lives under /cram on the host: tell the router and the server\n<base href=\"/cram/\" />          <!-- App.razor or index.html -->\napp.UsePathBase(\"/cram\");        // Program.cs",
+    "points": [
+      "An app served under a sub-path needs <code>&lt;base href=\"/sub/\"&gt;</code> with a trailing slash, and on the server <code>UsePathBase</code>.",
+      "A standalone WebAssembly app on a static host needs the host to send unknown paths to <code>index.html</code>, or deep links 404.",
+      "Turn on compression for WebAssembly files: published apps include Brotli and gzip versions of their files.",
+      "Set <code>ASPNETCORE_ENVIRONMENT</code>; <code>DetailedErrors</code> and the developer exception page must stay off in production."
+    ],
+    "gotcha": "Interactive server apps behind a load balancer without sticky sessions lose their circuit as requests hop servers: users see constant reconnects.",
+    "docs": "https://learn.microsoft.com/aspnet/core/blazor/host-and-deploy/index?view=aspnetcore-10.0"
   },
   {
     "id": "net9",
@@ -181,7 +405,8 @@
       "<code>MapStaticAssets()</code> compresses and fingerprints assets at build time.",
       "Constructor injection: the constructor must be public; extra parameters need default values."
     ],
-    "gotcha": "In .NET 9 and earlier, DataAnnotationsValidator checks only top-level properties: rules on a nested object or a list item are silently skipped."
+    "gotcha": "In .NET 9 and earlier, DataAnnotationsValidator checks only top-level properties: rules on a nested object or a list item are silently skipped.",
+    "docs": "https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-9.0?view=aspnetcore-10.0"
   },
   {
     "id": "net10",
@@ -196,6 +421,7 @@
       "Circuit state is persisted when the connection is lost for a long time or the circuit is paused, as long as there is no full page reload.",
       "Nested validation: errors get paths like <code>Customer.ShippingAddress.Street</code> or <code>OrderItems[0].Description</code>."
     ],
-    "gotcha": "The validation source generator cannot see model types declared inside a .razor file: put them in .cs files. [ValidatableType] is marked experimental in .NET 10."
+    "gotcha": "The validation source generator cannot see model types declared inside a .razor file: put them in .cs files. [ValidatableType] is marked experimental in .NET 10.",
+    "docs": "https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-10.0?view=aspnetcore-10.0"
   }
 ]

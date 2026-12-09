@@ -33,6 +33,7 @@
             }
         </ul>
         <div class="gotcha"><b>Gotcha.</b> @((MarkupString)lesson.Gotcha)</div>
+        <p class="meta docs">Checked against Microsoft's documentation: <a id="docsLink" href="@lesson.Docs" target="_blank" rel="noopener">@DocsName(lesson.Docs)</a></p>
         <div class="row">
             <button class="btn" disabled="@(index == 0)" @onclick="() => Go(-1)">Previous</button>
             <button class="btn pri" id="doneL" @onclick="Done">@(Study.IsRead(lesson.Id) ? "Read ✓ — next" : "Mark read and continue")</button>
@@ -43,6 +44,9 @@
 
 @code {
     [Parameter] public string? Id { get; set; }
+
+    // "learn.microsoft.com/aspnet/core/blazor/file-uploads" from the full link.
+    static string DocsName(string url) => new Uri(url).Host + new Uri(url).AbsolutePath;
 
     Lesson lesson = default!;
     int index;
