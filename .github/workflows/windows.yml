@@ -40,7 +40,18 @@ jobs:
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222"
           $app = Start-Process -FilePath "$env:GITHUB_WORKSPACE/out/BlazorCram/BlazorCram.exe" -PassThru
           try { node step0.mjs "$env:GITHUB_WORKSPACE/screenshots"; if ($LASTEXITCODE -ne 0) { throw "end-to-end failed" } }
-          finally { if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force } }
+          finally {
+            "app still running: $(-not $app.HasExited)"; if ($app.HasExited) { "exit code: $($app.ExitCode)" }
+            Get-Process | Where-Object { $_.ProcessName -match 'BlazorCram|msedgewebview2' } | Select-Object ProcessName, Id | Format-Table | Out-String
+            $log = Join-Path $env:LOCALAPPDATA 'BlazorCram/crash.log'; if (Test-Path $log) { "--- crash.log"; Get-Content $log }
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue |
+              Where-Object { $_.ProviderName -match '\.NET Runtime|Application Error' } | Select-Object -First 3 | Format-List TimeCreated, ProviderName, Message | Out-String -Width 400
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            New-Item -ItemType Directory -Force "$env:GITHUB_WORKSPACE/screenshots" | Out-Null; $bmp.Save("$env:GITHUB_WORKSPACE/screenshots/desktop.png")
+            if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+          }
 
       - name: Screenshots
         if: always()
