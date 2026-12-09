@@ -42,7 +42,7 @@ else if (item?.Exercise is { } exercise)
     <div class="timer"><i style="width:@(LeftFraction() * 100)%"></i></div>
     <article class="card ex">
         <div class="meta">@ModeNames.Title(item.Mode) · item @(done + 1) · @passed passed so far</div>
-        <h2 tabindex="-1">@exercise.Title</h2>
+        <h2 tabindex="-1" data-ex="@exercise.Id">@exercise.Title</h2>
         @((MarkupString)exercise.Prompt)
         <ModeView Exercise="exercise" Mode="item.Mode" Round="round" OnAttempt="Attempted" />
         <div class="row">

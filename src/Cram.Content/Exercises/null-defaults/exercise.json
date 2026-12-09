@@ -1,0 +1,7 @@
+{
+  "title": "Defaults for null",
+  "topic": "comp",
+  "kind": "program",
+  "prompt": "<p>For each name print <code>Hello, NAME (LENGTH)</code>. A null name is printed as <code>guest</code> with length 0: use <code>??</code> and <code>?.</code>, not an <code>if</code>.</p>",
+  "bug": "<p>A null name is printed as an empty name.</p>"
+}

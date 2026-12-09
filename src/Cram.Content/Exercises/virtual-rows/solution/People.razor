@@ -1,0 +1,9 @@
+<div style="height: 300px; overflow-y: auto">
+    <⟦Virtualize⟧ Items="⟦people⟧" Context="person">
+        <div class="row">@person</div>
+    </Virtualize>
+</div>
+
+@code {
+    List<string> people = Enumerable.Range(1, 10_000).Select(i => $"Person {i}").ToList();
+}

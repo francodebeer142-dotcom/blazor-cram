@@ -269,16 +269,17 @@ if (phase === 'first') {
   }, fresh + learning, { timeout: 15_000 });
   await shot('15-review');
 
-  // Sprint: the first code item is FizzBuzz to type out; typed, it runs; the sprint scores it.
+  // Sprint: the first code item is one to type out; typed, it runs; the sprint scores it.
   await nav('Sprint');
   await page.click('[data-min="5"]');
   await page.waitForSelector('#typeit span');
   assert.match(await text('article .meta'), /^Type it/);
+  const first = await page.getAttribute('article h2[data-ex]', 'data-ex');
   await page.focus('#typeit');
-  await page.keyboard.type(typed(solution('fizzbuzz/solution/Program.cs')));
-  await until(() => document.querySelector('#verdict')?.textContent.startsWith('All 1 checks pass'));
+  await page.keyboard.type(typed(solution(`${first}/solution/${await text('.meta.file')}`)));
+  await until(() => /^All \d+ checks pass/.test(document.querySelector('#verdict')?.textContent ?? ''));
   await page.click('#next');
-  await page.waitForSelector('#guess'); // next: a Predict item
+  await page.waitForFunction(id => document.querySelector('article h2[data-ex]')?.dataset.ex !== id, first);
   await page.click('text=End the sprint');
   await page.waitForSelector('#sprintDone');
   assert.equal(await text('#sprintDone .result'), '1 / 1');

@@ -1,0 +1,8 @@
+{
+  "title": "A loop in markup",
+  "topic": "comp",
+  "kind": "components",
+  "preview": "Countdown",
+  "prompt": "<p>Read the component.</p>",
+  "predict": "What text does the page show?"
+}

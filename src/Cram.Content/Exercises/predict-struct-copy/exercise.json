@@ -1,0 +1,7 @@
+{
+  "title": "Changing a copied struct",
+  "topic": "state",
+  "kind": "program",
+  "prompt": "<p><code>Point</code> is a struct.</p>",
+  "predict": "What does the program print?"
+}

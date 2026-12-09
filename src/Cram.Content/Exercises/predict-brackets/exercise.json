@@ -1,0 +1,8 @@
+{
+  "title": "Content between the tags",
+  "topic": "frag",
+  "kind": "components",
+  "preview": "Page",
+  "prompt": "<p><code>Page</code> is shown.</p>",
+  "predict": "What text does the page show?"
+}

@@ -1,0 +1,7 @@
+@using System.Globalization
+
+<p>@price.ToString("C", CultureInfo.GetCultureInfo("en-US"))</p>
+
+@code {
+    decimal price = 1234.5m;
+}

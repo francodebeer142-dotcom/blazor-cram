@@ -1,0 +1,8 @@
+{
+  "title": "Changing a parameter in the child",
+  "topic": "params",
+  "kind": "components",
+  "preview": "Parent",
+  "prompt": "<p><code>Parent</code> is shown. <code>Child</code> changes its parameter when it starts.</p>",
+  "predict": "What text does the page show?"
+}

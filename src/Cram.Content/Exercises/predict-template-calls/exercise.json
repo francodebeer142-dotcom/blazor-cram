@@ -1,0 +1,8 @@
+{
+  "title": "A template called three times",
+  "topic": "frag",
+  "kind": "components",
+  "preview": "Squares",
+  "prompt": "<p>Read the component.</p>",
+  "predict": "What text does the page show?"
+}

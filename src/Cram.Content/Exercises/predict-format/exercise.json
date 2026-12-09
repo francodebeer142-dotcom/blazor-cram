@@ -1,0 +1,7 @@
+{
+  "title": "Format strings",
+  "topic": "comp",
+  "kind": "program",
+  "prompt": "<p>Read the program. The bars show where each value starts and ends.</p>",
+  "predict": "What does the program print?"
+}

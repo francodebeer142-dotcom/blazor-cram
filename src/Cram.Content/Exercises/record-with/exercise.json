@@ -1,0 +1,7 @@
+{
+  "title": "Change a record by copying it",
+  "topic": "state",
+  "kind": "program",
+  "prompt": "<p>Records are immutable. Make <code>older</code> a copy of <code>ada</code> one year older with a <code>with</code> expression, then print both.</p>",
+  "bug": "<p>The copy is not a year older.</p>"
+}

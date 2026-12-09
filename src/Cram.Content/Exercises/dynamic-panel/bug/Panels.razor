@@ -1,0 +1,10 @@
+<select @bind="choice">
+    <option>Hello</option>
+    <option>Bye</option>
+</select>
+<DynamicComponent Type="Panel" />
+
+@code {
+    string choice = "Hello";
+    Type Panel => typeof(HelloPanel);
+}

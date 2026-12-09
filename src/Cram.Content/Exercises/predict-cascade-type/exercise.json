@@ -1,0 +1,8 @@
+{
+  "title": "A cascade of the wrong type",
+  "topic": "cascade",
+  "kind": "components",
+  "preview": "Root",
+  "prompt": "<p><code>Root</code> is shown.</p>",
+  "predict": "What text does the page show?"
+}
