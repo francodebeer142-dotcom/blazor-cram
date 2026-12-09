@@ -44,8 +44,9 @@ await page.fill('#editor', counter);
 await page.click('#run');
 await page.waitForSelector('.preview h3', { timeout: 60_000 });
 console.log('status:', await page.textContent('#status'));
-for (let i = 0; i < 3; i++) await page.click('.preview button');
-assert.equal((await page.textContent('.preview h3')).trim(), 'Count: 6');
+// The app redraws a moment after each click, so wait for the text rather than read it at once.
+const heading = text => page.waitForFunction(t => document.querySelector('.preview h3')?.textContent.trim() === t, text, { timeout: 10_000 });
+for (let i = 1; i <= 3; i++) { await page.click('.preview button'); await heading(`Count: ${i * 2}`); }
 await page.screenshot({ path: `${shots}/1-counter-running.png` });
 
 // 2. A typing mistake is shown with its file, line and error code, and nothing runs.
@@ -63,7 +64,7 @@ await page.screenshot({ path: `${shots}/2-compile-error.png` });
 await page.fill('#editor', counter.replace('Add @Step', 'Plus @Step'));
 await page.click('#run');
 await page.waitForFunction(() => document.querySelector('.preview button')?.textContent.includes('Plus'));
-assert.equal((await page.textContent('.preview h3')).trim(), 'Count: 0');
+await heading('Count: 0');
 await page.screenshot({ path: `${shots}/3-rerun.png` });
 
 console.log('step 0 end-to-end: passed');
