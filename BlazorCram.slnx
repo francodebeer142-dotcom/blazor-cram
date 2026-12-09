@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cram.App/Cram.App.csproj" />
+    <Project Path="src/Cram.Engine/Cram.Engine.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cram.Engine.Tests/Cram.Engine.Tests.csproj" />
+  </Folder>
+</Solution>
