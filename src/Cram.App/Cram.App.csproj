@@ -2,7 +2,10 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- A Windows version is named so the Windows SDK projection ships with the app:
+         the WebView2 control needs Microsoft.Windows.SDK.NET and crashes on start without it. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <UseWPF>true</UseWPF>
     <!-- Lets the Windows app build on Linux and Mac too; it only runs on Windows. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
