@@ -1,0 +1,8 @@
+{
+  "title": "A star rating you can bind to",
+  "topic": "params",
+  "kind": "components",
+  "preview": "RatingPage",
+  "prompt": "<p>Make <code>Stars</code> bindable: add a <code>ValueChanged</code> parameter of type <code>EventCallback&lt;int&gt;</code> and raise it with the star's number (1 to 5) when a star is clicked. In <code>RatingPage</code>, bind it with <code>@bind-Value</code> so the <code>&lt;p&gt;</code> shows <code>Rating: N</code>.</p>",
+  "bug": "<p>Clicking any star gives a rating of 6.</p>"
+}

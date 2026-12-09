@@ -1,0 +1,8 @@
+{
+  "title": "Unsubscribe when you go",
+  "topic": "life",
+  "kind": "components",
+  "preview": "Ticker",
+  "prompt": "<p><code>Ticker</code> listens to the <code>Clock</code> service's <code>Tick</code> event and shows <code>Ticks: N</code>. Subscribe when it starts, re-render safely from the event, and unsubscribe when the component is disposed so the service does not keep it alive.</p>",
+  "bug": "<p>The component is still listening after it is gone.</p>"
+}

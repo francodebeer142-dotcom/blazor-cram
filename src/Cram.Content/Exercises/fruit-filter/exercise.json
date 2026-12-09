@@ -1,0 +1,8 @@
+{
+  "title": "Filter as you type",
+  "topic": "bind",
+  "kind": "components",
+  "preview": "Filter",
+  "prompt": "<p>Bind the box so the list filters on every keystroke (not only when focus leaves). Show each fruit whose name contains the text, ignoring case; an empty box shows all four.</p>",
+  "bug": "<p>Typing <code>ch</code> shows nothing.</p>"
+}

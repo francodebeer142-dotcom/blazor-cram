@@ -1,0 +1,8 @@
+<p>@N² = @square</p>
+
+@code {
+    [Parameter] public int N { get; set; }
+    int square;
+
+    protected override void ⟦OnParametersSet⟧() => square = ⟦N * N⟧;
+}

@@ -1,0 +1,8 @@
+<input @bind:get="text" @bind:set="SetText" />
+<p>@text</p>
+
+@code {
+    string text = "";
+
+    void SetText(string value) => text = value.ToUpperInvariant();
+}

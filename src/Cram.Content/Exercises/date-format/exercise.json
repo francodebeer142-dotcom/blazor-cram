@@ -1,0 +1,8 @@
+{
+  "title": "Bind a date",
+  "topic": "bind",
+  "kind": "components",
+  "preview": "DayPick",
+  "prompt": "<p>Bind the date box to <code>day</code> with the format <code>yyyy-MM-dd</code> (what a date input uses). The <code>&lt;p&gt;</code> shows the day of the week.</p>",
+  "bug": "<p>The box shows the date the wrong way round, and picking a date does not work.</p>"
+}

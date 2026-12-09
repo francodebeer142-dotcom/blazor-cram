@@ -1,0 +1,11 @@
+<ul>
+    @foreach (var item in items.Take(2))
+    {
+        <li>@item</li>
+    }
+</ul>
+<p>@items.Count items</p>
+
+@code {
+    List<string> items = ["Milk", "Bread", "Eggs"];
+}

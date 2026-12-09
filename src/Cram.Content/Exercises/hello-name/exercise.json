@@ -1,0 +1,8 @@
+{
+  "title": "Say hello by name",
+  "topic": "comp",
+  "kind": "components",
+  "preview": "Hello",
+  "prompt": "<p>Make <code>Hello</code> show <code>Hello, Ada!</code> in its <code>&lt;h1&gt;</code>, using the <code>name</code> field rather than typing Ada.</p>",
+  "bug": "<p>The heading shows the word <code>name</code> instead of Ada.</p>"
+}

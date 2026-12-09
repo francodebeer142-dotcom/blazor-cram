@@ -1,0 +1,19 @@
+@inject QuoteService Quotes
+
+@if (quote is null)
+{
+    <p>Loading…</p>
+}
+else
+{
+    <p>@quote</p>
+}
+
+@code {
+    string? quote;
+
+    protected override async Task ⟦OnInitializedAsync⟧()
+    {
+        quote = ⟦await Quotes.GetAsync()⟧;
+    }
+}

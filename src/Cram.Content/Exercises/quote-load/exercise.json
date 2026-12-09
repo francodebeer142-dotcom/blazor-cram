@@ -1,0 +1,8 @@
+{
+  "title": "Load data when the component starts",
+  "topic": "life",
+  "kind": "components",
+  "preview": "Quote",
+  "prompt": "<p><code>Quote</code> shows <code>Loading…</code> until it has the quote from <code>QuoteService</code>, then shows the quote. Load it once, in the lifecycle method meant for loading data.</p>",
+  "bug": "<p>The quote is fetched but the page keeps saying <code>Loading…</code>.</p>"
+}

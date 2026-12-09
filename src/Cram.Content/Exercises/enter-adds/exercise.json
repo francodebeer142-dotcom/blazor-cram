@@ -1,0 +1,8 @@
+{
+  "title": "Press Enter to add",
+  "topic": "events",
+  "kind": "components",
+  "preview": "TodoInput",
+  "prompt": "<p>In <code>TodoInput</code>, typing in the box and pressing <b>Enter</b> adds the text to the list as an <code>&lt;li&gt;</code> and empties the box. Other keys do nothing, and empty text is not added.</p>",
+  "bug": "<p>After Enter the text is still in the box.</p>"
+}

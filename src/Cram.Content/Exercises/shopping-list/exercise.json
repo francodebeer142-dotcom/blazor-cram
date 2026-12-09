@@ -1,0 +1,8 @@
+{
+  "title": "A list from a field",
+  "topic": "comp",
+  "kind": "components",
+  "preview": "Shopping",
+  "prompt": "<p>Show every item of <code>items</code> as an <code>&lt;li&gt;</code> in the <code>&lt;ul&gt;</code>, in order, and under it a <code>&lt;p&gt;</code> saying how many there are: <code>3 items</code>.</p>",
+  "bug": "<p>The last item is missing from the list.</p>"
+}
