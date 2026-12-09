@@ -1,0 +1,309 @@
+[
+  {
+    "section": "Syntax",
+    "rows": [
+      {
+        "write": "@expr / @(expr)",
+        "meaning": "Output a C# value, HTML-encoded"
+      },
+      {
+        "write": "@code { }",
+        "meaning": "Fields, properties, methods"
+      },
+      {
+        "write": "@if / @foreach / @switch",
+        "meaning": "Control flow in markup"
+      },
+      {
+        "write": "@* … *@",
+        "meaning": "Razor comment"
+      },
+      {
+        "write": "@page \"/x\"",
+        "meaning": "Make routable"
+      },
+      {
+        "write": "@layout MainLayout",
+        "meaning": "Choose a layout"
+      },
+      {
+        "write": "@inject T Name",
+        "meaning": "Inject a service"
+      },
+      {
+        "write": "@implements IDisposable",
+        "meaning": "Implement an interface"
+      },
+      {
+        "write": "@inherits Base",
+        "meaning": "Custom base class"
+      },
+      {
+        "write": "@typeparam T",
+        "meaning": "Generic component"
+      },
+      {
+        "write": "@attribute [Authorize]",
+        "meaning": "Class attribute"
+      },
+      {
+        "write": "@rendermode InteractiveServer",
+        "meaning": "Set render mode"
+      }
+    ]
+  },
+  {
+    "section": "Directive attributes",
+    "rows": [
+      {
+        "write": "@onclick=\"M\"",
+        "meaning": "Event handler"
+      },
+      {
+        "write": "@onclick:preventDefault",
+        "meaning": "Prevent default"
+      },
+      {
+        "write": "@onclick:stopPropagation",
+        "meaning": "Stop bubbling"
+      },
+      {
+        "write": "@bind=\"f\"",
+        "meaning": "Two-way bind (onchange)"
+      },
+      {
+        "write": "@bind:event=\"oninput\"",
+        "meaning": "Bind per keystroke"
+      },
+      {
+        "write": "@bind:after=\"M\"",
+        "meaning": "Run after set"
+      },
+      {
+        "write": "@bind:get / @bind:set",
+        "meaning": "Custom get/set"
+      },
+      {
+        "write": "@bind:format=\"…\"",
+        "meaning": "Date format"
+      },
+      {
+        "write": "@bind-Value=\"f\"",
+        "meaning": "Bind a component"
+      },
+      {
+        "write": "@key=\"item.Id\"",
+        "meaning": "Stable identity"
+      },
+      {
+        "write": "@ref=\"r\"",
+        "meaning": "Capture reference"
+      },
+      {
+        "write": "@attributes=\"dict\"",
+        "meaning": "Spread attributes"
+      }
+    ]
+  },
+  {
+    "section": "Lifecycle",
+    "rows": [
+      {
+        "write": "SetParametersAsync",
+        "meaning": "Parameters arrive"
+      },
+      {
+        "write": "OnInitialized{Async}",
+        "meaning": "Once on creation (twice with prerender)"
+      },
+      {
+        "write": "OnParametersSet{Async}",
+        "meaning": "After init and each new parameter set"
+      },
+      {
+        "write": "ShouldRender",
+        "meaning": "Return false to skip"
+      },
+      {
+        "write": "OnAfterRender{Async}(firstRender)",
+        "meaning": "After DOM update; JS here"
+      },
+      {
+        "write": "StateHasChanged()",
+        "meaning": "Request a render"
+      },
+      {
+        "write": "InvokeAsync(StateHasChanged)",
+        "meaning": "Render from another thread"
+      },
+      {
+        "write": "Dispose / DisposeAsync",
+        "meaning": "Clean up"
+      }
+    ]
+  },
+  {
+    "section": "Render modes",
+    "rows": [
+      {
+        "write": "(none)",
+        "meaning": "Static SSR"
+      },
+      {
+        "write": "InteractiveServer",
+        "meaning": "SignalR circuit"
+      },
+      {
+        "write": "InteractiveWebAssembly",
+        "meaning": ".NET in the browser"
+      },
+      {
+        "write": "InteractiveAuto",
+        "meaning": "Server, then WebAssembly"
+      },
+      {
+        "write": "prerender: false",
+        "meaning": "Skip prerendering"
+      },
+      {
+        "write": "AddInteractiveServerComponents()",
+        "meaning": "Services setup"
+      },
+      {
+        "write": "AddInteractiveServerRenderMode()",
+        "meaning": "Endpoint setup"
+      }
+    ]
+  },
+  {
+    "section": "Parameters",
+    "rows": [
+      {
+        "write": "[Parameter]",
+        "meaning": "From parent"
+      },
+      {
+        "write": "[EditorRequired]",
+        "meaning": "Warn if missing"
+      },
+      {
+        "write": "[CascadingParameter]",
+        "meaning": "From an ancestor"
+      },
+      {
+        "write": "[SupplyParameterFromQuery]",
+        "meaning": "From query string"
+      },
+      {
+        "write": "[SupplyParameterFromForm]",
+        "meaning": "From a posted form"
+      },
+      {
+        "write": "EventCallback<T>",
+        "meaning": "Child → parent event"
+      },
+      {
+        "write": "RenderFragment",
+        "meaning": "Markup parameter"
+      },
+      {
+        "write": "RenderFragment<T>",
+        "meaning": "Template with context"
+      }
+    ]
+  },
+  {
+    "section": "Built-in components",
+    "rows": [
+      {
+        "write": "EditForm",
+        "meaning": "Form + EditContext"
+      },
+      {
+        "write": "DataAnnotationsValidator",
+        "meaning": "Attribute validation"
+      },
+      {
+        "write": "ValidationSummary / ValidationMessage",
+        "meaning": "Show errors"
+      },
+      {
+        "write": "InputText, InputNumber, InputDate, InputSelect, InputCheckbox, InputFile",
+        "meaning": "Inputs"
+      },
+      {
+        "write": "NavLink",
+        "meaning": "Link with active class"
+      },
+      {
+        "write": "AuthorizeView",
+        "meaning": "Auth-dependent UI"
+      },
+      {
+        "write": "Virtualize",
+        "meaning": "Windowed list"
+      },
+      {
+        "write": "ErrorBoundary",
+        "meaning": "Catch render errors"
+      },
+      {
+        "write": "CascadingValue",
+        "meaning": "Provide to descendants"
+      },
+      {
+        "write": "DynamicComponent",
+        "meaning": "Render a Type"
+      },
+      {
+        "write": "SectionOutlet / SectionContent",
+        "meaning": "Fill a layout slot"
+      },
+      {
+        "write": "HeadOutlet / PageTitle / HeadContent",
+        "meaning": "Edit <head>"
+      },
+      {
+        "write": "QuickGrid",
+        "meaning": "Data grid (package)"
+      }
+    ]
+  },
+  {
+    "section": "Interop & services",
+    "rows": [
+      {
+        "write": "IJSRuntime.InvokeAsync<T>",
+        "meaning": "Call JS, get result"
+      },
+      {
+        "write": "InvokeVoidAsync",
+        "meaning": "Call JS, no result"
+      },
+      {
+        "write": "DotNetObjectReference.Create(this)",
+        "meaning": "Pass .NET to JS"
+      },
+      {
+        "write": "[JSInvokable]",
+        "meaning": "Callable from JS"
+      },
+      {
+        "write": "NavigationManager.NavigateTo",
+        "meaning": "Navigate"
+      },
+      {
+        "write": "AuthenticationStateProvider",
+        "meaning": "Current user"
+      },
+      {
+        "write": "PersistentComponentState",
+        "meaning": "Keep prerender data"
+      },
+      {
+        "write": "AddScoped / AddSingleton / AddTransient",
+        "meaning": "DI lifetimes"
+      }
+    ]
+  }
+]

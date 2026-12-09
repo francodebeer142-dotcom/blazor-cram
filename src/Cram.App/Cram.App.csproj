@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Cram.Engine\Cram.Engine.csproj" />
+    <ProjectReference Include="..\Cram.Content\Cram.Content.csproj" />
+    <ProjectReference Include="..\Cram.UI\Cram.UI.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,161 @@
+@page "/quiz"
+@implements IDisposable
+@inject StudyState Study
+@inject NavigationManager Nav
+
+<ProgressPanel />
+
+<div class="card quiz" id="quizBox">
+    @if (round is null)
+    {
+        <h2 tabindex="-1">Test yourself</h2>
+        <p>@Study.Content.Quiz.Count questions on the traps people actually hit. Each answer explains why.</p>
+        <div class="row">
+            <button class="btn pri" id="qz10" @onclick="() => Begin(10, 0)">10 questions, untimed</button>
+            <button class="btn red" id="qzCram" @onclick="() => Begin(10, 120)">Cram: 10 in 2 minutes</button>
+            <button class="btn" id="qzAll" @onclick="() => Begin(Study.Content.Quiz.Count, 0)">All @Study.Content.Quiz.Count</button>
+        </div>
+        <p class="meta">Best score so far: @Study.BestQuizPercent%</p>
+    }
+    else if (!round.Finished)
+    {
+        var q = round.Current;
+        <div class="row spread">
+            <span class="meta">Question @(round.At + 1) of @round.Items.Count · @Study.Content.TopicTitle(q.Topic)</span>
+            <span class="meta">Score @round.Score @if (round.Seconds > 0) { <b id="tleft"> · @(round.Left)s</b> }</span>
+        </div>
+        @if (round.Seconds > 0)
+        {
+            <div class="timer"><i style="width:@(round.Left * 100 / round.Seconds)%"></i></div>
+        }
+        <h2 class="q">@((MarkupString)q.Question)</h2>
+        <div class="opts">
+            @{ var order = round.Order[round.At]; }
+            @for (var shown = 0; shown < order.Length; shown++)
+            {
+                var option = order[shown];
+                <button class="opt @OptionClass(option)" disabled="@(picked is not null)" @onclick="() => Pick(option)">
+                    @((char)('A' + shown)). @((MarkupString)q.Options[option])
+                </button>
+            }
+        </div>
+        @if (picked is not null)
+        {
+            <div class="gotcha"><b>@(picked == q.Answer ? "Correct." : "Not quite.")</b> @((MarkupString)q.Why)</div>
+            <button class="btn pri" id="qNext" @onclick="NextQuestion">@(round.At + 1 < round.Items.Count ? "Next question" : "See results")</button>
+        }
+    }
+    else
+    {
+        var pct = round.Score * 100 / round.Items.Count;
+        <div class="meta">Result</div>
+        <div class="result" id="qResult">@pct%</div>
+        <p>@round.Score of @round.Items.Count correct@(round.TimedOut ? " — time ran out" : "").</p>
+        @if (round.Missed.Count > 0)
+        {
+            <h3>Review these lessons</h3>
+            <div class="row">
+                @foreach (var topic in round.Missed.Select(q => q.Topic).Distinct())
+                {
+                    <a class="btn" href="learn/@topic">@Study.Content.TopicTitle(topic)</a>
+                }
+            </div>
+        }
+        else
+        {
+            <p>No misses. Try the Cram round.</p>
+        }
+        <div class="row"><button class="btn pri" id="qAgain" @onclick="() => round = null">Another round</button></div>
+    }
+</div>
+
+@code {
+    sealed class Round(List<QuizQuestion> items, int seconds)
+    {
+        public List<QuizQuestion> Items { get; } = items;
+        public int Seconds { get; } = seconds;
+        public int Left { get; set; } = seconds;
+        public int At { get; set; }
+        public int Score { get; set; }
+        public List<QuizQuestion> Missed { get; } = [];
+        public bool Finished { get; set; }
+        public bool TimedOut { get; set; }
+        public QuizQuestion Current => Items[At];
+
+        /// <summary>The order the options are shown in, shuffled so the right answer's place gives nothing away.</summary>
+        public List<int[]> Order { get; } = items.Select(q =>
+        {
+            var order = Enumerable.Range(0, q.Options.Count).ToArray();
+            Random.Shared.Shuffle(order);
+            return order;
+        }).ToList();
+    }
+
+    Round? round;
+    int? picked;
+    CancellationTokenSource? timer;
+
+    void Begin(int count, int seconds)
+    {
+        var items = Study.Content.Quiz.ToList();
+        Random.Shared.Shuffle(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(items));
+        round = new Round(items.Take(count).ToList(), seconds);
+        picked = null;
+        StopTimer();
+        if (seconds > 0) _ = RunTimer(round);
+    }
+
+    // A timer runs outside the UI's turn, so it goes back through InvokeAsync to change the page.
+    async Task RunTimer(Round r)
+    {
+        timer = new CancellationTokenSource();
+        using var tick = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await tick.WaitForNextTickAsync(timer.Token))
+            {
+                await InvokeAsync(() =>
+                {
+                    if (r != round || r.Finished) return;
+                    r.Left--;
+                    if (r.Left <= 0) { r.TimedOut = true; Finish(); }
+                    StateHasChanged();
+                });
+                if (r.Finished) break;
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    string OptionClass(int i) => picked is null ? "" : i == round!.Current.Answer ? "right" : i == picked ? "wrong" : "";
+
+    void Pick(int i)
+    {
+        if (round is null || picked is not null) return;
+        picked = i;
+        if (i == round.Current.Answer) round.Score++;
+        else round.Missed.Add(round.Current);
+    }
+
+    void NextQuestion()
+    {
+        picked = null;
+        if (++round!.At >= round.Items.Count) Finish();
+    }
+
+    void Finish()
+    {
+        if (round is null || round.Finished) return;
+        round.Finished = true;
+        StopTimer();
+        Study.SaveQuiz(round.Score, round.Items.Count, round.Seconds > 0);
+    }
+
+    void StopTimer()
+    {
+        timer?.Cancel();
+        timer = null;
+    }
+
+    public void Dispose() => StopTimer();
+}

@@ -1,0 +1,137 @@
+@page "/cards"
+@page "/cards/{Deck}"
+@inject StudyState Study
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<ProgressPanel />
+
+<div class="row deckbar">
+    <label for="deckSel" class="meta">Deck</label>
+    <select id="deckSel" value="@deck" @onchange="ChangeDeck">
+        <option value="due">Due now (all topics)</option>
+        <option value="all">Cram: every card, shuffled</option>
+        <option value="weak">Weak: boxes 1–2</option>
+        @foreach (var l in Study.Content.Lessons)
+        {
+            <option value="@l.Id">@l.Title</option>
+        }
+    </select>
+    @if (current is not null)
+    {
+        <span class="meta" id="deckInfo">@(queue.Count + 1) left in this session</span>
+    }
+</div>
+
+<div class="card flash" id="flash" tabindex="0" @ref="flashBox" @onclick="Flip" @onkeydown="OnKey" aria-live="polite">
+    @if (current is null)
+    {
+        <div class="face q">Session finished.</div>
+        <div class="meta">Pick another deck above, or try "Cram: every card" for a full run-through.</div>
+    }
+    else
+    {
+        <div class="meta">@Study.Content.TopicTitle(current.Topic) · box @Study.State(current).Box</div>
+        <div class="face q">@((MarkupString)current.Front)</div>
+        @if (flipped)
+        {
+            <div class="face a">@((MarkupString)current.Back)</div>
+        }
+        else
+        {
+            <div class="meta">Click or press Space to show the answer</div>
+        }
+    }
+</div>
+
+<div class="row grade">
+    @if (current is null)
+    {
+        <button class="btn pri" @onclick="Start">Start this deck again</button>
+    }
+    else if (!flipped)
+    {
+        <button class="btn pri" id="show" @onclick="Flip">Show answer</button>
+    }
+    else
+    {
+        <button class="btn red" data-g="1" @onclick="() => Rate(Grade.Again)">1 · Again</button>
+        <button class="btn" data-g="2" @onclick="() => Rate(Grade.Hard)">2 · Hard</button>
+        <button class="btn pri" data-g="3" @onclick="() => Rate(Grade.Good)">3 · Good</button>
+    }
+</div>
+
+<div class="boxes">
+    @for (var b = 1; b <= Scheduler.Boxes; b++)
+    {
+        <div><b>@Study.InBox(b)</b>Box @b</div>
+    }
+</div>
+<p class="note">Space or click flips the card. After flipping: 1 = Again, 2 = Hard, 3 = Good. Cards move up five boxes; a card in box 5 comes back after 8 days. Progress is saved on this PC.</p>
+
+@code {
+    [Parameter] public string? Deck { get; set; }
+
+    string deck = "due";
+    List<Card> queue = [];
+    Card? current;
+    bool flipped;
+    ElementReference flashBox;
+    bool focusCard;
+
+    protected override void OnParametersSet()
+    {
+        deck = Deck ?? "due";
+        Start();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("cram.noSpaceScroll", flashBox);
+        if (firstRender || focusCard)
+        {
+            focusCard = false;
+            await flashBox.FocusAsync();
+        }
+    }
+
+    void ChangeDeck(ChangeEventArgs e) => Nav.NavigateTo($"cards/{e.Value}");
+
+    void Start()
+    {
+        queue = Study.Deck(deck, Random.Shared);
+        Next();
+    }
+
+    void Next()
+    {
+        current = queue.Count > 0 ? queue[0] : null;
+        if (queue.Count > 0) queue.RemoveAt(0);
+        flipped = false;
+        focusCard = true;
+    }
+
+    void Flip()
+    {
+        if (current is not null) flipped = true;
+    }
+
+    void Rate(Grade grade)
+    {
+        if (current is null || !flipped) return;
+        Study.Grade(current, grade);
+        if (grade == Grade.Again) queue.Insert(Math.Min(3, queue.Count), current);
+        Next();
+    }
+
+    void OnKey(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case " ": Flip(); break;
+            case "1": Rate(Grade.Again); break;
+            case "2": Rate(Grade.Hard); break;
+            case "3": Rate(Grade.Good); break;
+        }
+    }
+}

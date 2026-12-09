@@ -1,4 +1,5 @@
 using System.Windows;
+using Cram.Content;
 using Cram.Engine;
 using Microsoft.AspNetCore.Components.WebView;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,9 @@ public partial class MainWindow : Window
     /// </summary>
     const string TestPortVariable = "BLAZORCRAM_TEST_PORT";
 
+    /// <summary>Set only by the automated Windows check: where to keep progress.</summary>
+    const string ProgressPathVariable = "BLAZORCRAM_PROGRESS_PATH";
+
     public MainWindow()
     {
         InitializeComponent();
@@ -21,6 +25,11 @@ public partial class MainWindow : Window
 
         var services = new ServiceCollection();
         services.AddWpfBlazorWebView();
+        services.AddSingleton<ContentLibrary>();
+        services.AddSingleton(TimeProvider.System);
+        // The automated Windows check points progress at its own file; normal use keeps the default.
+        services.AddSingleton(_ => new ProgressStore(Environment.GetEnvironmentVariable(ProgressPathVariable) is { Length: > 0 } p ? p : null));
+        services.AddSingleton<StudyState>();
 #if DEBUG
         services.AddBlazorWebViewDeveloperTools();
 #endif

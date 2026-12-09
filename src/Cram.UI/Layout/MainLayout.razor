@@ -1,0 +1,17 @@
+@inherits LayoutComponentBase
+
+<div class="page">
+    <header class="top">
+        <h1>Blazor Cram</h1>
+        <nav aria-label="Sections">
+            <NavLink href="learn">Learn</NavLink>
+            <NavLink href="cards">Flashcards</NavLink>
+            <NavLink href="quiz">Quiz</NavLink>
+            <NavLink href="sheet">Cheat sheet</NavLink>
+            <NavLink href="playground">Playground</NavLink>
+        </nav>
+    </header>
+    <main>
+        @Body
+    </main>
+</div>
