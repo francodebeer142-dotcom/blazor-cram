@@ -1,0 +1,21 @@
+@inject IJSRuntime JS
+
+<pre class="code"><button class="cp" @onclick="Copy">@label</button><code>@((MarkupString)CodeHighlighter.ToHtml(Code))</code></pre>
+
+@code {
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    string label = "Copy";
+
+    async Task Copy()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", Code);
+            label = "Copied";
+        }
+        catch (JSException)
+        {
+            label = "Copy failed";
+        }
+    }
+}

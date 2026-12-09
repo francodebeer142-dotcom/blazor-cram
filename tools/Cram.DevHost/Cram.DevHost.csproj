@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Development only: serves the app's screens in a browser so they can be seen and
+       driven on Linux or Mac. Not shipped; the real app is src/Cram.App on Windows. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Cram.UI\Cram.UI.csproj" />
+  </ItemGroup>
+
+</Project>

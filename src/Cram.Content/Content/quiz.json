@@ -1,0 +1,314 @@
+[
+  {
+    "id": "bind-q1",
+    "topic": "bind",
+    "question": "By default, when does <code>@bind</code> on a text input update the field?",
+    "options": [
+      "Every keystroke",
+      "When the input loses focus (onchange)",
+      "Only on form submit",
+      "On every render"
+    ],
+    "answer": 1,
+    "why": "@bind uses onchange by default; switch to oninput with @bind:event."
+  },
+  {
+    "id": "life-q1",
+    "topic": "life",
+    "question": "A page loads data in OnInitializedAsync and the API is hit twice. Most likely cause?",
+    "options": [
+      "A bug in HttpClient",
+      "Prerendering runs OnInitializedAsync on the server and again when interactive",
+      "OnParametersSet calls it",
+      "StateHasChanged in the handler"
+    ],
+    "answer": 1,
+    "why": "Prerendering creates the component twice. Use PersistentComponentState or turn prerender off."
+  },
+  {
+    "id": "modes-q1",
+    "topic": "modes",
+    "question": "Which render mode runs .NET in the browser from the first visit?",
+    "options": [
+      "InteractiveServer",
+      "Static SSR",
+      "InteractiveWebAssembly",
+      "InteractiveAuto"
+    ],
+    "answer": 2,
+    "why": "Auto starts on Server and switches later; WebAssembly is in the browser from the start."
+  },
+  {
+    "id": "modes-q2",
+    "topic": "modes",
+    "question": "Your @onclick does nothing on a new .NET 8 page. Why?",
+    "options": [
+      "Handlers must be async",
+      "The page is static SSR with no interactive render mode",
+      "You need @bind",
+      "Buttons need type=\"button\""
+    ],
+    "answer": 1,
+    "why": "Static SSR renders HTML only. Add @rendermode InteractiveServer (or another interactive mode)."
+  },
+  {
+    "id": "di-q1",
+    "topic": "di",
+    "question": "In Blazor Server, a Scoped service lives for…",
+    "options": [
+      "One HTTP request",
+      "One component",
+      "One circuit (browser tab)",
+      "The whole app"
+    ],
+    "answer": 2,
+    "why": "The circuit is the scope in interactive server rendering."
+  },
+  {
+    "id": "di-q2",
+    "topic": "di",
+    "question": "Where is it unsafe to keep per-user data in Blazor Server?",
+    "options": [
+      "A scoped service",
+      "A singleton service",
+      "A component field",
+      "A cascading value"
+    ],
+    "answer": 1,
+    "why": "Singletons are shared across every user on the server."
+  },
+  {
+    "id": "params-q1",
+    "topic": "params",
+    "question": "A child sets its own [Parameter] in a click handler, then the value \"resets\". Why?",
+    "options": [
+      "Parameters are readonly",
+      "The parent re-renders and passes its value again",
+      "EventCallback failed",
+      "ShouldRender returned false"
+    ],
+    "answer": 1,
+    "why": "Parent renders overwrite parameters. Copy to a private field."
+  },
+  {
+    "id": "params-q2",
+    "topic": "params",
+    "question": "Why prefer EventCallback over Action for child-to-parent events?",
+    "options": [
+      "It is faster",
+      "It re-renders the parent automatically after invoking",
+      "Action is not allowed",
+      "It supports generics"
+    ],
+    "answer": 1,
+    "why": "EventCallback dispatches to the receiving component and triggers its render."
+  },
+  {
+    "id": "js-q1",
+    "topic": "js",
+    "question": "Calling JS.InvokeVoidAsync in OnInitializedAsync throws during prerender. Fix?",
+    "options": [
+      "Wrap in try/catch and ignore",
+      "Move it to OnAfterRenderAsync(firstRender)",
+      "Use a singleton IJSRuntime",
+      "Call StateHasChanged first"
+    ],
+    "answer": 1,
+    "why": "There is no browser during prerender; OnAfterRender runs only once interactive."
+  },
+  {
+    "id": "events-q1",
+    "topic": "events",
+    "question": "A System.Timers.Timer callback updates a field but the UI doesn't refresh, or throws. Fix?",
+    "options": [
+      "Call StateHasChanged()",
+      "Call InvokeAsync(StateHasChanged)",
+      "Use @bind",
+      "Make the field a Parameter"
+    ],
+    "answer": 1,
+    "why": "The callback is off Blazor's sync context; InvokeAsync marshals back onto it."
+  },
+  {
+    "id": "frag-q1",
+    "topic": "frag",
+    "question": "What does <code>@key</code> help with?",
+    "options": [
+      "CSS isolation",
+      "Preserving element/component identity across list changes",
+      "Route matching",
+      "Encryption"
+    ],
+    "answer": 1,
+    "why": "Without @key Blazor matches by position."
+  },
+  {
+    "id": "route-q1",
+    "topic": "route",
+    "question": "Navigating from /item/1 to /item/2 doesn't reload data loaded in OnInitializedAsync. Why?",
+    "options": [
+      "Routing is broken",
+      "The same instance is reused; only OnParametersSet runs again",
+      "You need forceLoad",
+      "Route params are cached"
+    ],
+    "answer": 1,
+    "why": "Load parameter-dependent data in OnParametersSetAsync."
+  },
+  {
+    "id": "forms-q1",
+    "topic": "forms",
+    "question": "Which callback fires only when the model passes validation?",
+    "options": [
+      "OnSubmit",
+      "OnValidSubmit",
+      "OnInvalidSubmit",
+      "OnChange"
+    ],
+    "answer": 1,
+    "why": "OnSubmit fires always and leaves validation to you."
+  },
+  {
+    "id": "forms-q2",
+    "topic": "forms",
+    "question": "A static SSR EditForm posts but the model is null. What is missing?",
+    "options": [
+      "DataAnnotationsValidator",
+      "[SupplyParameterFromForm] on the model property",
+      "@bind-Value",
+      "An InputText"
+    ],
+    "answer": 1,
+    "why": "Static SSR binds posted form data through [SupplyParameterFromForm] (with a FormName)."
+  },
+  {
+    "id": "cascade-q1",
+    "topic": "cascade",
+    "question": "You change <code>theme.Color</code> inside a cascaded object; children don't update. Why?",
+    "options": [
+      "CascadingValue only notifies when Value itself changes",
+      "Children need ShouldRender",
+      "Cascades are readonly",
+      "IsFixed defaults to true"
+    ],
+    "answer": 0,
+    "why": "Assign a new instance, or notify subscribers another way."
+  },
+  {
+    "id": "modes-q3",
+    "topic": "modes",
+    "question": "What cannot be passed as a parameter from a static parent to an interactive child?",
+    "options": [
+      "int",
+      "string",
+      "A RenderFragment (ChildContent)",
+      "A record"
+    ],
+    "answer": 2,
+    "why": "Parameters crossing the boundary must serialize; delegates and fragments do not."
+  },
+  {
+    "id": "state-q1",
+    "topic": "state",
+    "question": "Which component renders only visible items of a large list?",
+    "options": [
+      "QuickGrid",
+      "Virtualize",
+      "ErrorBoundary",
+      "DynamicComponent"
+    ],
+    "answer": 1,
+    "why": "Virtualize computes what is in view and renders that slice."
+  },
+  {
+    "id": "bind-q2",
+    "topic": "bind",
+    "question": "Which pair lets <code>&lt;MyInput @bind-Value=\"x\" /&gt;</code> work?",
+    "options": [
+      "Value + OnChange",
+      "Value + ValueChanged",
+      "Bind + BindChanged",
+      "Text + TextChanged"
+    ],
+    "answer": 1,
+    "why": "@bind-Value expands to Value and ValueChanged."
+  },
+  {
+    "id": "life-q2",
+    "topic": "life",
+    "question": "Calling StateHasChanged() unconditionally in OnAfterRenderAsync causes…",
+    "options": [
+      "Nothing",
+      "An infinite render loop",
+      "A compile error",
+      "A prerender skip"
+    ],
+    "answer": 1,
+    "why": "Each render triggers OnAfterRender, which triggers a render…"
+  },
+  {
+    "id": "auth-q1",
+    "topic": "auth",
+    "question": "In a WebAssembly app, where must authorization really be enforced?",
+    "options": [
+      "AuthorizeView",
+      "[Authorize] on the page",
+      "On the server API",
+      "In App.razor"
+    ],
+    "answer": 2,
+    "why": "Anything in the browser can be bypassed."
+  },
+  {
+    "id": "di-q3",
+    "topic": "di",
+    "question": "Best way to use EF Core DbContext in Blazor Server?",
+    "options": [
+      "AddDbContext scoped, one per circuit",
+      "AddDbContextFactory and a context per operation",
+      "A singleton context",
+      "Static DbContext"
+    ],
+    "answer": 1,
+    "why": "DbContext is not thread-safe and the circuit lives long."
+  },
+  {
+    "id": "js-q2",
+    "topic": "js",
+    "question": "What must you dispose to avoid leaks when passing a component to JS?",
+    "options": [
+      "IJSRuntime",
+      "DotNetObjectReference",
+      "ElementReference",
+      "NavigationManager"
+    ],
+    "answer": 1,
+    "why": "Dispose the DotNetObjectReference (and any IJSObjectReference module)."
+  },
+  {
+    "id": "comp-q1",
+    "topic": "comp",
+    "question": "What is the risk of <code>(MarkupString)userInput</code>?",
+    "options": [
+      "Slow rendering",
+      "Cross-site scripting",
+      "Compile error",
+      "None"
+    ],
+    "answer": 1,
+    "why": "MarkupString bypasses HTML encoding."
+  },
+  {
+    "id": "route-q2",
+    "topic": "route",
+    "question": "Which attribute reads <code>?page=2</code> into a property?",
+    "options": [
+      "[Parameter]",
+      "[FromQuery]",
+      "[SupplyParameterFromQuery]",
+      "[QueryString]"
+    ],
+    "answer": 2,
+    "why": "[FromQuery] is for MVC/API controllers, not components."
+  }
+]

@@ -1,0 +1,566 @@
+[
+  {
+    "id": "comp-1",
+    "topic": "comp",
+    "front": "What base class does a .razor component compile to?",
+    "back": "<code>ComponentBase</code> (a partial C# class named after the file)."
+  },
+  {
+    "id": "comp-2",
+    "topic": "comp",
+    "front": "How do you write a multi-statement C# block in markup?",
+    "back": "<code>@{ ... }</code>, or put members in <code>@code { }</code>."
+  },
+  {
+    "id": "comp-3",
+    "topic": "comp",
+    "front": "How do you render a raw HTML string?",
+    "back": "Cast it: <code>@((MarkupString)html)</code>. Unsafe with user input."
+  },
+  {
+    "id": "comp-4",
+    "topic": "comp",
+    "front": "Where does component-scoped CSS go?",
+    "back": "In <code>Name.razor.css</code> beside the component; bundled into <code>{Assembly}.styles.css</code>."
+  },
+  {
+    "id": "comp-5",
+    "topic": "comp",
+    "front": "What does <code>::deep</code> do in isolated CSS?",
+    "back": "Lets a rule reach elements rendered by child components."
+  },
+  {
+    "id": "comp-6",
+    "topic": "comp",
+    "front": "What file adds @using lines to every component in a folder?",
+    "back": "<code>_Imports.razor</code>"
+  },
+  {
+    "id": "params-1",
+    "topic": "params",
+    "front": "Which attribute exposes a property to a parent?",
+    "back": "<code>[Parameter]</code> on a public property."
+  },
+  {
+    "id": "params-2",
+    "topic": "params",
+    "front": "Why use EventCallback instead of Action?",
+    "back": "It re-renders the parent after it fires and handles async correctly."
+  },
+  {
+    "id": "params-3",
+    "topic": "params",
+    "front": "How do you accept arbitrary extra HTML attributes?",
+    "back": "<code>[Parameter(CaptureUnmatchedValues = true)] Dictionary&lt;string, object&gt;</code> spread with <code>@attributes</code>."
+  },
+  {
+    "id": "params-4",
+    "topic": "params",
+    "front": "What does [EditorRequired] enforce?",
+    "back": "Only a compile-time warning; nothing at runtime."
+  },
+  {
+    "id": "params-5",
+    "topic": "params",
+    "front": "What is BL0005 about?",
+    "back": "Setting a [Parameter] property from outside a render: it gets overwritten."
+  },
+  {
+    "id": "params-6",
+    "topic": "params",
+    "front": "How do you declare a generic component?",
+    "back": "<code>@typeparam TItem</code>"
+  },
+  {
+    "id": "events-1",
+    "topic": "events",
+    "front": "How do you stop a click bubbling up?",
+    "back": "<code>@onclick:stopPropagation</code>"
+  },
+  {
+    "id": "events-2",
+    "topic": "events",
+    "front": "How do you prevent a link's default navigation?",
+    "back": "<code>@onclick:preventDefault</code>"
+  },
+  {
+    "id": "events-3",
+    "topic": "events",
+    "front": "What arg type does @onchange / @oninput give?",
+    "back": "<code>ChangeEventArgs</code> with <code>e.Value</code>."
+  },
+  {
+    "id": "events-4",
+    "topic": "events",
+    "front": "How do you re-render from a Timer callback?",
+    "back": "<code>InvokeAsync(StateHasChanged)</code>"
+  },
+  {
+    "id": "events-5",
+    "topic": "events",
+    "front": "Do @onclick handlers run under static SSR?",
+    "back": "No. They need an interactive render mode."
+  },
+  {
+    "id": "bind-1",
+    "topic": "bind",
+    "front": "Default event for @bind on an input?",
+    "back": "<code>onchange</code> (when focus leaves)."
+  },
+  {
+    "id": "bind-2",
+    "topic": "bind",
+    "front": "How do you bind on every keystroke?",
+    "back": "<code>@bind:event=\"oninput\"</code>"
+  },
+  {
+    "id": "bind-3",
+    "topic": "bind",
+    "front": "Run code after a bound value changes?",
+    "back": "<code>@bind:after=\"Method\"</code> (.NET 7+)."
+  },
+  {
+    "id": "bind-4",
+    "topic": "bind",
+    "front": "What two parameters make @bind-Value work on a component?",
+    "back": "<code>Value</code> and <code>ValueChanged</code> (EventCallback&lt;T&gt;)."
+  },
+  {
+    "id": "bind-5",
+    "topic": "bind",
+    "front": "Format a bound date?",
+    "back": "<code>@bind:format=\"yyyy-MM-dd\"</code>"
+  },
+  {
+    "id": "life-1",
+    "topic": "life",
+    "front": "Order of the main lifecycle methods?",
+    "back": "SetParametersAsync → OnInitialized{Async} → OnParametersSet{Async} → render → OnAfterRender{Async}."
+  },
+  {
+    "id": "life-2",
+    "topic": "life",
+    "front": "Why might OnInitializedAsync run twice?",
+    "back": "Prerendering: once on the server for the HTML, again when interactive."
+  },
+  {
+    "id": "life-3",
+    "topic": "life",
+    "front": "Where is the first safe place to call JS interop?",
+    "back": "<code>OnAfterRenderAsync</code> when <code>firstRender</code> is true."
+  },
+  {
+    "id": "life-4",
+    "topic": "life",
+    "front": "How do you skip a re-render?",
+    "back": "Override <code>ShouldRender()</code> to return false."
+  },
+  {
+    "id": "life-5",
+    "topic": "life",
+    "front": "Which method runs when a route parameter changes on the same page?",
+    "back": "<code>OnParametersSet{Async}</code>; OnInitialized does not run again."
+  },
+  {
+    "id": "modes-1",
+    "topic": "modes",
+    "front": "Name the four render modes in .NET 8+.",
+    "back": "Static SSR, InteractiveServer, InteractiveWebAssembly, InteractiveAuto."
+  },
+  {
+    "id": "modes-2",
+    "topic": "modes",
+    "front": "What transport does InteractiveServer use?",
+    "back": "A SignalR connection (the circuit), usually WebSockets."
+  },
+  {
+    "id": "modes-3",
+    "topic": "modes",
+    "front": "What does InteractiveAuto do?",
+    "back": "Starts with Server, then uses WebAssembly once the runtime is downloaded and cached."
+  },
+  {
+    "id": "modes-4",
+    "topic": "modes",
+    "front": "How do you disable prerendering?",
+    "back": "<code>new InteractiveServerRenderMode(prerender: false)</code> (same for the others)."
+  },
+  {
+    "id": "modes-5",
+    "topic": "modes",
+    "front": "Where must WebAssembly components live?",
+    "back": "In the <b>.Client</b> project."
+  },
+  {
+    "id": "modes-6",
+    "topic": "modes",
+    "front": "Can a RenderFragment be passed from a static parent to an interactive child?",
+    "back": "No. It is not serializable."
+  },
+  {
+    "id": "modes-7",
+    "topic": "modes",
+    "front": "How do you make the whole app interactive?",
+    "back": "Set the render mode on <code>&lt;Routes&gt;</code> and <code>&lt;HeadOutlet&gt;</code> in App.razor."
+  },
+  {
+    "id": "di-1",
+    "topic": "di",
+    "front": "Scoped lifetime in Blazor Server means…",
+    "back": "One instance per circuit (browser tab)."
+  },
+  {
+    "id": "di-2",
+    "topic": "di",
+    "front": "Scoped lifetime in WebAssembly means…",
+    "back": "Effectively a singleton for that tab."
+  },
+  {
+    "id": "di-3",
+    "topic": "di",
+    "front": "How do you inject in a code-behind class?",
+    "back": "<code>[Inject] public T Svc { get; set; } = default!;</code>"
+  },
+  {
+    "id": "di-4",
+    "topic": "di",
+    "front": "Right way to use EF Core in Blazor Server?",
+    "back": "<code>AddDbContextFactory</code> and a short-lived context per operation."
+  },
+  {
+    "id": "route-1",
+    "topic": "route",
+    "front": "Declare a route with an int parameter.",
+    "back": "<code>@page \"/item/{Id:int}\"</code>"
+  },
+  {
+    "id": "route-2",
+    "topic": "route",
+    "front": "Catch-all route parameter syntax?",
+    "back": "<code>{*Path}</code>"
+  },
+  {
+    "id": "route-3",
+    "topic": "route",
+    "front": "Read ?sort=x from the URL?",
+    "back": "<code>[SupplyParameterFromQuery] public string? Sort { get; set; }</code>"
+  },
+  {
+    "id": "route-4",
+    "topic": "route",
+    "front": "Navigate in code?",
+    "back": "<code>NavigationManager.NavigateTo(\"/x\")</code>; add <code>forceLoad: true</code> for a full reload."
+  },
+  {
+    "id": "route-5",
+    "topic": "route",
+    "front": "Which NavLink Match makes \"/\" only active on the home page?",
+    "back": "<code>NavLinkMatch.All</code>"
+  },
+  {
+    "id": "forms-1",
+    "topic": "forms",
+    "front": "Which component applies [Required] and friends?",
+    "back": "<code>&lt;DataAnnotationsValidator /&gt;</code>"
+  },
+  {
+    "id": "forms-2",
+    "topic": "forms",
+    "front": "Show the message for one field?",
+    "back": "<code>&lt;ValidationMessage For=\"() =&gt; model.Name\" /&gt;</code>"
+  },
+  {
+    "id": "forms-3",
+    "topic": "forms",
+    "front": "Static SSR form needs which two things?",
+    "back": "A <code>FormName</code> and a <code>[SupplyParameterFromForm]</code> property (plus antiforgery)."
+  },
+  {
+    "id": "forms-4",
+    "topic": "forms",
+    "front": "Can an EditForm have both Model and EditContext?",
+    "back": "No, one or the other."
+  },
+  {
+    "id": "cascade-1",
+    "topic": "cascade",
+    "front": "Receive a cascaded value?",
+    "back": "<code>[CascadingParameter]</code>, matched by type or Name."
+  },
+  {
+    "id": "cascade-2",
+    "topic": "cascade",
+    "front": "Register a root-level cascading value (.NET 8)?",
+    "back": "<code>builder.Services.AddCascadingValue(...)</code>"
+  },
+  {
+    "id": "cascade-3",
+    "topic": "cascade",
+    "front": "What does IsFixed=\"true\" do?",
+    "back": "Tells Blazor the value never changes, so it stops tracking subscribers."
+  },
+  {
+    "id": "frag-1",
+    "topic": "frag",
+    "front": "What is ChildContent?",
+    "back": "A <code>RenderFragment</code> parameter that receives the markup between a component's tags."
+  },
+  {
+    "id": "frag-2",
+    "topic": "frag",
+    "front": "Rename a template's context variable?",
+    "back": "<code>Context=\"item\"</code> on the component or template."
+  },
+  {
+    "id": "frag-3",
+    "topic": "frag",
+    "front": "Why use @key in a loop?",
+    "back": "So elements and components stay matched to their items when the list changes."
+  },
+  {
+    "id": "frag-4",
+    "topic": "frag",
+    "front": "Get a reference to an element to focus it?",
+    "back": "<code>@ref=\"input\"</code> with <code>ElementReference</code>, then <code>input.FocusAsync()</code>."
+  },
+  {
+    "id": "js-1",
+    "topic": "js",
+    "front": "Call a void JS function?",
+    "back": "<code>JS.InvokeVoidAsync(\"fn\", args)</code>"
+  },
+  {
+    "id": "js-2",
+    "topic": "js",
+    "front": "Make a .NET method callable from JS?",
+    "back": "<code>[JSInvokable]</code> plus <code>DotNetObjectReference.Create(this)</code>."
+  },
+  {
+    "id": "js-3",
+    "topic": "js",
+    "front": "Load a collocated JS module?",
+    "back": "<code>JS.InvokeAsync&lt;IJSObjectReference&gt;(\"import\", \"./Components/X.razor.js\")</code>"
+  },
+  {
+    "id": "js-4",
+    "topic": "js",
+    "front": "Exception when interop runs after the circuit is gone?",
+    "back": "<code>JSDisconnectedException</code>"
+  },
+  {
+    "id": "state-1",
+    "topic": "state",
+    "front": "Three things that trigger a re-render?",
+    "back": "An event handler finishing, new parameters, and <code>StateHasChanged()</code>."
+  },
+  {
+    "id": "state-2",
+    "topic": "state",
+    "front": "Render only visible rows of a big list?",
+    "back": "<code>&lt;Virtualize&gt;</code>"
+  },
+  {
+    "id": "state-3",
+    "topic": "state",
+    "front": "Catch exceptions in a child subtree?",
+    "back": "<code>&lt;ErrorBoundary&gt;</code> with <code>ErrorContent</code>."
+  },
+  {
+    "id": "state-4",
+    "topic": "state",
+    "front": "Send the page shell before slow data loads (static SSR)?",
+    "back": "<code>@attribute [StreamRendering]</code>"
+  },
+  {
+    "id": "state-5",
+    "topic": "state",
+    "front": "Avoid loading data twice with prerendering?",
+    "back": "<code>PersistentComponentState</code>"
+  },
+  {
+    "id": "auth-1",
+    "topic": "auth",
+    "front": "Show content only to signed-in users?",
+    "back": "<code>&lt;AuthorizeView&gt;</code> with Authorized / NotAuthorized."
+  },
+  {
+    "id": "auth-2",
+    "topic": "auth",
+    "front": "Protect a whole page?",
+    "back": "<code>@attribute [Authorize]</code> with <code>AuthorizeRouteView</code> in the router."
+  },
+  {
+    "id": "auth-3",
+    "topic": "auth",
+    "front": "Is a WebAssembly [Authorize] check secure?",
+    "back": "No. It runs in the browser; enforce on the server API."
+  },
+  {
+    "id": "net9-1",
+    "topic": "net9",
+    "front": "What does <code>RendererInfo.Name</code> return?",
+    "back": "<code>Static</code>, <code>Server</code>, <code>WebAssembly</code> or <code>WebView</code>: where the component is running now."
+  },
+  {
+    "id": "net9-2",
+    "topic": "net9",
+    "front": "How do you disable a button until the component is interactive (.NET 9)?",
+    "back": "<code>disabled=\"@(!RendererInfo.IsInteractive)\"</code>"
+  },
+  {
+    "id": "net9-3",
+    "topic": "net9",
+    "front": "What does <code>AssignedRenderMode</code> tell you?",
+    "back": "The render mode the component was given; null when it renders statically."
+  },
+  {
+    "id": "net9-4",
+    "topic": "net9",
+    "front": "Keep one page static SSR in a globally interactive app?",
+    "back": "<code>@attribute [ExcludeFromInteractiveRouting]</code> on the page."
+  },
+  {
+    "id": "net9-5",
+    "topic": "net9",
+    "front": "What happens when you navigate to an [ExcludeFromInteractiveRouting] page?",
+    "back": "A full page reload, so it renders as static SSR."
+  },
+  {
+    "id": "net9-6",
+    "topic": "net9",
+    "front": "What does App.razor call to pick the render mode per page with [ExcludeFromInteractiveRouting]?",
+    "back": "<code>HttpContext.AcceptsInteractiveRouting()</code>"
+  },
+  {
+    "id": "net9-7",
+    "topic": "net9",
+    "front": "What replaces <code>UseStaticFiles</code> for build-time assets in .NET 9?",
+    "back": "<code>app.MapStaticAssets()</code>: build-time compression and fingerprinting."
+  },
+  {
+    "id": "net9-8",
+    "topic": "net9",
+    "front": "How do you write a fingerprinted asset URL in App.razor?",
+    "back": "<code>@Assets[\"app.css\"]</code>"
+  },
+  {
+    "id": "net9-9",
+    "topic": "net9",
+    "front": "How do you use constructor injection in a component?",
+    "back": "A primary constructor on the code-behind: <code>public partial class X(NavigationManager nav)</code>."
+  },
+  {
+    "id": "net9-10",
+    "topic": "net9",
+    "front": "Rules for an injected component constructor?",
+    "back": "It must be public, and extra parameters that DI cannot supply need default values."
+  },
+  {
+    "id": "net9-11",
+    "topic": "net9",
+    "front": "Does DataAnnotationsValidator check nested objects in .NET 9?",
+    "back": "No. Only top-level properties; nested objects and list items are skipped."
+  },
+  {
+    "id": "net10-1",
+    "topic": "net10",
+    "front": "What does <code>[PersistentState]</code> do?",
+    "back": "Persists a property during prerendering and restores it on the interactive render, so data is not loaded twice."
+  },
+  {
+    "id": "net10-2",
+    "topic": "net10",
+    "front": "Which properties can take [PersistentState]?",
+    "back": "Public properties of components and services."
+  },
+  {
+    "id": "net10-3",
+    "topic": "net10",
+    "front": "Typical load pattern with [PersistentState]?",
+    "back": "<code>Movies ??= await Api.GetMoviesAsync();</code> in OnInitializedAsync."
+  },
+  {
+    "id": "net10-4",
+    "topic": "net10",
+    "front": "What does <code>AllowUpdates</code> on [PersistentState] allow?",
+    "back": "Enhanced navigation can update the persisted value."
+  },
+  {
+    "id": "net10-5",
+    "topic": "net10",
+    "front": "What is <code>RestoreBehavior</code> for?",
+    "back": "Choosing when not to restore state, for example skipping it after reconnection."
+  },
+  {
+    "id": "net10-6",
+    "topic": "net10",
+    "front": "How does a page show the not-found page in .NET 10?",
+    "back": "Call <code>NavigationManager.NotFound()</code>."
+  },
+  {
+    "id": "net10-7",
+    "topic": "net10",
+    "front": "How do you tell the Router which page is the not-found page?",
+    "back": "<code>NotFoundPage=\"typeof(Pages.NotFound)\"</code> on <code>&lt;Router&gt;</code>."
+  },
+  {
+    "id": "net10-8",
+    "topic": "net10",
+    "front": "Is the Router's <code>&lt;NotFound&gt;</code> fragment still supported in .NET 10?",
+    "back": "No. Use the NotFoundPage parameter."
+  },
+  {
+    "id": "net10-9",
+    "topic": "net10",
+    "front": "What is ReconnectModal?",
+    "back": "A template component, with collocated CSS and JS, shown while reconnecting; it adds no inline styles, so it suits a strict CSP."
+  },
+  {
+    "id": "net10-10",
+    "topic": "net10",
+    "front": "What is circuit state persistence?",
+    "back": "A server circuit's state is saved when the connection is lost for a long time or paused, and restored, unless the page fully reloads."
+  },
+  {
+    "id": "net10-11",
+    "topic": "net10",
+    "front": "JavaScript calls to pause and resume a circuit?",
+    "back": "<code>Blazor.pause()</code> and <code>Blazor.resume()</code>"
+  },
+  {
+    "id": "net10-12",
+    "topic": "net10",
+    "front": "Two steps to turn on nested form validation?",
+    "back": "<code>builder.Services.AddValidation()</code> and <code>[ValidatableType]</code> on the root model."
+  },
+  {
+    "id": "net10-13",
+    "topic": "net10",
+    "front": "Does every nested model type need [ValidatableType]?",
+    "back": "No, only the root; the rest are found automatically."
+  },
+  {
+    "id": "net10-14",
+    "topic": "net10",
+    "front": "Where must validated model types be declared?",
+    "back": "In .cs files; the source generator cannot see types declared in .razor files."
+  },
+  {
+    "id": "net10-15",
+    "topic": "net10",
+    "front": "What does a nested validation error path look like?",
+    "back": "<code>Customer.ShippingAddress.Street</code> or <code>OrderItems[0].Description</code>"
+  },
+  {
+    "id": "net10-16",
+    "topic": "net10",
+    "front": "Is [ValidatableType] stable in .NET 10?",
+    "back": "No, it is marked experimental."
+  },
+  {
+    "id": "net10-17",
+    "topic": "net10",
+    "front": "Use ObjectGraphDataAnnotationsValidator on .NET 10?",
+    "back": "No longer recommended; use AddValidation with [ValidatableType]."
+  }
+]

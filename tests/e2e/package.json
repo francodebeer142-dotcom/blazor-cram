@@ -2,6 +2,6 @@
   "name": "blazor-cram-e2e",
   "private": true,
   "type": "module",
-  "scripts": { "step0": "node step0.mjs" },
+  "scripts": { "first": "node app.mjs first", "second": "node app.mjs second" },
   "dependencies": { "playwright-core": "1.57.0" }
 }

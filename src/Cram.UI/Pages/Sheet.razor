@@ -1,0 +1,38 @@
+@page "/sheet"
+@inject StudyState Study
+
+<div class="row">
+    <input type="search" id="q" placeholder="Search the cheat sheet" aria-label="Search the cheat sheet"
+           @bind="filter" @bind:event="oninput" />
+</div>
+
+@if (!Sections.Any())
+{
+    <p class="meta">Nothing matches "@filter".</p>
+}
+@foreach (var (section, rows) in Sections)
+{
+    <h3 class="sec">@section</h3>
+    <table>
+        <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+        <tbody>
+            @foreach (var row in rows)
+            {
+                <tr><td><code>@row.Write</code></td><td>@row.Meaning</td></tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    string filter = "";
+
+    IEnumerable<(string Section, List<CheatRow> Rows)> Sections =>
+        Study.Content.CheatSheet
+            .Select(s => (s.Section, s.Rows.Where(r => Matches(s.Section, r)).ToList()))
+            .Where(s => s.Item2.Count > 0);
+
+    bool Matches(string section, CheatRow row) =>
+        string.IsNullOrWhiteSpace(filter) ||
+        $"{row.Write} {row.Meaning} {section}".Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase);
+}

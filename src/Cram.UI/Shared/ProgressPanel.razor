@@ -1,0 +1,28 @@
+@implements IDisposable
+@inject StudyState Study
+@inject NavigationManager Nav
+
+<div class="console">
+    <div class="readout">
+        <div class="label">Cards due now</div>
+        <div class="big" id="dueBig">@Study.DueCount <small>/ @Study.Content.Cards.Count</small></div>
+        <p>@Study.Mastered cards in box 4 or 5 · @Study.LessonsRead of @Study.Content.Lessons.Count lessons read · best quiz @Study.BestQuizPercent%</p>
+    </div>
+    <div class="strips" aria-label="Progress by topic">
+        @foreach (var lesson in Study.Content.Lessons)
+        {
+            var pct = Study.TopicPercent(lesson.Id);
+            <button class="strip" @onclick='() => Nav.NavigateTo($"learn/{lesson.Id}")'>
+                <span>@lesson.Title</span>
+                <span class="bar"><i class="@(pct == 100 ? "full" : "")" style="width:@(pct)%"></i></span>
+                <span>@pct%</span>
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized() => Study.Changed += Refresh;
+    void Refresh() => InvokeAsync(StateHasChanged);
+    public void Dispose() => Study.Changed -= Refresh;
+}

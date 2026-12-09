@@ -1,0 +1,201 @@
+[
+  {
+    "id": "comp",
+    "title": "Components & Razor",
+    "body": "<p>A Blazor app is a tree of <b>components</b>: <code>.razor</code> files that mix HTML markup with C#. Each file compiles to a C# class deriving from <code>ComponentBase</code>. The file name is the class name, so it must start with a capital letter.</p>\n<p>Razor switches to C# with <code>@</code>: <code>@name</code> for an expression, <code>@( ... )</code> for a complex one, <code>@if</code>/<code>@foreach</code> for control flow, and an <code>@code { }</code> block for fields and methods.</p>",
+    "code": "@* Counter.razor *@\n<h3>Count: @count</h3>\n<button @onclick=\"Increment\">+1</button>\n\n@if (count > 5)\n{\n    <p>That's a lot of clicks.</p>\n}\n\n@code {\n    private int count;\n    private void Increment() => count++;\n}",
+    "points": [
+      "Use a component as a tag: <code>&lt;Counter /&gt;</code>.",
+      "Logic can move to a code-behind file <code>Counter.razor.cs</code> declared as <code>public partial class Counter</code>.",
+      "<code>_Imports.razor</code> adds <code>@using</code> lines to every component in its folder and below.",
+      "CSS isolation: <code>Counter.razor.css</code> is scoped to that component; use <code>::deep</code> to reach child components."
+    ],
+    "gotcha": "Razor HTML-encodes <code>@value</code>. To output raw HTML you need <code>(MarkupString)html</code>, which is an XSS risk with user input."
+  },
+  {
+    "id": "params",
+    "title": "Parameters & EventCallback",
+    "body": "<p>Parents pass data down through public properties marked <code>[Parameter]</code>. Children talk back up through <code>EventCallback</code> / <code>EventCallback&lt;T&gt;</code> parameters.</p>\n<p><code>EventCallback</code> is preferred over <code>Action</code> because it runs on the right component and re-renders the <i>parent</i> after it fires.</p>",
+    "code": "@* Child.razor *@\n<button @onclick=\"() => OnPicked.InvokeAsync(Title)\">@Title</button>\n\n@code {\n    [Parameter, EditorRequired] public string Title { get; set; } = \"\";\n    [Parameter] public EventCallback<string> OnPicked { get; set; }\n}\n\n@* Parent.razor *@\n<Child Title=\"Hello\" OnPicked=\"HandlePicked\" />\n@code {\n    void HandlePicked(string t) => Console.WriteLine(t);\n}",
+    "points": [
+      "<code>[EditorRequired]</code> only produces a build warning; it is not enforced at runtime.",
+      "<code>[Parameter(CaptureUnmatchedValues = true)] Dictionary&lt;string, object&gt;</code> collects extra attributes; spread them with <code>@attributes=\"Extra\"</code>.",
+      "Generic components use <code>@typeparam TItem</code>."
+    ],
+    "gotcha": "Never assign to your own [Parameter] property inside the component. The parent overwrites it on its next render (analyzer warning BL0005). Copy it to a private field instead."
+  },
+  {
+    "id": "events",
+    "title": "Event handling",
+    "body": "<p>Attach handlers with <code>@on{event}</code>: <code>@onclick</code>, <code>@onchange</code>, <code>@oninput</code>, <code>@onkeydown</code>, <code>@onsubmit</code>. Handlers can be sync or <code>async Task</code>, and may take event args such as <code>MouseEventArgs</code>, <code>KeyboardEventArgs</code> or <code>ChangeEventArgs</code>.</p>\n<p>After a handler finishes, the component re-renders automatically. For an async handler it renders when the first <code>await</code> yields and again when it completes.</p>",
+    "code": "<input @onkeydown=\"OnKey\" />\n<a href=\"/x\" @onclick=\"Go\" @onclick:preventDefault>Go</a>\n<div @onclick=\"Outer\"><button @onclick=\"Inner\" @onclick:stopPropagation>In</button></div>\n\n@foreach (var n in new[] { 1, 5, 10 })\n{\n    <button @onclick=\"() => Add(n)\">+@n</button>\n}\n\n@code {\n    int total;\n    void Add(int n) => total += n;\n    void OnKey(KeyboardEventArgs e) { if (e.Key == \"Enter\") total = 0; }\n    async Task Go() { await Task.Delay(200); }\n    void Outer() { } void Inner() { }\n}",
+    "points": [
+      "Lambdas capture arguments: <code>@onclick=\"() =&gt; Add(n)\"</code>.",
+      "In a classic <code>for</code> loop, copy the loop variable to a local first, or every lambda sees the last value.",
+      "Event handlers only run in an <b>interactive</b> render mode; under static SSR they do nothing."
+    ],
+    "gotcha": "Code that runs outside Blazor's sync context (a Timer, an event from a service) must call InvokeAsync(StateHasChanged), not StateHasChanged() directly."
+  },
+  {
+    "id": "bind",
+    "title": "Data binding",
+    "body": "<p><code>@bind</code> is two-way binding: it sets the element's value and updates the field on <code>onchange</code> (when the input loses focus). Use <code>@bind:event=\"oninput\"</code> to update on every keystroke.</p>\n<p>For components, <code>@bind-Value</code> works when the child has a <code>Value</code> parameter and a matching <code>ValueChanged</code> <code>EventCallback</code>.</p>",
+    "code": "<input @bind=\"name\" @bind:event=\"oninput\" />\n<input type=\"date\" @bind=\"when\" @bind:format=\"yyyy-MM-dd\" />\n<input @bind=\"query\" @bind:after=\"SearchAsync\" />\n<input @bind:get=\"text\" @bind:set=\"SetText\" />\n\n@code {\n    string name = \"\";\n    DateTime when = DateTime.Today;\n    string query = \"\";\n    string text = \"\";\n    Task SearchAsync() => Task.CompletedTask;\n    void SetText(string v) => text = v.Trim();\n}\n\n@* Child with bindable Value *@\n@code {\n    [Parameter] public string Value { get; set; } = \"\";\n    [Parameter] public EventCallback<string> ValueChanged { get; set; }\n}",
+    "points": [
+      "<code>@bind:after</code> runs a method after the value is set (.NET 7+).",
+      "<code>@bind:get</code> / <code>@bind:set</code> replace the manual value + onchange pattern.",
+      "A binding to an <code>int</code> field that receives unparseable text reverts to the old value."
+    ],
+    "gotcha": "You cannot combine @bind with your own @onchange on the same element: @bind already uses onchange. Use @bind:after instead."
+  },
+  {
+    "id": "life",
+    "title": "Lifecycle",
+    "body": "<p>The lifecycle methods run in this order:</p>\n<ol><li><code>SetParametersAsync</code>: parameters arrive.</li><li><code>OnInitialized{Async}</code>: once, when first created.</li><li><code>OnParametersSet{Async}</code>: after init and whenever the parent passes new parameters.</li><li>Render.</li><li><code>OnAfterRender{Async}(bool firstRender)</code>: after the DOM is updated.</li></ol>\n<p><code>ShouldRender()</code> can return false to skip renders. Implement <code>IDisposable</code> / <code>IAsyncDisposable</code> to clean up.</p>",
+    "code": "@implements IDisposable\n@inject IJSRuntime JS\n\n@code {\n    protected override async Task OnInitializedAsync()\n    {\n        data = await Service.LoadAsync();   // load data here\n    }\n\n    protected override async Task OnAfterRenderAsync(bool firstRender)\n    {\n        if (firstRender)\n            await JS.InvokeVoidAsync(\"initChart\");  // DOM + JS are ready\n    }\n\n    public void Dispose() => timer?.Dispose();\n}",
+    "points": [
+      "With prerendering on, <code>OnInitialized{Async}</code> runs <b>twice</b>: once on the server to prerender, once when the component becomes interactive.",
+      "<code>OnAfterRender</code> does not run during prerendering or static SSR.",
+      "Calling <code>StateHasChanged()</code> inside <code>OnAfterRender</code> unconditionally causes an infinite render loop."
+    ],
+    "gotcha": "Load data in OnInitializedAsync, not OnAfterRenderAsync: the latter renders the page once with no data, then again."
+  },
+  {
+    "id": "modes",
+    "title": "Render modes (.NET 8+)",
+    "body": "<p>Since .NET 8 a Blazor Web App chooses <b>where</b> and <b>whether</b> each component is interactive:</p>\n<ul><li><b>Static SSR</b> (default): HTML rendered on the server, no interactivity.</li><li><b>InteractiveServer</b>: runs on the server; UI events and diffs travel over a SignalR connection (a \"circuit\").</li><li><b>InteractiveWebAssembly</b>: .NET runs in the browser on WebAssembly.</li><li><b>InteractiveAuto</b>: Server first, then WebAssembly on later visits once the runtime is downloaded.</li></ul>",
+    "code": "// Program.cs\nbuilder.Services.AddRazorComponents()\n    .AddInteractiveServerComponents()\n    .AddInteractiveWebAssemblyComponents();\n\napp.MapRazorComponents<App>()\n    .AddInteractiveServerRenderMode()\n    .AddInteractiveWebAssemblyRenderMode()\n    .AddAdditionalAssemblies(typeof(Client._Imports).Assembly);\n\n@* On a component definition *@\n@rendermode InteractiveServer\n\n@* Or on an instance *@\n<Counter @rendermode=\"InteractiveWebAssembly\" />\n\n@* Turn off prerendering *@\n@rendermode @(new InteractiveServerRenderMode(prerender: false))",
+    "points": [
+      "Set it globally by putting the render mode on <code>&lt;Routes&gt;</code> and <code>&lt;HeadOutlet&gt;</code> in <code>App.razor</code>.",
+      "WebAssembly and Auto components must live in the <b>.Client</b> project.",
+      "A child cannot switch to a <i>different</i> interactive mode than its interactive parent.",
+      "Parameters crossing from static to interactive must be serializable; a <code>RenderFragment</code> (ChildContent) cannot cross that boundary."
+    ],
+    "gotcha": "Scoped services in InteractiveServer live for the whole circuit (one browser tab), not one HTTP request. In WebAssembly, scoped behaves like singleton."
+  },
+  {
+    "id": "di",
+    "title": "Dependency injection",
+    "body": "<p>Register services in <code>Program.cs</code>, then inject with <code>@inject</code> in markup or <code>[Inject]</code> in code-behind.</p>\n<table><thead><tr><th>Lifetime</th><th>Server (circuit)</th><th>WebAssembly</th></tr></thead><tbody>\n<tr><td>Singleton</td><td>Shared by every user of the app</td><td>One per browser tab</td></tr>\n<tr><td>Scoped</td><td>One per circuit (tab)</td><td>Same as singleton</td></tr>\n<tr><td>Transient</td><td>New on every injection</td><td>New on every injection</td></tr></tbody></table>",
+    "code": "// Program.cs\nbuilder.Services.AddScoped<CartState>();\nbuilder.Services.AddSingleton<IClock, SystemClock>();\nbuilder.Services.AddHttpClient();\n\n@* Component *@\n@inject CartState Cart\n@inject NavigationManager Nav\n\n// Code-behind\n[Inject] public CartState Cart { get; set; } = default!;",
+    "points": [
+      "A singleton in Blazor Server is shared across all users: never keep per-user data there.",
+      "For a <code>DbContext</code> use <code>AddDbContextFactory</code> and create a short-lived context per operation; a circuit-long scoped context gets concurrency errors.",
+      "Use <code>OwningComponentBase</code> to get a DI scope tied to one component."
+    ],
+    "gotcha": "Injected properties are not available in the constructor. Use them from OnInitialized onward."
+  },
+  {
+    "id": "route",
+    "title": "Routing & navigation",
+    "body": "<p><code>@page</code> makes a component routable. Route parameters bind to <code>[Parameter]</code> properties of the same name; constraints like <code>:int</code> filter matches.</p>",
+    "code": "@page \"/products\"\n@page \"/products/{Id:int}\"\n@page \"/files/{*Path}\"\n@inject NavigationManager Nav\n\n<NavLink href=\"products\" Match=\"NavLinkMatch.All\">Products</NavLink>\n<button @onclick='() => Nav.NavigateTo(\"/products/42\")'>Open 42</button>\n\n@code {\n    [Parameter] public int? Id { get; set; }\n    [Parameter] public string? Path { get; set; }\n    [SupplyParameterFromQuery] public string? Sort { get; set; }  // ?sort=price\n}",
+    "points": [
+      "<code>NavLink</code> adds the <code>active</code> class when its URL matches.",
+      "<code>NavigateTo(url, forceLoad: true)</code> does a full page reload.",
+      "In <code>Routes.razor</code>, the <code>Router</code> shows <code>RouteView</code> with a <code>DefaultLayout</code>; a page picks another with <code>@layout</code>.",
+      "Static SSR pages get <b>enhanced navigation</b>: link clicks fetch and patch the page without a full reload."
+    ],
+    "gotcha": "Route parameters are case-insensitive, and the same component instance is reused when only the parameter changes, so OnInitialized does not run again: react in OnParametersSet."
+  },
+  {
+    "id": "forms",
+    "title": "Forms & validation",
+    "body": "<p><code>EditForm</code> wraps a model in an <code>EditContext</code>. <code>DataAnnotationsValidator</code> applies attributes like <code>[Required]</code>; <code>OnValidSubmit</code> fires only when the model is valid.</p>",
+    "code": "<EditForm Model=\"person\" OnValidSubmit=\"Save\" FormName=\"person\">\n    <DataAnnotationsValidator />\n    <ValidationSummary />\n    <InputText @bind-Value=\"person.Name\" />\n    <ValidationMessage For=\"() => person.Name\" />\n    <InputNumber @bind-Value=\"person.Age\" />\n    <InputSelect @bind-Value=\"person.Role\">\n        <option value=\"\">Pick…</option><option>Admin</option>\n    </InputSelect>\n    <button type=\"submit\">Save</button>\n</EditForm>\n\n@code {\n    [SupplyParameterFromForm] Person? person { get; set; }\n    protected override void OnInitialized() => person ??= new();\n    Task Save() => Task.CompletedTask;\n\n    public class Person {\n        [Required, StringLength(50)] public string? Name { get; set; }\n        [Range(0, 130)] public int Age { get; set; }\n        public string? Role { get; set; }\n    }\n}",
+    "points": [
+      "Built-in inputs: <code>InputText</code>, <code>InputTextArea</code>, <code>InputNumber</code>, <code>InputDate</code>, <code>InputCheckbox</code>, <code>InputSelect</code>, <code>InputRadioGroup</code>, <code>InputFile</code>.",
+      "Static SSR forms need a <code>FormName</code> and <code>[SupplyParameterFromForm]</code>; antiforgery is required (<code>app.UseAntiforgery()</code>; <code>EditForm</code> adds the token).",
+      "Use <code>OnSubmit</code> instead when you want to call <code>editContext.Validate()</code> yourself."
+    ],
+    "gotcha": "Give a form either Model or EditContext, never both. And a plain <form> needs <AntiforgeryToken /> added by hand."
+  },
+  {
+    "id": "cascade",
+    "title": "Cascading values",
+    "body": "<p><code>CascadingValue</code> passes a value to every descendant without threading parameters through each level. Descendants receive it with <code>[CascadingParameter]</code>, matched by type (or by <code>Name</code>).</p>",
+    "code": "<CascadingValue Value=\"theme\">\n    <Body />\n</CascadingValue>\n\n@* Deep descendant *@\n@code {\n    [CascadingParameter] public Theme? Theme { get; set; }\n}\n\n// .NET 8: root-level cascading value from DI\nbuilder.Services.AddCascadingValue(sp => new Theme(\"dark\"));\n\n// Auth state for the whole app\nbuilder.Services.AddCascadingAuthenticationState();",
+    "points": [
+      "<code>IsFixed=\"true\"</code> tells Blazor the value never changes, which saves work.",
+      "A cascading value does not flow across a render-mode boundary unless registered as a root-level value."
+    ],
+    "gotcha": "Changing a property inside a cascaded object does not re-render subscribers; only assigning a new Value does."
+  },
+  {
+    "id": "frag",
+    "title": "RenderFragment & templates",
+    "body": "<p>A <code>RenderFragment</code> parameter accepts markup. One named <code>ChildContent</code> gets whatever is between the tags. <code>RenderFragment&lt;T&gt;</code> is a template that receives a value, exposed as <code>context</code>.</p>",
+    "code": "@* Grid.razor *@\n@typeparam TItem\n<table>\n  <thead><tr>@Header</tr></thead>\n  @foreach (var item in Items) { <tr>@Row(item)</tr> }\n</table>\n@code {\n    [Parameter] public RenderFragment? Header { get; set; }\n    [Parameter] public RenderFragment<TItem> Row { get; set; } = default!;\n    [Parameter] public IEnumerable<TItem> Items { get; set; } = [];\n}\n\n@* Use *@\n<Grid Items=\"people\" Context=\"p\">\n    <Header><th>Name</th></Header>\n    <Row><td>@p.Name</td></Row>\n</Grid>",
+    "points": [
+      "Rename <code>context</code> with <code>Context=\"p\"</code> to avoid clashes in nested templates.",
+      "<code>@key</code> on repeated elements keeps the right DOM and component instance attached to the right item.",
+      "<code>@ref</code> captures a component or <code>ElementReference</code> (e.g. for <code>FocusAsync()</code>)."
+    ],
+    "gotcha": "Without @key, inserting at the top of a list makes Blazor reuse elements by position, so focus and component state stick to the wrong rows."
+  },
+  {
+    "id": "js",
+    "title": "JavaScript interop",
+    "body": "<p>Call JavaScript with <code>IJSRuntime</code>; call .NET from JavaScript with <code>DotNetObjectReference</code> and <code>[JSInvokable]</code>. Collocated modules (<code>Map.razor.js</code>) are loaded with <code>import</code>.</p>",
+    "code": "@inject IJSRuntime JS\n@implements IAsyncDisposable\n\n@code {\n    IJSObjectReference? mod;\n    DotNetObjectReference<Map>? self;\n\n    protected override async Task OnAfterRenderAsync(bool firstRender)\n    {\n        if (!firstRender) return;\n        mod = await JS.InvokeAsync<IJSObjectReference>(\"import\", \"./Components/Map.razor.js\");\n        self = DotNetObjectReference.Create(this);\n        await mod.InvokeVoidAsync(\"init\", self);\n    }\n\n    [JSInvokable] public void OnPinDropped(double lat, double lng) { }\n\n    public async ValueTask DisposeAsync()\n    {\n        if (mod is not null) await mod.DisposeAsync();\n        self?.Dispose();\n    }\n}\n\n// Map.razor.js\n// export function init(dotnet) { dotnet.invokeMethodAsync('OnPinDropped', 1, 2); }",
+    "points": [
+      "JS interop is not available while prerendering: call it from <code>OnAfterRenderAsync</code>.",
+      "Dispose <code>DotNetObjectReference</code> or it leaks.",
+      "On Server, a disposed circuit makes interop throw <code>JSDisconnectedException</code>; catch it in <code>DisposeAsync</code>."
+    ],
+    "gotcha": "Do not let JavaScript change DOM that Blazor renders. Blazor diffs its own copy and will overwrite or break on it."
+  },
+  {
+    "id": "state",
+    "title": "State & rendering",
+    "body": "<p>A component re-renders after its own event handlers, after its parameters change, and when you call <code>StateHasChanged()</code>. Shared state usually lives in a scoped service that raises an event.</p>",
+    "code": "public class CartState\n{\n    public List<Item> Items { get; } = [];\n    public event Action? Changed;\n    public void Add(Item i) { Items.Add(i); Changed?.Invoke(); }\n}\n\n@inject CartState Cart\n@implements IDisposable\n<p>@Cart.Items.Count items</p>\n@code {\n    protected override void OnInitialized() => Cart.Changed += Refresh;\n    void Refresh() => InvokeAsync(StateHasChanged);\n    public void Dispose() => Cart.Changed -= Refresh;\n}",
+    "points": [
+      "<code>PersistentComponentState</code> carries prerendered data to the interactive render so data is not loaded twice.",
+      "<code>&lt;Virtualize Items=\"rows\"&gt;</code> renders only the visible rows of a long list.",
+      "<code>&lt;ErrorBoundary&gt;</code> catches render exceptions in its children and shows <code>ErrorContent</code>.",
+      "<code>[StreamRendering]</code> on a static SSR page sends the shell first, then the content when async loading finishes."
+    ],
+    "gotcha": "Forgetting to unsubscribe from a service event keeps the component alive (memory leak) and calls StateHasChanged on a disposed component."
+  },
+  {
+    "id": "auth",
+    "title": "Authentication & authorization",
+    "body": "<p>Blazor reads the user from <code>AuthenticationStateProvider</code>. Show or hide UI with <code>AuthorizeView</code>; protect pages with <code>[Authorize]</code>.</p>",
+    "code": "@page \"/admin\"\n@attribute [Authorize(Roles = \"Admin\")]\n\n<AuthorizeView>\n    <Authorized>Hi, @context.User.Identity?.Name</Authorized>\n    <NotAuthorized><a href=\"login\">Log in</a></NotAuthorized>\n</AuthorizeView>\n\n@code {\n    [CascadingParameter] Task<AuthenticationState>? AuthState { get; set; }\n    async Task Check() {\n        var user = (await AuthState!).User;\n        if (user.IsInRole(\"Admin\")) { }\n    }\n}",
+    "points": [
+      "Use <code>AuthorizeRouteView</code> in the router so <code>[Authorize]</code> pages are blocked.",
+      "Register <code>AddCascadingAuthenticationState()</code> to supply <code>Task&lt;AuthenticationState&gt;</code>."
+    ],
+    "gotcha": "In WebAssembly, every check runs in the user's browser and can be bypassed. Real authorization must happen on the server API."
+  },
+  {
+    "id": "net9",
+    "title": "New in .NET 9",
+    "body": "<p>.NET 9 added ways for a component to know where it runs, a way to keep some pages static in an interactive app, faster static files, and constructor injection.</p>",
+    "code": "// Program.cs: replaces UseStaticFiles for build-time assets\napp.MapStaticAssets();\n\n@* App.razor: fingerprinted asset URL *@\n<link rel=\"stylesheet\" href=\"@Assets[\"app.css\"]\" />\n\n@* Any component: where am I running? *@\n<p>Renderer: @RendererInfo.Name</p>\n<button disabled=\"@(!RendererInfo.IsInteractive)\">Save</button>\n\n@* A page that stays static SSR in a globally interactive app *@\n@page \"/account/login\"\n@attribute [ExcludeFromInteractiveRouting]\n\n// Counter.razor.cs: constructor injection\npublic partial class Counter(NavigationManager nav)\n{\n    void Home() => nav.NavigateTo(\"/\");\n}",
+    "points": [
+      "<code>RendererInfo.Name</code> is <code>Static</code>, <code>Server</code>, <code>WebAssembly</code> or <code>WebView</code>; <code>RendererInfo.IsInteractive</code> says whether events work yet.",
+      "<code>AssignedRenderMode</code> gives the render mode the component was given (null for static).",
+      "<code>[ExcludeFromInteractiveRouting]</code> makes navigation to that page a full page reload, so it renders as static SSR. App.razor chooses the mode with <code>HttpContext.AcceptsInteractiveRouting()</code>.",
+      "<code>MapStaticAssets()</code> compresses and fingerprints assets at build time.",
+      "Constructor injection: the constructor must be public; extra parameters need default values."
+    ],
+    "gotcha": "In .NET 9 and earlier, DataAnnotationsValidator checks only top-level properties: rules on a nested object or a list item are silently skipped."
+  },
+  {
+    "id": "net10",
+    "title": "New in .NET 10",
+    "body": "<p>.NET 10 made persisted state declarative, added a proper not-found page, let a server circuit survive a long disconnect, and brought nested form validation.</p>",
+    "code": "@* Load once during prerender, reuse when interactive *@\n@code {\n    [PersistentState] public List<Movie>? Movies { get; set; }\n\n    protected override async Task OnInitializedAsync()\n        => Movies ??= await Api.GetMoviesAsync();\n}\n\n@* Routes.razor *@\n<Router AppAssembly=\"typeof(Program).Assembly\"\n        NotFoundPage=\"typeof(Pages.NotFound)\"> ... </Router>\n\n@* Inside a page *@\nif (product is null) Nav.NotFound();\n\n// Program.cs: nested validation\nbuilder.Services.AddValidation();\n\n[ValidatableType]           // on the root form model only\npublic class Order\n{\n    public Customer Customer { get; set; } = new();\n    public List<OrderItem> Items { get; set; } = [];\n}\n\n// JavaScript: pause and resume the circuit\n// Blazor.pause();  Blazor.resume();",
+    "points": [
+      "<code>[PersistentState]</code> goes on <b>public</b> properties of components and services; it replaces hand-written <code>PersistentComponentState</code> code.",
+      "Options: <code>AllowUpdates</code> lets enhanced navigation update the value; <code>RestoreBehavior</code> can skip restoring, for example after reconnection.",
+      "The Router's old <code>&lt;NotFound&gt;</code> render fragment is not supported in .NET 10; use <code>NotFoundPage</code>. The template now ships a <code>NotFound.razor</code> page.",
+      "The template includes a <code>ReconnectModal</code> component with collocated CSS and JS, so it works under a strict style-src Content Security Policy.",
+      "Circuit state is persisted when the connection is lost for a long time or the circuit is paused, as long as there is no full page reload.",
+      "Nested validation: errors get paths like <code>Customer.ShippingAddress.Street</code> or <code>OrderItems[0].Description</code>."
+    ],
+    "gotcha": "The validation source generator cannot see model types declared inside a .razor file: put them in .cs files. [ValidatableType] is marked experimental in .NET 10."
+  }
+]

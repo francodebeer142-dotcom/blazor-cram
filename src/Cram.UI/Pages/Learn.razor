@@ -1,0 +1,65 @@
+@page "/"
+@page "/learn"
+@page "/learn/{Id}"
+@inject StudyState Study
+@inject NavigationManager Nav
+
+<ProgressPanel />
+
+<div class="learn">
+    <div class="toc">
+        @foreach (var l in Study.Content.Lessons)
+        {
+            <a href="learn/@l.Id" class="@(l.Id == lesson.Id ? "cur" : "")">
+                <span>@l.Title</span>
+                @if (Study.IsRead(l.Id))
+                {
+                    <span class="tick" aria-label="read">✓</span>
+                }
+            </a>
+        }
+    </div>
+
+    <article class="card lesson" @key="lesson.Id">
+        <div class="meta">Lesson @(index + 1) of @Study.Content.Lessons.Count</div>
+        <h2 tabindex="-1">@lesson.Title</h2>
+        @((MarkupString)lesson.Body)
+        <CodeBlock Code="@lesson.Code" />
+        <h3>Key points</h3>
+        <ul>
+            @foreach (var p in lesson.Points)
+            {
+                <li>@((MarkupString)p)</li>
+            }
+        </ul>
+        <div class="gotcha"><b>Gotcha.</b> @((MarkupString)lesson.Gotcha)</div>
+        <div class="row">
+            <button class="btn" disabled="@(index == 0)" @onclick="() => Go(-1)">Previous</button>
+            <button class="btn pri" id="doneL" @onclick="Done">@(Study.IsRead(lesson.Id) ? "Read ✓ — next" : "Mark read and continue")</button>
+            <a class="btn" href="cards/@lesson.Id">Drill these cards</a>
+        </div>
+    </article>
+</div>
+
+@code {
+    [Parameter] public string? Id { get; set; }
+
+    Lesson lesson = default!;
+    int index;
+
+    // The same page instance is reused when only the id changes, so pick the lesson here.
+    protected override void OnParametersSet()
+    {
+        lesson = (Id is null ? null : Study.Content.Lesson(Id)) ?? Study.Content.Lesson(Study.CurrentLesson)!;
+        index = Study.Content.Lessons.ToList().IndexOf(lesson);
+        Study.CurrentLesson = lesson.Id;
+    }
+
+    void Go(int step) => Nav.NavigateTo($"learn/{Study.Content.Lessons[index + step].Id}");
+
+    void Done()
+    {
+        Study.MarkRead(lesson.Id);
+        if (index + 1 < Study.Content.Lessons.Count) Go(1);
+    }
+}

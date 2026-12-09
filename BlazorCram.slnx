@@ -1,9 +1,15 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Cram.App/Cram.App.csproj" />
+    <Project Path="src/Cram.Content/Cram.Content.csproj" />
     <Project Path="src/Cram.Engine/Cram.Engine.csproj" />
+    <Project Path="src/Cram.UI/Cram.UI.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Cram.Content.Tests/Cram.Content.Tests.csproj" />
     <Project Path="tests/Cram.Engine.Tests/Cram.Engine.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Cram.DevHost/Cram.DevHost.csproj" />
   </Folder>
 </Solution>
