@@ -1,0 +1,7 @@
+{
+  "title": "A layout with a body",
+  "topic": "layout",
+  "kind": "components",
+  "prompt": "<p>Make <code>MainLayout</code> a layout: inherit <code>LayoutComponentBase</code> and render the page where <code>@Body</code> goes, inside <code>&lt;main&gt;</code>, under the header.</p>",
+  "bug": "<p>The page never appears.</p>"
+}

@@ -1,0 +1,11 @@
+<InputFile multiple />
+<ul>
+    @foreach (var f in files)
+    {
+        <li>@f</li>
+    }
+</ul>
+
+@code {
+    List<string> files = [];
+}

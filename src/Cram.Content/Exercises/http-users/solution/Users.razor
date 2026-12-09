@@ -1,0 +1,23 @@
+@using System.Net.Http.Json
+@inject HttpClient Http
+
+@if (users is null)
+{
+    <p>Loading…</p>
+}
+else
+{
+    <ul>
+        @foreach (var u in users)
+        {
+            <li>@u.Name</li>
+        }
+    </ul>
+}
+
+@code {
+    User[]? users;
+
+    protected override async Task OnInitializedAsync() =>
+        users = await Http.⟦GetFromJsonAsync<User[]>⟧(⟦"users"⟧);
+}

@@ -1,0 +1,13 @@
+@using System.Net.Http.Json
+@inject HttpClient Http
+
+<p>@text</p>
+
+@code {
+    string text = "Loading…";
+
+    protected override async Task OnInitializedAsync()
+    {
+        text = await Http.GetFromJsonAsync<string>("today") ?? "";
+    }
+}

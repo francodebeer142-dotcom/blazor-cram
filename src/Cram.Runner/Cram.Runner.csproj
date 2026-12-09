@@ -7,6 +7,8 @@
 
   <ItemGroup>
     <PackageReference Include="bunit" Version="2.15.2" />
+    <!-- The lessons teach QuickGrid, so learner code may use it. -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.QuickGrid" Version="10.0.*" />
   </ItemGroup>
 
   <PropertyGroup>

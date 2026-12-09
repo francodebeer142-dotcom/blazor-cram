@@ -1,0 +1,9 @@
+@using Microsoft.AspNetCore.Components.QuickGrid
+
+<QuickGrid Items="people">
+    <PropertyColumn Property="@(p => p)" Title="Name" />
+</QuickGrid>
+
+@code {
+    IQueryable<string> people = new[] { "Ada", "Grace", "Linus", "Ken", "Barbara" }.AsQueryable();
+}
