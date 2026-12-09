@@ -3,6 +3,8 @@ using Microsoft.Data.Sqlite;
 
 namespace Cram.Content;
 
+public sealed record ExerciseProgress(string ExerciseId, int Attempts, bool Passed);
+
 public sealed record QuizResult(DateTime TakenUtc, int Correct, int Total, bool Timed);
 
 /// <summary>
@@ -26,6 +28,18 @@ public sealed class ProgressStore
             correct   INTEGER NOT NULL,
             total     INTEGER NOT NULL,
             timed     INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS exercise_state (
+            exercise_id      TEXT PRIMARY KEY,
+            attempts         INTEGER NOT NULL,
+            passed           INTEGER NOT NULL,
+            first_passed_utc TEXT,
+            last_utc         TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS draft (
+            exercise_id TEXT NOT NULL,
+            file_name   TEXT NOT NULL,
+            text        TEXT NOT NULL,
+            saved_utc   TEXT NOT NULL,
+            PRIMARY KEY (exercise_id, file_name));
         CREATE TABLE IF NOT EXISTS setting (
             key   TEXT PRIMARY KEY,
             value TEXT NOT NULL);
@@ -96,6 +110,54 @@ public sealed class ProgressStore
         using var db = Open();
         return Query(db, "SELECT COALESCE(MAX(correct * 100 / total), 0) FROM quiz_result WHERE total > 0",
             r => r.GetInt32(0)).Single();
+    }
+
+    // Exercises
+
+    /// <summary>Records one press of Check. Passing once marks the exercise passed for good.</summary>
+    public void RecordAttempt(string exerciseId, bool passed, DateTime nowUtc)
+    {
+        using var db = Open();
+        Exec(db, """
+            INSERT INTO exercise_state (exercise_id, attempts, passed, first_passed_utc, last_utc)
+            VALUES ($id, 1, $p, CASE WHEN $p = 1 THEN $now END, $now)
+            ON CONFLICT(exercise_id) DO UPDATE SET
+                attempts = attempts + 1,
+                passed = MAX(passed, $p),
+                first_passed_utc = COALESCE(first_passed_utc, CASE WHEN $p = 1 THEN $now END),
+                last_utc = $now
+            """, ("$id", exerciseId), ("$p", passed ? 1 : 0), ("$now", Stamp(nowUtc)));
+    }
+
+    public IReadOnlyDictionary<string, ExerciseProgress> ExerciseStates()
+    {
+        using var db = Open();
+        return Query(db, "SELECT exercise_id, attempts, passed FROM exercise_state",
+                r => new ExerciseProgress(r.GetString(0), r.GetInt32(1), r.GetInt32(2) == 1))
+            .ToDictionary(e => e.ExerciseId);
+    }
+
+    public IReadOnlyDictionary<string, string> Drafts(string exerciseId)
+    {
+        using var db = Open();
+        return Query(db, "SELECT file_name, text FROM draft WHERE exercise_id = $id",
+                r => (r.GetString(0), r.GetString(1)), ("$id", exerciseId))
+            .ToDictionary(x => x.Item1, x => x.Item2);
+    }
+
+    public void SaveDraft(string exerciseId, string fileName, string text, DateTime nowUtc)
+    {
+        using var db = Open();
+        Exec(db, """
+            INSERT INTO draft (exercise_id, file_name, text, saved_utc) VALUES ($id, $f, $t, $now)
+            ON CONFLICT(exercise_id, file_name) DO UPDATE SET text = $t, saved_utc = $now
+            """, ("$id", exerciseId), ("$f", fileName), ("$t", text), ("$now", Stamp(nowUtc)));
+    }
+
+    public void ClearDrafts(string exerciseId)
+    {
+        using var db = Open();
+        Exec(db, "DELETE FROM draft WHERE exercise_id = $id", ("$id", exerciseId));
     }
 
     // Settings

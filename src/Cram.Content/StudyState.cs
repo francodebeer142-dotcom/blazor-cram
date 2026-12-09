@@ -12,6 +12,7 @@ public sealed class StudyState
     readonly TimeProvider clock;
     readonly Dictionary<string, CardState> cards;
     readonly HashSet<string> read;
+    readonly Dictionary<string, ExerciseProgress> exercises;
 
     public ContentLibrary Content { get; }
     public int BestQuizPercent { get; private set; }
@@ -24,6 +25,7 @@ public sealed class StudyState
         this.clock = clock;
         cards = store.CardStates().ToDictionary(kv => kv.Key, kv => kv.Value);
         read = store.ReadLessons().ToHashSet();
+        exercises = store.ExerciseStates().ToDictionary(kv => kv.Key, kv => kv.Value);
         BestQuizPercent = store.BestQuizPercent();
     }
 
@@ -87,6 +89,35 @@ public sealed class StudyState
         if (deck == "due") list = list.OrderBy(c => State(c).Box).ToList();
         return list;
     }
+
+    // Exercises
+
+    public bool IsPassed(string exerciseId) => exercises.TryGetValue(exerciseId, out var e) && e.Passed;
+    public int ExercisesPassed => Content.Exercises.Count(e => IsPassed(e.Id));
+
+    public void RecordAttempt(string exerciseId, bool passed)
+    {
+        store.RecordAttempt(exerciseId, passed, Now);
+        var before = exercises.TryGetValue(exerciseId, out var e) ? e : new ExerciseProgress(exerciseId, 0, false);
+        exercises[exerciseId] = before with { Attempts = before.Attempts + 1, Passed = before.Passed || passed };
+        Changed?.Invoke();
+    }
+
+    /// <summary>The learner's code for each file: their saved draft, or the starting code.</summary>
+    public Dictionary<string, string> Code(Exercise exercise)
+    {
+        var drafts = store.Drafts(exercise.Id);
+        return exercise.Files.ToDictionary(f => f.Name, f => drafts.TryGetValue(f.Name, out var d) ? d : f.Starter);
+    }
+
+    public void SaveDraft(Exercise exercise, string fileName, string text)
+    {
+        var starter = exercise.Files.First(f => f.Name == fileName).Starter;
+        if (text == starter) return;
+        store.SaveDraft(exercise.Id, fileName, text, Now);
+    }
+
+    public void ResetDrafts(Exercise exercise) => store.ClearDrafts(exercise.Id);
 
     // Quiz
 

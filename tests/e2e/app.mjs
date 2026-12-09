@@ -119,6 +119,64 @@ if (phase === 'first') {
   assert.match(error, /Counter\.razor line 6/);
   assert.match(error, /CS0103/);
   await shot('6-error');
+
+  // An endless loop in a click handler is stopped, and the app keeps working.
+  await page.fill('#editor', ['<button @onclick="Spin">Spin</button>', '@code {', '    void Spin() { while (true) { } }', '}'].join('\n'));
+  await page.click('#run');
+  await page.waitForFunction(() => document.querySelector('#preview button')?.textContent === 'Spin', null, { timeout: 60_000 });
+  await page.click('#preview button');
+  await page.waitForSelector('#preview .crash', { timeout: 20_000 });
+  const stopped = await text('#preview .crash b');
+  console.log('endless loop:', stopped);
+  assert.match(stopped, /ran too long/);
+  await shot('7-loop-stopped');
+  await nav('Learn');
+  await page.waitForSelector('.lesson h2');
+  await nav('Playground');
+
+  // A C# program runs in the runner and prints its output; one that never ends is stopped.
+  await page.selectOption('#mode', 'program');
+  await page.fill('#editor', 'var name = Console.ReadLine();\nfor (var i = 1; i <= 3; i++) Console.WriteLine($"{i} {name}");');
+  await page.fill('#stdin', 'Bo');
+  await page.click('#run');
+  await until(() => document.querySelector('#output')?.textContent.includes('3 Bo'));
+  assert.equal((await page.textContent('#output')).replace(/\r/g, '').trim(), '1 Bo\n2 Bo\n3 Bo');
+  console.log('program:', await text('#status'));
+  await shot('8-program');
+  await page.fill('#editor', 'while (true) { }');
+  await page.click('#run');
+  await page.waitForFunction(() => document.querySelector('#status')?.textContent.includes('still running'), null, { timeout: 30_000 });
+  console.log('endless program:', await text('#status'));
+  await page.fill('#editor', 'Console.Write("after");');
+  await page.click('#run');
+  await until(() => document.querySelector('#output')?.textContent === 'after');
+
+  // An exercise: the starting code fails some checks; the right code passes all and runs.
+  await nav('Exercises');
+  await page.click('.toc >> text=Counter with a step');
+  await page.waitForSelector('#check');
+  await page.click('#check');
+  await page.waitForSelector('#verdict', { timeout: 60_000 });
+  const before = await text('#verdict');
+  console.log('starting code:', before);
+  assert.match(before, /^1 of 3 checks pass/);
+  await shot('9-exercise-failing');
+  await page.fill('#editor', [
+    '<p>Count: @count</p>',
+    '<button @onclick="Add">Add @Step</button>',
+    '@code {',
+    '    int count;',
+    '    [Parameter] public int Step { get; set; } = 1;',
+    '    void Add() => count += Step;',
+    '}',
+  ].join('\n'));
+  await page.click('#check');
+  await until(() => document.querySelector('#verdict')?.textContent.startsWith('All 3 checks pass'));
+  await page.waitForSelector('#preview button');
+  await page.click('#preview button');
+  await until(() => document.querySelector('#preview p')?.textContent.trim() === 'Count: 1');
+  assert.equal(await page.locator('.toc a.cur .tick').count(), 1, 'the exercise is ticked');
+  await shot('10-exercise-passing');
 } else {
   // After a restart: the app opens on the lesson it was left on, with progress kept.
   assert.equal(await text('.lesson h2'), 'Parameters & EventCallback');
@@ -126,10 +184,16 @@ if (phase === 'first') {
   console.log('after restart:', readout);
   assert.match(readout, /93 \/ 94/);
   assert.match(readout, /1 of 16 lessons read/);
+  assert.match(readout, /1 of \d+ exercises passed/);
   const score = readFileSync(`${shots}/quiz-score.txt`, 'utf8');
   assert.ok(readout.includes(`best quiz ${score}`), `best quiz should still be ${score}`);
   assert.ok(await page.locator('.toc a >> nth=0 >> .tick').count() === 1, 'lesson 1 is ticked');
   await shot('1-restarted');
+
+  // The exercise keeps the learner's code.
+  await nav('Exercises');
+  await page.click('.toc >> text=Counter with a step');
+  await until(() => document.querySelector('#editor')?.value.includes('[Parameter] public int Step'));
 }
 
 assert.deepEqual(errors, [], 'no script errors');

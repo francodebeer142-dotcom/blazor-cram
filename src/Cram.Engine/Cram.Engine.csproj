@@ -19,5 +19,8 @@
   <ItemGroup>
     <None Include="$(RazorGeneratorDir)*.dll" Link="razor-compiler/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cram.Sandbox\Cram.Sandbox.csproj" />
+  </ItemGroup>
 
 </Project>

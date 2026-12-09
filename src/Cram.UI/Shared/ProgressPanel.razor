@@ -6,7 +6,7 @@
     <div class="readout">
         <div class="label">Cards due now</div>
         <div class="big" id="dueBig">@Study.DueCount <small>/ @Study.Content.Cards.Count</small></div>
-        <p>@Study.Mastered cards in box 4 or 5 · @Study.LessonsRead of @Study.Content.Lessons.Count lessons read · best quiz @Study.BestQuizPercent%</p>
+        <p>@Study.Mastered cards in box 4 or 5 · @Study.LessonsRead of @Study.Content.Lessons.Count lessons read · @Study.ExercisesPassed of @Study.Content.Exercises.Count exercises passed · best quiz @Study.BestQuizPercent%</p>
     </div>
     <div class="strips" aria-label="Progress by topic">
         @foreach (var lesson in Study.Content.Lessons)

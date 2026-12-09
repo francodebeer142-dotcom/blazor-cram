@@ -219,3 +219,34 @@ public class StudyStateTests : IDisposable
 
     public void Dispose() => File.Delete(path);
 }
+
+public class ExerciseProgressTests : IDisposable
+{
+    readonly string path = Path.Combine(Path.GetTempPath(), $"cram-{Guid.NewGuid():N}.db");
+
+    [Fact]
+    public void Attempts_passes_and_drafts_are_kept()
+    {
+        var library = new ContentLibrary();
+        var exercise = library.Exercises[0];
+        var file = exercise.Files[0];
+        var state = new StudyState(library, new ProgressStore(path), TimeProvider.System);
+
+        Assert.Equal(file.Starter, state.Code(exercise)[file.Name]);
+        state.SaveDraft(exercise, file.Name, "my attempt");
+        state.RecordAttempt(exercise.Id, passed: false);
+        state.RecordAttempt(exercise.Id, passed: true);
+        state.RecordAttempt(exercise.Id, passed: false); // a later failure does not undo the pass
+
+        var reopened = new StudyState(library, new ProgressStore(path), TimeProvider.System);
+        Assert.True(reopened.IsPassed(exercise.Id));
+        Assert.Equal(1, reopened.ExercisesPassed);
+        Assert.Equal("my attempt", reopened.Code(exercise)[file.Name]);
+        Assert.Equal(3, new ProgressStore(path).ExerciseStates()[exercise.Id].Attempts);
+
+        reopened.ResetDrafts(exercise);
+        Assert.Equal(file.Starter, reopened.Code(exercise)[file.Name]);
+    }
+
+    public void Dispose() => File.Delete(path);
+}

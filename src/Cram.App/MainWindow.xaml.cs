@@ -1,6 +1,8 @@
 using System.Windows;
 using Cram.Content;
+using System.Diagnostics;
 using Cram.Engine;
+using Cram.Runner;
 using Microsoft.AspNetCore.Components.WebView;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Web.WebView2.Core;
@@ -30,14 +32,20 @@ public partial class MainWindow : Window
         // The automated Windows check points progress at its own file; normal use keeps the default.
         services.AddSingleton(_ => new ProgressStore(Environment.GetEnvironmentVariable(ProgressPathVariable) is { Length: > 0 } p ? p : null));
         services.AddSingleton<StudyState>();
+        services.AddSingleton(_ => new RunnerClient(() =>
+            new ProcessStartInfo(Environment.ProcessPath!) { ArgumentList = { Program.RunnerSwitch } }));
 #if DEBUG
         services.AddBlazorWebViewDeveloperTools();
 #endif
-        Resources.Add("services", services.BuildServiceProvider());
+        var provider = services.BuildServiceProvider();
+        Resources.Add("services", provider);
+        // The runner is a child process: stop it with the app.
+        Closed += (_, _) => provider.Dispose();
         webView.BlazorWebViewInitializing += OnWebViewInitializing;
 
-        // Load the compiler in the background so the first Run is fast.
+        // Load the compiler in the background, here and in the runner, so the first Run is fast.
         Task.Run(SnippetCompiler.Warm);
+        Task.Run(() => provider.GetRequiredService<RunnerClient>().WarmAsync());
     }
 
     void FitToScreen()

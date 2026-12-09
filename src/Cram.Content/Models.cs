@@ -12,3 +12,14 @@ public sealed record QuizQuestion(string Id, string Topic, string Question, IRea
 public sealed record CheatRow(string Write, string Meaning);
 
 public sealed record CheatSection(string Section, IReadOnlyList<CheatRow> Rows);
+
+/// <summary>A file the learner edits: what they start from and the model answer.</summary>
+public sealed record ExerciseFile(string Name, string Starter, string Solution);
+
+/// <summary>
+/// A coding exercise with hidden checks. Kind is "components" or "program". Preview names the
+/// component to show running beside the editor. Prompt is trusted HTML written for this app.
+/// </summary>
+public sealed record Exercise(
+    string Id, string Title, string Topic, string Kind, string Prompt, string? Preview,
+    IReadOnlyList<ExerciseFile> Files, string Checks, string Stdin);

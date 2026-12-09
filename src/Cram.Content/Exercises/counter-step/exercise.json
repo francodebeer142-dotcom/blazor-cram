@@ -1,0 +1,7 @@
+{
+  "title": "Counter with a step",
+  "topic": "params",
+  "kind": "components",
+  "preview": "Counter",
+  "prompt": "<p>Make <code>Counter</code> take a <code>Step</code> parameter (default 1). The page shows <code>Count: N</code> in a <code>&lt;p&gt;</code>, and each click of the button adds <code>Step</code> to the count.</p>"
+}

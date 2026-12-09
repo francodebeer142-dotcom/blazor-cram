@@ -1,0 +1,6 @@
+{
+  "title": "FizzBuzz",
+  "topic": "comp",
+  "kind": "program",
+  "prompt": "<p>A warm-up in plain C#. Print the numbers 1 to 15, one per line, but print <code>Fizz</code> for multiples of 3, <code>Buzz</code> for multiples of 5, and <code>FizzBuzz</code> for multiples of both.</p>"
+}

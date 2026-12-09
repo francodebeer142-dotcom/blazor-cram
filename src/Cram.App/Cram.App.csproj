@@ -14,6 +14,8 @@
     <RootNamespace>Cram.App</RootNamespace>
     <AssemblyName>BlazorCram</AssemblyName>
     <AssemblyTitle>Blazor Cram</AssemblyTitle>
+    <!-- Program.Main decides between the app and the runner (see Program.cs). -->
+    <StartupObject>Cram.App.Program</StartupObject>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,6 +26,7 @@
     <ProjectReference Include="..\Cram.Engine\Cram.Engine.csproj" />
     <ProjectReference Include="..\Cram.Content\Cram.Content.csproj" />
     <ProjectReference Include="..\Cram.UI\Cram.UI.csproj" />
+    <ProjectReference Include="..\Cram.Runner\Cram.Runner.csproj" />
   </ItemGroup>
 
 </Project>
