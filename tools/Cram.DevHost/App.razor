@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
     <title>Blazor Cram (development host)</title>
+    <link rel="stylesheet" href="_content/Cram.UI/lib/monaco/monaco.css" />
     <link rel="stylesheet" href="_content/Cram.UI/app.css" />
 </head>
 <body>
     <Cram.UI.Main @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <script src="_content/Cram.UI/lib/monaco/monaco.js"></script>
     <script src="_content/Cram.UI/app.js"></script>
     <script src="_framework/blazor.web.js"></script>
 </body>

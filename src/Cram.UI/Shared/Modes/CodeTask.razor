@@ -24,7 +24,7 @@ else
 {
     <div class="meta file">@file</div>
 }
-<CodeArea @key="file" Value="@texts[file]" ValueChanged="v => texts[file] = v" OnCtrlEnter="Check" />
+<CodeArea @key="file" Value="@texts[file]" ValueChanged="v => texts[file] = v" OnCtrlEnter="Check" File="@file" Errors="run?.Result?.Errors" />
 
 <div class="row">
     <button id="check" class="btn pri" @onclick="Check" disabled="@checking">@(checking ? "Checking…" : "Check  (Ctrl+Enter)")</button>

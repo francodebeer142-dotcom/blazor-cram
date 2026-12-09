@@ -1,8 +1,10 @@
+@implements IAsyncDisposable
 @inject IJSRuntime JS
 
-@* A plain code box: monospace, no spellcheck, Tab indents, Ctrl+Enter runs. *@
-<textarea id="@Id" class="code-input" @ref="box" value="@Value" @oninput="Changed" @onkeydown="Key"
-          spellcheck="false" autocomplete="off" aria-label="@Label" readonly="@ReadOnly"></textarea>
+@* The code editor: Monaco, the editor inside VS Code, with Razor or C# colouring (from the file
+   name), line numbers and the usual keys. Ctrl+Enter runs. Compile errors for this file are
+   underlined where they are. *@
+<div id="@Id" class="code-editor" @ref="host" role="presentation" data-file="@File"></div>
 
 @code {
     [Parameter] public string Id { get; set; } = "editor";
@@ -11,18 +13,70 @@
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
     [Parameter] public EventCallback OnCtrlEnter { get; set; }
     [Parameter] public bool ReadOnly { get; set; }
+    /// <summary>The file's name: .razor is coloured as Razor, anything else as C#.</summary>
+    [Parameter] public string File { get; set; } = "Program.cs";
+    /// <summary>Compile errors and warnings; those for this file are marked in the editor.</summary>
+    [Parameter] public IReadOnlyList<CompileError>? Errors { get; set; }
 
-    ElementReference box;
+    ElementReference host;
+    DotNetObjectReference<CodeArea>? self;
+    bool created;
+    string shown = "";
+    bool shownReadOnly;
+    IReadOnlyList<CompileError>? shownErrors;
+
+    string Language => File.EndsWith(".razor", StringComparison.OrdinalIgnoreCase) ? "razor" : "csharp";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender) await JS.InvokeVoidAsync("cram.tabIndent", box);
+        if (firstRender)
+        {
+            self = DotNetObjectReference.Create(this);
+            shown = Value;
+            shownReadOnly = ReadOnly;
+            await JS.InvokeVoidAsync("cram.editor.create", host, self, Value, Language, ReadOnly, Label);
+            created = true;
+        }
+        else if (created)
+        {
+            // The page changed the code (Start over, another file): show it.
+            if (Value != shown)
+            {
+                shown = Value;
+                await JS.InvokeVoidAsync("cram.editor.set", host, Value);
+            }
+            if (ReadOnly != shownReadOnly)
+            {
+                shownReadOnly = ReadOnly;
+                await JS.InvokeVoidAsync("cram.editor.readOnly", host, ReadOnly);
+            }
+        }
+        if (created && !ReferenceEquals(Errors, shownErrors))
+        {
+            shownErrors = Errors;
+            var mine = (Errors ?? []).Where(e => string.Equals(e.File, File, StringComparison.OrdinalIgnoreCase))
+                .Select(e => new { line = e.Line, column = e.Column, message = $"{e.Id}: {e.Message}", isError = e.IsError });
+            await JS.InvokeVoidAsync("cram.editor.markers", host, mine);
+        }
     }
 
-    Task Changed(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value?.ToString() ?? "");
-
-    async Task Key(KeyboardEventArgs e)
+    [JSInvokable]
+    public Task Changed(string value)
     {
-        if (e.CtrlKey && e.Key == "Enter") await OnCtrlEnter.InvokeAsync();
+        shown = value;
+        return ValueChanged.InvokeAsync(value);
+    }
+
+    [JSInvokable]
+    public Task CtrlEnter() => OnCtrlEnter.InvokeAsync();
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (created) await JS.InvokeVoidAsync("cram.editor.dispose", host);
+        }
+        catch (JSDisconnectedException) { } // the window is closing
+        self?.Dispose();
     }
 }

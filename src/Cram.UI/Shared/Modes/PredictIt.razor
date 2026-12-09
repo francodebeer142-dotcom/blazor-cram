@@ -12,8 +12,8 @@
     <CodeBlock Code="@f.Solution" />
 }
 
-<div class="meta">Your answer</div>
-<CodeArea Id="guess" Label="Your answer" Value="@guess" ValueChanged="v => guess = v" OnCtrlEnter="Run" ReadOnly="@(actual is not null)" />
+<label for="guess" class="meta">Your answer</label>
+<textarea id="guess" class="answer" @bind="guess" @bind:event="oninput" @onkeydown="Key" spellcheck="false" readonly="@(actual is not null)"></textarea>
 
 <div class="row">
     <button id="check" class="btn pri" @onclick="Run" disabled="@(running || actual is not null)">@(running ? "Running…" : "Run it and compare  (Ctrl+Enter)")</button>
@@ -82,4 +82,9 @@
     /// <summary>Line endings, spaces at line ends and blank lines at the end do not count.</summary>
     public static string Normalize(string text) =>
         string.Join("\n", text.Replace("\r\n", "\n").Split('\n').Select(l => l.TrimEnd())).TrimEnd('\n').Trim();
+
+    async Task Key(KeyboardEventArgs e)
+    {
+        if (e.CtrlKey && e.Key == "Enter") await Run();
+    }
 }
