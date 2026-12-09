@@ -58,6 +58,15 @@ const due = () => page.evaluate(() => document.querySelector('#dueBig')?.textCon
 const solution = path => readFileSync(fileURLToPath(new URL(`../../src/Cram.Content/Exercises/${path}`, import.meta.url)), 'utf8')
   .replace(/\r\n/g, '\n').replace(/[⟦⟧]/g, '');
 // What a learner types in Type it: the app fills in the spaces at the start of each line.
+// The code editor (Monaco): set its code as if typed, and read it back once it is shown.
+const setCode = async t => {
+  await until(() => document.querySelector('#editor')?.cramEditor);
+  await page.evaluate(t => cram.editor.type('#editor', t), t);
+};
+const code = async () => {
+  await until(() => document.querySelector('#editor')?.cramEditor);
+  return page.evaluate(() => cram.editor.value('#editor'));
+};
 const typed = code => code.split('\n').map(l => l.replace(/^[ \t]+/, '')).join('\n');
 
 await page.waitForSelector('.lesson h2', { timeout: 60_000 });
@@ -119,24 +128,25 @@ if (phase === 'first') {
     '}',
   ].join('\n');
   await page.fill('#file', 'Counter.razor');
-  await page.fill('#editor', counter);
+  await setCode(counter);
   await page.click('#run');
   await page.waitForSelector('.preview h3', { timeout: 60_000 });
   console.log('status:', await text('#status'));
   const heading = t => until(t => document.querySelector('.preview h3')?.textContent.trim() === t, t);
   for (let i = 1; i <= 3; i++) { await page.click('.preview button'); await heading(`Count: ${i * 2}`); }
   await shot('5-playground');
-  await page.fill('#editor', counter.replace('count += Step', 'cuont += Step'));
+  await setCode(counter.replace('count += Step', 'cuont += Step'));
   await page.click('#run');
   await page.waitForSelector('.errors li.err', { timeout: 60_000 });
   const error = await text('.errors li.err');
   console.log('error shown:', error);
   assert.match(error, /Counter\.razor line 6/);
   assert.match(error, /CS0103/);
+  await page.waitForSelector('#editor .squiggly-error'); // the line is underlined in the editor
   await shot('6-error');
 
   // An endless loop in a click handler is stopped, and the app keeps working.
-  await page.fill('#editor', ['<button @onclick="Spin">Spin</button>', '@code {', '    void Spin() { while (true) { } }', '}'].join('\n'));
+  await setCode(['<button @onclick="Spin">Spin</button>', '@code {', '    void Spin() { while (true) { } }', '}'].join('\n'));
   await page.click('#run');
   await page.waitForFunction(() => document.querySelector('#preview button')?.textContent === 'Spin', null, { timeout: 60_000 });
   await page.click('#preview button');
@@ -151,18 +161,22 @@ if (phase === 'first') {
 
   // A C# program runs in the runner and prints its output; one that never ends is stopped.
   await page.selectOption('#mode', 'program');
-  await page.fill('#editor', 'var name = Console.ReadLine();\nfor (var i = 1; i <= 3; i++) Console.WriteLine($"{i} {name}");');
+  await setCode('var name = Console.ReadLine();\nfor (var i = 1; i <= 3; i++) Console.WriteLine($"{i} {name}");');
   await page.fill('#stdin', 'Bo');
   await page.click('#run');
   await until(() => document.querySelector('#output')?.textContent.includes('3 Bo'));
   assert.equal((await page.textContent('#output')).replace(/\r/g, '').trim(), '1 Bo\n2 Bo\n3 Bo');
   console.log('program:', await text('#status'));
   await shot('8-program');
-  await page.fill('#editor', 'while (true) { }');
+  await setCode('while (true) { }');
   await page.click('#run');
   await page.waitForFunction(() => document.querySelector('#status')?.textContent.includes('still running'), null, { timeout: 30_000 });
   console.log('endless program:', await text('#status'));
-  await page.fill('#editor', 'Console.Write("after");');
+  // Typed key by key into the editor, as a person would.
+  await page.click('#editor .view-lines');
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('Console.Write("after");');
+  assert.equal(await code(), 'Console.Write("after");');
   await page.click('#run');
   await until(() => document.querySelector('#output')?.textContent === 'after');
 
@@ -176,7 +190,7 @@ if (phase === 'first') {
   console.log('starting code:', before);
   assert.match(before, /^1 of 3 checks pass/);
   await shot('9-exercise-failing');
-  await page.fill('#editor', [
+  await setCode([
     '<p>Count: @count</p>',
     '<button @onclick="Add">Add @Step</button>',
     '@code {',
@@ -223,19 +237,18 @@ if (phase === 'first') {
   // Fix the bug: the code adds 1 whatever the step; fixing that line passes.
   await page.click('[data-mode=bug]');
   await page.waitForSelector('.bughint');
-  assert.match(await page.inputValue('#editor'), /count\+\+/);
+  await until(() => /count\+\+/.test(cram.editor.value('#editor') ?? ''));
   await page.click('#check');
   await until(() => /^2 of 3 checks pass/.test(document.querySelector('#verdict')?.textContent ?? ''));
-  await page.fill('#editor', (await page.inputValue('#editor')).replace('count++', 'count += Step'));
+  await setCode((await code()).replace('count++', 'count += Step'));
   await page.click('#check');
   await until(() => document.querySelector('#verdict')?.textContent.startsWith('All 3 checks pass'));
   await shot('13-fix-the-bug');
 
   // Recall: an empty editor; written from memory, it passes. The draft is checked after the restart.
   await page.click('[data-mode=recall]');
-  await page.waitForSelector('#editor');
-  assert.equal(await page.inputValue('#editor'), '');
-  await page.fill('#editor', counterAnswer);
+  await until(() => cram.editor.value('#editor') === '');
+  await setCode(counterAnswer);
   await page.click('#check');
   await until(() => document.querySelector('#verdict')?.textContent.startsWith('All 3 checks pass'));
 
@@ -303,9 +316,9 @@ if (phase === 'first') {
   // The exercise keeps the learner's code.
   await nav('Exercises');
   await page.click('.toc >> text=Counter with a step');
-  await until(() => document.querySelector('#editor')?.value.includes('[Parameter] public int Step'));
+  await until(() => cram.editor.value('#editor')?.includes('[Parameter] public int Step'));
   await page.click('[data-mode=recall]');
-  await until(() => document.querySelector('#editor')?.value.includes('void Add() => count += Step;'));
+  await until(() => cram.editor.value('#editor')?.includes('void Add() => count += Step;'));
 }
 
 assert.deepEqual(errors, [], 'no script errors');

@@ -18,11 +18,11 @@
         </div>
         @if (mode == "component")
         {
-            <CodeArea Value="@component" ValueChanged="v => component = v" OnCtrlEnter="Run" />
+            <CodeArea Value="@component" ValueChanged="v => component = v" OnCtrlEnter="Run" File="@fileName" Errors="errors" />
         }
         else
         {
-            <CodeArea Value="@program" ValueChanged="v => program = v" OnCtrlEnter="Run" />
+            <CodeArea Value="@program" ValueChanged="v => program = v" OnCtrlEnter="Run" File="Program.cs" Errors="errors" />
             <label for="stdin" class="meta">Input: what Console.ReadLine reads, one line at a time</label>
             <textarea id="stdin" class="stdin" @bind="stdin" @bind:event="oninput" spellcheck="false"></textarea>
         }

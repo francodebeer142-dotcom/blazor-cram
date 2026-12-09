@@ -1,25 +1,49 @@
 // Small helpers the Blazor screens call through JS interop.
 window.cram = {
+  // The Monaco code editor (lib/monaco), one per code box. The editor object is kept on its element.
+  editor: {
+    create(el, dotnet, value, language, readOnly, label) {
+      const ed = monaco.editor.create(el, {
+        value, language, readOnly, ariaLabel: label,
+        automaticLayout: true, minimap: { enabled: false }, scrollBeyondLastLine: false,
+        fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--mono').trim() || 'Consolas, monospace',
+        fontSize: 14, lineHeight: 21, tabSize: 4, insertSpaces: true, detectIndentation: false,
+        renderWhitespace: 'none', wordWrap: 'off', fixedOverflowWidgets: true, theme: 'vs',
+        padding: { top: 8 },
+      });
+      ed.onDidChangeModelContent(() => { if (!el.cramQuiet) dotnet.invokeMethodAsync('Changed', ed.getValue()); });
+      ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => dotnet.invokeMethodAsync('CtrlEnter'));
+      el.cramEditor = ed;
+    },
+    // Replace the code without reporting it back as the learner's typing.
+    set(el, value) {
+      const ed = el?.cramEditor;
+      if (!ed || ed.getValue() === value) return;
+      el.cramQuiet = true;
+      try { ed.setValue(value); } finally { el.cramQuiet = false; }
+    },
+    readOnly(el, readOnly) { el?.cramEditor?.updateOptions({ readOnly }); },
+    // Underline compile errors (red) and warnings (amber) from the line and column given to the line's end.
+    markers(el, list) {
+      const model = el?.cramEditor?.getModel();
+      if (!model) return;
+      monaco.editor.setModelMarkers(model, 'compiler', list
+        .filter(m => m.line >= 1 && m.line <= model.getLineCount())
+        .map(m => ({
+          startLineNumber: m.line, startColumn: Math.max(1, m.column),
+          endLineNumber: m.line, endColumn: model.getLineMaxColumn(m.line),
+          message: m.message,
+          severity: m.isError ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
+        })));
+    },
+    dispose(el) { el?.cramEditor?.dispose(); },
+    // For the automated tests: the code in an editor, and setting it as if typed.
+    value(selector) { return document.querySelector(selector)?.cramEditor?.getValue(); },
+    type(selector, text) { document.querySelector(selector)?.cramEditor?.setValue(text); },
+  },
   // Space flips a flashcard; stop it from also scrolling the page.
   noSpaceScroll(el) {
     el?.addEventListener('keydown', e => { if (e.key === ' ') e.preventDefault(); });
-  },
-  // In a code box, Tab inserts four spaces (Shift+Tab removes up to four) instead of leaving the box.
-  tabIndent(el) {
-    el?.addEventListener('keydown', e => {
-      if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey || el.readOnly) return;
-      e.preventDefault();
-      const start = el.selectionStart, end = el.selectionEnd;
-      if (!e.shiftKey) {
-        el.setRangeText('    ', start, end, 'end');
-      } else {
-        const lineStart = el.value.lastIndexOf('\n', start - 1) + 1;
-        const spaces = el.value.slice(lineStart, lineStart + 4).match(/^ */)[0].length;
-        if (spaces === 0) return;
-        el.setRangeText('', lineStart, lineStart + spaces, 'preserve');
-      }
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    });
   },
   // Type it: the learner copy-types `text` into the <pre> `el`. A right key moves on; a wrong key
   // is counted and marks the character red until it is typed right. Spaces and tabs at the start

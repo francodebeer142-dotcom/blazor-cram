@@ -1,0 +1,13 @@
+{
+  "name": "blazor-cram-monaco",
+  "private": true,
+  "description": "Builds the Monaco editor bundle the app ships in src/Cram.UI/wwwroot/lib/monaco. Run: npm ci && npm run build",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "monaco-editor": "0.58.0"
+  }
+}
