@@ -37,7 +37,7 @@ jobs:
         working-directory: tests/e2e
         run: |
           npm install --no-audit --no-fund
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222"
+          $env:BLAZORCRAM_TEST_PORT = "9222"
           $app = Start-Process -FilePath "$env:GITHUB_WORKSPACE/out/BlazorCram/BlazorCram.exe" -PassThru
           try { node step0.mjs "$env:GITHUB_WORKSPACE/screenshots"; if ($LASTEXITCODE -ne 0) { throw "end-to-end failed" } }
           finally {

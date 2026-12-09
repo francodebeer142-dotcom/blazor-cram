@@ -1,5 +1,5 @@
 // Drives the real Windows app. The app's WebView2 is started with a debugging port
-// (WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222) and Playwright
+// (BLAZORCRAM_TEST_PORT=9222, read in MainWindow.xaml.cs) and Playwright
 // attaches to it: it types a component, presses Run, clicks the result and checks it.
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
