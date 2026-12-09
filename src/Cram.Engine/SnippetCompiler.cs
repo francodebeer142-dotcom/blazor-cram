@@ -21,9 +21,16 @@ public enum CodeKind { Components, Program }
 
 /// <summary>
 /// How to compile. Hidden files (an exercise's checks) are compiled with the learner's files.
-/// Instrument inserts the guard that stops endless loops and runaway recursion.
+/// Instrument inserts the guard that stops endless loops and runaway recursion. References,
+/// when given, replaces the assemblies compiled against (the tests that compile lesson samples
+/// against the whole ASP.NET Core framework); RootNamespace is the namespace components get.
 /// </summary>
-public sealed record CompileOptions(CodeKind Kind = CodeKind.Components, IReadOnlyList<SourceFile>? HiddenFiles = null, bool Instrument = true);
+public sealed record CompileOptions(
+    CodeKind Kind = CodeKind.Components,
+    IReadOnlyList<SourceFile>? HiddenFiles = null,
+    bool Instrument = true,
+    IReadOnlyList<MetadataReference>? References = null,
+    string RootNamespace = SnippetCompiler.RootNamespace);
 
 public sealed record CompileResult(
     bool Success,
@@ -93,14 +100,14 @@ public sealed class SnippetCompiler
         var compilation = CSharpCompilation.Create(
             $"UserCode{Interlocked.Increment(ref counter)}",
             trees,
-            References.Value,
+            options.References ?? References.Value,
             new CSharpCompilationOptions(
                 options.Kind == CodeKind.Program ? OutputKind.ConsoleApplication : OutputKind.DynamicallyLinkedLibrary,
                 nullableContextOptions: NullableContextOptions.Enable,
                 optimizationLevel: OptimizationLevel.Debug));
 
         var driver = CSharpGeneratorDriver.Create(
-            RazorGenerators.Value, razorFiles, ParseOptions, new Options(root));
+            RazorGenerators.Value, razorFiles, ParseOptions, new Options(root, options.RootNamespace));
         driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var generatorDiagnostics);
 
         if (options.Instrument)
@@ -186,11 +193,11 @@ public sealed class SnippetCompiler
     }
 
     /// <summary>The same settings the .NET SDK passes the Razor compiler in a build.</summary>
-    sealed class Options(string root) : AnalyzerConfigOptionsProvider
+    sealed class Options(string root, string rootNamespace) : AnalyzerConfigOptionsProvider
     {
         public override AnalyzerConfigOptions GlobalOptions { get; } = new Dict(new()
         {
-            ["build_property.RootNamespace"] = RootNamespace,
+            ["build_property.RootNamespace"] = rootNamespace,
             ["build_property.RazorLangVersion"] = "10.0",
             ["build_property.MSBuildProjectDirectory"] = root,
             ["build_property.TargetFramework"] = "net10.0",
