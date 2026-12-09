@@ -310,5 +310,1643 @@
     ],
     "answer": 2,
     "why": "[FromQuery] is for MVC/API controllers, not components."
+  },
+  {
+    "id": "layout-q1",
+    "topic": "layout",
+    "question": "What does a layout component inherit from?",
+    "options": [
+      "ComponentBase",
+      "LayoutComponentBase",
+      "LayoutView",
+      "RouteView"
+    ],
+    "answer": 1,
+    "why": "LayoutComponentBase supplies the Body RenderFragment that @Body renders."
+  },
+  {
+    "id": "layout-q2",
+    "topic": "layout",
+    "question": "A page has <code>@layout AdminLayout</code>; its folder's _Imports.razor has <code>@layout MainLayout</code>. Which layout is used?",
+    "options": [
+      "MainLayout",
+      "AdminLayout",
+      "Both, nested",
+      "A compile error"
+    ],
+    "answer": 1,
+    "why": "A directive in the component itself overrides the one imported from _Imports.razor."
+  },
+  {
+    "id": "layout-q3",
+    "topic": "layout",
+    "question": "Two pages each render <code>&lt;SectionContent SectionName=\"tools\"&gt;</code>. What does the outlet show?",
+    "options": [
+      "Both, in order",
+      "The first rendered",
+      "The last rendered",
+      "Nothing: duplicates are an error"
+    ],
+    "answer": 2,
+    "why": "The outlet renders the content of the last SectionContent rendered for that name."
+  },
+  {
+    "id": "layout-q4",
+    "topic": "layout",
+    "question": "In a Blazor Web App with per-page interactivity, what happens with <code>@rendermode InteractiveServer</code> on MainLayout?",
+    "options": [
+      "The whole app becomes interactive",
+      "Only the layout is interactive",
+      "An InvalidOperationException: Body can't be serialized",
+      "It is silently ignored"
+    ],
+    "answer": 2,
+    "why": "Body is a RenderFragment, a delegate, and render mode parameters must be serializable."
+  },
+  {
+    "id": "http-q1",
+    "topic": "http",
+    "question": "Which call fetches JSON and deserializes it to <code>Todo[]</code>?",
+    "options": [
+      "Http.GetAsync&lt;Todo[]&gt;(url)",
+      "Http.GetFromJsonAsync&lt;Todo[]&gt;(url)",
+      "Http.ReadJson&lt;Todo[]&gt;(url)",
+      "JsonSerializer.Get&lt;Todo[]&gt;(url)"
+    ],
+    "answer": 1,
+    "why": "GetFromJsonAsync is in System.Net.Http.Json."
+  },
+  {
+    "id": "http-q2",
+    "topic": "http",
+    "question": "A WebAssembly app's call to another site fails with a CORS error. What fixes it?",
+    "options": [
+      "Turn on CORS in the Blazor app",
+      "Allow the app's origin on the API server",
+      "Use HttpClient instead of fetch",
+      "Switch to InteractiveServer"
+    ],
+    "answer": 1,
+    "why": "CORS is enforced by the browser on the API server's say-so; only the server can allow the origin."
+  },
+  {
+    "id": "http-q3",
+    "topic": "http",
+    "question": "What does <code>PostAsJsonAsync</code> return?",
+    "options": [
+      "The deserialized result",
+      "HttpResponseMessage",
+      "bool",
+      "Nothing"
+    ],
+    "answer": 1,
+    "why": "You read the status or the body from the HttpResponseMessage yourself."
+  },
+  {
+    "id": "http-q4",
+    "topic": "http",
+    "question": "Why register <code>AddHttpClient</code> on the server rather than <code>new HttpClient()</code> each time?",
+    "options": [
+      "It is the only way to send JSON",
+      "It pools handlers and avoids socket exhaustion",
+      "It enables CORS",
+      "It makes calls synchronous"
+    ],
+    "answer": 1,
+    "why": "IHttpClientFactory manages handler lifetimes."
+  },
+  {
+    "id": "grid-q1",
+    "topic": "grid",
+    "question": "Which QuickGrid column shows a button for each row?",
+    "options": [
+      "PropertyColumn",
+      "TemplateColumn",
+      "ButtonColumn",
+      "ActionColumn"
+    ],
+    "answer": 1,
+    "why": "TemplateColumn renders any markup; the row item is context."
+  },
+  {
+    "id": "grid-q2",
+    "topic": "grid",
+    "question": "What must you set when using <code>Virtualize=\"true\"</code>?",
+    "options": [
+      "Pagination",
+      "ItemSize, with every row the same height",
+      "ItemsProvider",
+      "OverscanCount"
+    ],
+    "answer": 1,
+    "why": "Virtualization works out which rows are visible from a fixed row height."
+  },
+  {
+    "id": "grid-q3",
+    "topic": "grid",
+    "question": "A QuickGrid's sort headers do nothing when clicked. Most likely?",
+    "options": [
+      "Missing Sortable on Items",
+      "The page is statically rendered",
+      "The data is not IQueryable",
+      "The grid has no ItemKey"
+    ],
+    "answer": 1,
+    "why": "Sorting and paging need an interactive render mode."
+  },
+  {
+    "id": "grid-q4",
+    "topic": "grid",
+    "question": "<code>PaginationState.CurrentPageIndex</code> on the first page is…",
+    "options": [
+      "1",
+      "0",
+      "-1",
+      "null"
+    ],
+    "answer": 1,
+    "why": "Page indexes are zero-based."
+  },
+  {
+    "id": "upload-q1",
+    "topic": "upload",
+    "question": "A user picks a 2 MB image and <code>file.OpenReadStream()</code> throws. Why?",
+    "options": [
+      "Images are not allowed",
+      "The default limit is 500 KB",
+      "InputFile needs multiple",
+      "The stream was read twice"
+    ],
+    "answer": 1,
+    "why": "Pass a larger maxAllowedSize."
+  },
+  {
+    "id": "upload-q2",
+    "topic": "upload",
+    "question": "What is the safest name to save an upload under?",
+    "options": [
+      "file.Name",
+      "file.Name with spaces removed",
+      "A name you generate, e.g. Path.GetRandomFileName()",
+      "file.ContentType plus the date"
+    ],
+    "answer": 2,
+    "why": "Client-supplied names can contain paths or clash; generate your own."
+  },
+  {
+    "id": "upload-q3",
+    "topic": "upload",
+    "question": "What does <code>accept=\".pdf\"</code> on InputFile do?",
+    "options": [
+      "Rejects non-PDF files on the server",
+      "Filters the browser's file picker",
+      "Converts files to PDF",
+      "Sets ContentType"
+    ],
+    "answer": 1,
+    "why": "It is a convenience for the picker only."
+  },
+  {
+    "id": "upload-q4",
+    "topic": "upload",
+    "question": "<code>e.GetMultipleFiles()</code> with 12 files picked:",
+    "options": [
+      "Returns the first 10",
+      "Throws",
+      "Returns all 12",
+      "Returns none"
+    ],
+    "answer": 1,
+    "why": "The default maximumFileCount is 10; more throws."
+  },
+  {
+    "id": "ssr-q1",
+    "topic": "ssr",
+    "question": "A static SSR page shows \"Loading…\" forever with no streaming. What turns on streaming?",
+    "options": [
+      "@rendermode InteractiveServer",
+      "@attribute [StreamRendering]",
+      "data-enhance-nav",
+      "OnAfterRenderAsync"
+    ],
+    "answer": 1,
+    "why": "StreamRendering sends updates as OnInitializedAsync completes."
+  },
+  {
+    "id": "ssr-q2",
+    "topic": "ssr",
+    "question": "How do you stop enhanced navigation for one link?",
+    "options": [
+      "data-permanent",
+      "data-enhance-nav=\"false\"",
+      "target=\"_self\"",
+      "@onclick:preventDefault"
+    ],
+    "answer": 1,
+    "why": "data-enhance-nav=\"false\" makes that link a normal page load."
+  },
+  {
+    "id": "ssr-q3",
+    "topic": "ssr",
+    "question": "Why does a button's @onclick do nothing on a page without a render mode?",
+    "options": [
+      "Buttons need type=button",
+      "The page is static SSR: no events",
+      "Enhanced navigation is off",
+      "OnInitialized did not run"
+    ],
+    "answer": 1,
+    "why": "Without an interactive render mode there's nothing listening for events."
+  },
+  {
+    "id": "ssr-q4",
+    "topic": "ssr",
+    "question": "In .NET 10, what does <code>NavigationManager.NotFound()</code> do?",
+    "options": [
+      "Throws 404 to the browser console",
+      "Shows the router's NotFoundPage with a 404 status",
+      "Navigates to /notfound",
+      "Reloads the page"
+    ],
+    "answer": 1,
+    "why": "It works with Router.NotFoundPage."
+  },
+  {
+    "id": "errors-q1",
+    "topic": "errors",
+    "question": "How do you make an ErrorBoundary show its content again after an error?",
+    "options": [
+      "Call StateHasChanged()",
+      "Call Recover() on a @ref to it",
+      "Set ErrorContent to null",
+      "Navigate with forceLoad"
+    ],
+    "answer": 1,
+    "why": "Recover() resets the boundary and renders ChildContent again."
+  },
+  {
+    "id": "errors-q2",
+    "topic": "errors",
+    "question": "An interactive server page throws in a click handler and there's no error boundary. What happens?",
+    "options": [
+      "Only that button is disabled",
+      "The circuit ends and the error bar shows",
+      "The exception is ignored",
+      "The page reloads itself"
+    ],
+    "answer": 1,
+    "why": "Unhandled exceptions are fatal to the circuit."
+  },
+  {
+    "id": "errors-q3",
+    "topic": "errors",
+    "question": "What is ErrorBoundary.MaximumErrorCount by default?",
+    "options": [
+      "1",
+      "10",
+      "100",
+      "Unlimited"
+    ],
+    "answer": 2,
+    "why": "After 100 errors it stops recovering and rethrows."
+  },
+  {
+    "id": "errors-q4",
+    "topic": "errors",
+    "question": "Why doesn't an ErrorBoundary in a static MainLayout catch errors on interactive pages?",
+    "options": [
+      "Layouts can't hold boundaries",
+      "A non-interactive boundary only works during static SSR",
+      "Boundaries need a @ref",
+      "MaximumErrorCount is 0 there"
+    ],
+    "answer": 1,
+    "why": "The boundary has to be interactive to catch interactive errors."
+  },
+  {
+    "id": "css-q1",
+    "topic": "css",
+    "question": "Which file holds styles for only the <code>Card</code> component?",
+    "options": [
+      "Card.css",
+      "Card.razor.css",
+      "wwwroot/card.css",
+      "Card.styles.css"
+    ],
+    "answer": 1,
+    "why": "Scoped styles live in a .razor.css file next to the component."
+  },
+  {
+    "id": "css-q2",
+    "topic": "css",
+    "question": "A parent's <code>h1 { color: red }</code> in Parent.razor.css doesn't colour the h1 inside a child component. Fix?",
+    "options": [
+      "Use !important",
+      "Use .wrapper ::deep h1 with the child inside a wrapper element",
+      "Rename it Child.razor.css",
+      "Add @layout"
+    ],
+    "answer": 1,
+    "why": "::deep lets a scoped rule reach into child components."
+  },
+  {
+    "id": "css-q3",
+    "topic": "css",
+    "question": "None of an app's .razor.css styles apply. First thing to check?",
+    "options": [
+      "ScopedCssEnabled is true",
+      "The {ASSEMBLY}.styles.css link is in the page head",
+      "The component has @page",
+      "The CSS has ::deep"
+    ],
+    "answer": 1,
+    "why": "The bundle has to be linked to be used."
+  },
+  {
+    "id": "css-q4",
+    "topic": "css",
+    "question": "When is CSS isolation applied?",
+    "options": [
+      "At run time by blazor.web.js",
+      "At build time",
+      "When the component first renders",
+      "On each StateHasChanged"
+    ],
+    "answer": 1,
+    "why": "Selectors are rewritten and bundled during the build."
+  },
+  {
+    "id": "l10n-q1",
+    "topic": "l10n",
+    "question": "Which culture decides how <code>@DateTime.Today.ToString(\"D\")</code> looks?",
+    "options": [
+      "CurrentUICulture",
+      "CurrentCulture",
+      "InvariantCulture",
+      "The browser's time zone"
+    ],
+    "answer": 1,
+    "why": "Formatting uses CurrentCulture; CurrentUICulture is for resources."
+  },
+  {
+    "id": "l10n-q2",
+    "topic": "l10n",
+    "question": "How do you look up a translated string in a component?",
+    "options": [
+      "@Resources.Get(\"Key\")",
+      "@Loc[\"Key\"] with IStringLocalizer&lt;T&gt; injected",
+      "@L(\"Key\")",
+      "@T[\"Key\"] with ITranslator"
+    ],
+    "answer": 1,
+    "why": "IStringLocalizer reads .resx files."
+  },
+  {
+    "id": "l10n-q3",
+    "topic": "l10n",
+    "question": "What does <code>&lt;InvariantGlobalization&gt;true&lt;/InvariantGlobalization&gt;</code> trade away?",
+    "options": [
+      "Speed",
+      "The ability to show other cultures' formats",
+      "CSS isolation",
+      "Prerendering"
+    ],
+    "answer": 1,
+    "why": "It shrinks the app by keeping only the invariant culture."
+  },
+  {
+    "id": "l10n-q4",
+    "topic": "l10n",
+    "question": "Which input types ignore <code>@bind:culture</code> and use the invariant format?",
+    "options": [
+      "text and search",
+      "date and number",
+      "checkbox and radio",
+      "All of them"
+    ],
+    "answer": 1,
+    "why": "Browsers send date and number values in a fixed format."
+  },
+  {
+    "id": "perf-q1",
+    "topic": "perf",
+    "question": "A list of 50,000 rows makes the page slow. Best first fix?",
+    "options": [
+      "@key on each row",
+      "Wrap it in Virtualize inside a fixed-height scroller",
+      "Override ShouldRender",
+      "Use InteractiveWebAssembly"
+    ],
+    "answer": 1,
+    "why": "Virtualize renders only what is in view."
+  },
+  {
+    "id": "perf-q2",
+    "topic": "perf",
+    "question": "What does returning false from ShouldRender() do?",
+    "options": [
+      "Prevents the first render",
+      "Skips later re-renders",
+      "Disposes the component",
+      "Disables events"
+    ],
+    "answer": 1,
+    "why": "The first render always happens; later ones are skipped."
+  },
+  {
+    "id": "perf-q3",
+    "topic": "perf",
+    "question": "Default OverscanCount of Virtualize?",
+    "options": [
+      "0",
+      "1",
+      "3",
+      "10"
+    ],
+    "answer": 2,
+    "why": "Three items are rendered beyond each edge of the visible area."
+  },
+  {
+    "id": "perf-q4",
+    "topic": "perf",
+    "question": "Why can @key make a reordered list faster?",
+    "options": [
+      "It caches markup",
+      "Elements are moved, not rebuilt",
+      "It skips diffing",
+      "It virtualizes the list"
+    ],
+    "answer": 1,
+    "why": "Blazor matches old and new elements by key."
+  },
+  {
+    "id": "signalr-q1",
+    "topic": "signalr",
+    "question": "Which line exposes a hub at /chathub?",
+    "options": [
+      "app.UseHub&lt;ChatHub&gt;(\"/chathub\")",
+      "app.MapHub&lt;ChatHub&gt;(\"/chathub\")",
+      "builder.Services.AddHub&lt;ChatHub&gt;()",
+      "app.MapSignalR(\"/chathub\")"
+    ],
+    "answer": 1,
+    "why": "MapHub maps the hub endpoint."
+  },
+  {
+    "id": "signalr-q2",
+    "topic": "signalr",
+    "question": "A hub message updates a list but the page doesn't change. Missing?",
+    "options": [
+      "StateHasChanged inside InvokeAsync",
+      "An @key",
+      "A layout",
+      "StartAsync"
+    ],
+    "answer": 0,
+    "why": "The handler runs off the renderer's thread; call InvokeAsync(StateHasChanged)."
+  },
+  {
+    "id": "signalr-q3",
+    "topic": "signalr",
+    "question": "Inside a hub, which sends to everyone except the sender?",
+    "options": [
+      "Clients.All",
+      "Clients.Caller",
+      "Clients.Others",
+      "Clients.Group"
+    ],
+    "answer": 2,
+    "why": "Others excludes the calling connection."
+  },
+  {
+    "id": "signalr-q4",
+    "topic": "signalr",
+    "question": "By default how long does the server keep a disconnected circuit?",
+    "options": [
+      "10 seconds",
+      "3 minutes",
+      "20 minutes",
+      "Until the server restarts"
+    ],
+    "answer": 1,
+    "why": "DisconnectedCircuitRetentionPeriod is 3 minutes."
+  },
+  {
+    "id": "hybrid-q1",
+    "topic": "hybrid",
+    "question": "In Blazor Hybrid, where does a component's C# code run?",
+    "options": [
+      "In WebAssembly inside the web view",
+      "On a server over SignalR",
+      "Natively in the app's .NET process",
+      "In JavaScript"
+    ],
+    "answer": 2,
+    "why": "Only the rendering goes to the web view."
+  },
+  {
+    "id": "hybrid-q2",
+    "topic": "hybrid",
+    "question": "Which is NOT a host for BlazorWebView?",
+    "options": [
+      ".NET MAUI",
+      "WPF",
+      "Windows Forms",
+      "Console apps"
+    ],
+    "answer": 3,
+    "why": "MAUI, WPF and Windows Forms each have a BlazorWebView control."
+  },
+  {
+    "id": "hybrid-q3",
+    "topic": "hybrid",
+    "question": "How do you share components between a Blazor Web App and a MAUI app?",
+    "options": [
+      "Copy the files",
+      "A Razor class library",
+      "A NuGet tool package",
+      "They can't be shared"
+    ],
+    "answer": 1,
+    "why": "A Razor class library is referenced by both."
+  },
+  {
+    "id": "hybrid-q4",
+    "topic": "hybrid",
+    "question": "Which web view does a Blazor Hybrid app use on Windows?",
+    "options": [
+      "Internet Explorer",
+      "WebView2",
+      "CefSharp",
+      "WKWebView"
+    ],
+    "answer": 1,
+    "why": "WebView2, the Chromium-based Edge control."
+  },
+  {
+    "id": "test-q1",
+    "topic": "test",
+    "question": "In bUnit 2, which renders a component?",
+    "options": [
+      "ctx.RenderComponent&lt;T&gt;()",
+      "ctx.Render&lt;T&gt;()",
+      "new T().Render()",
+      "Renderer.Mount&lt;T&gt;()"
+    ],
+    "answer": 1,
+    "why": "bUnit 2 renamed RenderComponent to Render."
+  },
+  {
+    "id": "test-q2",
+    "topic": "test",
+    "question": "A tested component injects IWeather and the test fails with \"no registered service\". Fix?",
+    "options": [
+      "Add [Inject] to the test",
+      "ctx.Services.AddSingleton&lt;IWeather&gt;(fake)",
+      "Use JSRuntimeMode.Loose",
+      "Render it twice"
+    ],
+    "answer": 1,
+    "why": "Services come from the test context."
+  },
+  {
+    "id": "test-q3",
+    "topic": "test",
+    "question": "Best way to check markup without caring about whitespace?",
+    "options": [
+      "Assert.Equal on cut.Markup",
+      "MarkupMatches",
+      "Contains",
+      "Regex"
+    ],
+    "answer": 1,
+    "why": "MarkupMatches compares HTML semantically."
+  },
+  {
+    "id": "test-q4",
+    "topic": "test",
+    "question": "A component loads data asynchronously. How should the test wait?",
+    "options": [
+      "Thread.Sleep(1000)",
+      "cut.WaitForAssertion(...)",
+      "Task.Delay inside the component",
+      "It can't be tested"
+    ],
+    "answer": 1,
+    "why": "WaitForAssertion retries until the assertion passes or times out."
+  },
+  {
+    "id": "security-q1",
+    "topic": "security",
+    "question": "An admin-only button is hidden for other users. Is the action safe?",
+    "options": [
+      "Yes",
+      "No: check the role inside the handler too",
+      "Only with prerendering off",
+      "Only on WebAssembly"
+    ],
+    "answer": 1,
+    "why": "A malicious client can dispatch the event anyway."
+  },
+  {
+    "id": "security-q2",
+    "topic": "security",
+    "question": "Which renders user input safely?",
+    "options": [
+      "@((MarkupString)comment)",
+      "@comment",
+      "@Html.Raw(comment)",
+      "Both A and C"
+    ],
+    "answer": 1,
+    "why": "Plain @ expressions are HTML-encoded."
+  },
+  {
+    "id": "security-q3",
+    "topic": "security",
+    "question": "A component allows at most three increments by hiding the button at 3. A fast client gets 5. Why?",
+    "options": [
+      "A rendering bug",
+      "Events arrive before the re-render; the limit must be enforced in the handler",
+      "@key was missing",
+      "Prerendering ran twice"
+    ],
+    "answer": 1,
+    "why": "Event dispatch is asynchronous."
+  },
+  {
+    "id": "security-q4",
+    "topic": "security",
+    "question": "Why avoid IHttpContextAccessor in interactive server components?",
+    "options": [
+      "It's slow",
+      "HttpContext isn't available for the circuit's lifetime",
+      "It leaks memory",
+      "It's obsolete"
+    ],
+    "answer": 1,
+    "why": "Interactive components run over a long-lived circuit, not an HTTP request."
+  },
+  {
+    "id": "identity-q1",
+    "topic": "identity",
+    "question": "Which command creates a Blazor Web App with Identity?",
+    "options": [
+      "dotnet new blazor --identity",
+      "dotnet new blazor -au Individual",
+      "dotnet new identity",
+      "dotnet new blazor -auth Passkey"
+    ],
+    "answer": 1,
+    "why": "-au Individual selects Individual Accounts."
+  },
+  {
+    "id": "identity-q2",
+    "topic": "identity",
+    "question": "What do passkeys replace?",
+    "options": [
+      "Cookies",
+      "Passwords",
+      "Roles",
+      "HTTPS"
+    ],
+    "answer": 1,
+    "why": "The user signs in with a device-held key instead of a password."
+  },
+  {
+    "id": "identity-q3",
+    "topic": "identity",
+    "question": "An existing app wants passkeys. Which Identity setting changes?",
+    "options": [
+      "Password.RequiredLength",
+      "Stores.SchemaVersion = IdentitySchemaVersions.Version3",
+      "SignIn.RequireConfirmedEmail",
+      "Lockout.MaxFailedAccessAttempts"
+    ],
+    "answer": 1,
+    "why": "Schema version 3 adds the passkey data, with a migration."
+  },
+  {
+    "id": "identity-q4",
+    "topic": "identity",
+    "question": "Why are the template's login pages statically rendered?",
+    "options": [
+      "Speed",
+      "They must set the sign-in cookie in an HTTP response",
+      "WebAuthn needs it",
+      "Interactive pages can't have forms"
+    ],
+    "answer": 1,
+    "why": "Cookies are set by HTTP responses, which a circuit doesn't have."
+  },
+  {
+    "id": "deploy-q1",
+    "topic": "deploy",
+    "question": "Which can be hosted on GitHub Pages?",
+    "options": [
+      "A Blazor Web App with interactive server rendering",
+      "A standalone Blazor WebAssembly app",
+      "Both",
+      "Neither"
+    ],
+    "answer": 1,
+    "why": "Standalone WebAssembly is static files; a Blazor Web App needs ASP.NET Core."
+  },
+  {
+    "id": "deploy-q2",
+    "topic": "deploy",
+    "question": "An interactive server app behind a load balancer keeps reconnecting. Likely cause?",
+    "options": [
+      "Missing compression",
+      "No sticky sessions",
+      "Wrong base href",
+      "Prerendering"
+    ],
+    "answer": 1,
+    "why": "Each circuit lives on one server."
+  },
+  {
+    "id": "deploy-q3",
+    "topic": "deploy",
+    "question": "The app is served at /docs/. Which base tag?",
+    "options": [
+      "&lt;base href=\"/\"&gt;",
+      "&lt;base href=\"/docs\"&gt;",
+      "&lt;base href=\"/docs/\"&gt;",
+      "&lt;base href=\"docs\"&gt;"
+    ],
+    "answer": 2,
+    "why": "The trailing slash is required."
+  },
+  {
+    "id": "deploy-q4",
+    "topic": "deploy",
+    "question": "What does a static host need for a standalone WebAssembly app's deep links?",
+    "options": [
+      "WebSockets",
+      "A fallback that serves index.html for unknown paths",
+      "Sticky sessions",
+      "ASP.NET Core"
+    ],
+    "answer": 1,
+    "why": "Otherwise the host 404s before Blazor's router runs."
+  },
+  {
+    "id": "comp-q2",
+    "topic": "comp",
+    "question": "What does this component show?<pre class=\"code\">@{ var n = 3; }\n&lt;p&gt;@n + 1&lt;/p&gt;</pre>",
+    "options": [
+      "4",
+      "3 + 1",
+      "@n + 1",
+      "A compile error"
+    ],
+    "answer": 1,
+    "why": "@n is an implicit expression that stops at the space; \" + 1\" is plain text. Write @(n + 1) for 4."
+  },
+  {
+    "id": "comp-q3",
+    "topic": "comp",
+    "question": "What does this show?<pre class=\"code\">&lt;p&gt;@(2 * 21)&lt;/p&gt;</pre>",
+    "options": [
+      "2 * 21",
+      "42",
+      "@(2 * 21)",
+      "Nothing"
+    ],
+    "answer": 1,
+    "why": "@( ) is an explicit expression, evaluated as C#."
+  },
+  {
+    "id": "comp-q4",
+    "topic": "comp",
+    "question": "A file named <code>TodoList.razor</code> compiles to…",
+    "options": [
+      "A class TodoList deriving from ComponentBase",
+      "A JavaScript module",
+      "A partial view",
+      "A class TodoListPage"
+    ],
+    "answer": 0,
+    "why": "The class is named after the file and derives from ComponentBase unless @inherits says otherwise."
+  },
+  {
+    "id": "comp-q5",
+    "topic": "comp",
+    "question": "How do you write a literal @ in Razor markup, for example in an email address in text?",
+    "options": [
+      "\\@",
+      "@@",
+      "&amp;at;",
+      "@\"@\""
+    ],
+    "answer": 1,
+    "why": "@@ renders one @. (Razor also leaves a@b.com alone, as it looks like an email.)"
+  },
+  {
+    "id": "params-q3",
+    "topic": "params",
+    "question": "What does the parent show after the click?<pre class=\"code\">@* Child.razor *@\n&lt;button @onclick=\"() =&gt; Value++\"&gt;+&lt;/button&gt;\n@code { [Parameter] public int Value { get; set; } }\n\n@* Parent.razor *@\n&lt;Child Value=\"count\" /&gt;\n&lt;p&gt;@count&lt;/p&gt;\n@code { int count = 5; }</pre>",
+    "options": [
+      "6",
+      "5",
+      "0",
+      "An error"
+    ],
+    "answer": 1,
+    "why": "The child changed its own copy of the parameter; the parent's count is untouched. Use two-way binding or an EventCallback to change it."
+  },
+  {
+    "id": "params-q4",
+    "topic": "params",
+    "question": "Which makes a parameter required at compile time (a warning if it's missing)?",
+    "options": [
+      "[Parameter, Required]",
+      "[Parameter, EditorRequired]",
+      "[CascadingParameter]",
+      "[Parameter(IsRequired = true)]"
+    ],
+    "answer": 1,
+    "why": "[EditorRequired] gives a warning when the parent doesn't set it."
+  },
+  {
+    "id": "params-q5",
+    "topic": "params",
+    "question": "Which attribute lets a component accept attributes it doesn't declare, such as class or id?",
+    "options": [
+      "[Parameter(CaptureUnmatchedValues = true)] on a dictionary",
+      "[Splat]",
+      "@attributes on the parent only",
+      "[AnyAttribute]"
+    ],
+    "answer": 0,
+    "why": "Capture them in an IDictionary<string, object> and spread them with @attributes."
+  },
+  {
+    "id": "events-q2",
+    "topic": "events",
+    "question": "What happens on click?<pre class=\"code\">&lt;a href=\"/next\" @onclick=\"Save\" @onclick:preventDefault&gt;Save&lt;/a&gt;</pre>",
+    "options": [
+      "Save runs, then the browser goes to /next",
+      "Save runs; the browser does not follow the link",
+      "Nothing",
+      "The link is followed; Save doesn't run"
+    ],
+    "answer": 1,
+    "why": "preventDefault stops the browser's own action."
+  },
+  {
+    "id": "events-q3",
+    "topic": "events",
+    "question": "Which handler signature receives the mouse position?",
+    "options": [
+      "void Click()",
+      "void Click(MouseEventArgs e)",
+      "void Click(EventArgs<Mouse> e)",
+      "void Click(object sender)"
+    ],
+    "answer": 1,
+    "why": "MouseEventArgs has ClientX, ClientY and more."
+  },
+  {
+    "id": "events-q4",
+    "topic": "events",
+    "question": "In a <code>for</code> loop, why can <code>@onclick=\"() =&gt; Pick(i)\"</code> pick the wrong item?",
+    "options": [
+      "Lambdas aren't allowed in loops",
+      "The lambda captures the loop variable, which has moved on by the click",
+      "i is a string",
+      "Events are batched"
+    ],
+    "answer": 1,
+    "why": "Copy it first: var index = i; then use index. foreach doesn't have this problem."
+  },
+  {
+    "id": "events-q5",
+    "topic": "events",
+    "question": "Does an <code>async Task</code> handler re-render the component when it finishes?",
+    "options": [
+      "No, never",
+      "Yes, after it completes (and once at its first await)",
+      "Only if it calls StateHasChanged",
+      "Only in WebAssembly"
+    ],
+    "answer": 1,
+    "why": "Blazor renders when the handler's task yields and again when it completes."
+  },
+  {
+    "id": "bind-q3",
+    "topic": "bind",
+    "question": "What does the <code>&lt;p&gt;</code> show while the user is still typing \"Ann\" (no tab or click away)?<pre class=\"code\">&lt;input @bind=\"name\" /&gt;\n&lt;p&gt;@name&lt;/p&gt;\n@code { string name = \"\"; }</pre>",
+    "options": [
+      "Ann",
+      "An",
+      "Nothing new: it updates on change",
+      "A"
+    ],
+    "answer": 2,
+    "why": "@bind uses onchange by default: the field updates when the input loses focus."
+  },
+  {
+    "id": "bind-q4",
+    "topic": "bind",
+    "question": "How do you run code after a bound value changes?",
+    "options": [
+      "@bind:after=\"Save\"",
+      "@onchange plus @bind",
+      "@bind:event=\"Save\"",
+      "OnParametersSet"
+    ],
+    "answer": 0,
+    "why": "@bind:after runs once the value is set; you can't combine @bind with your own @onchange."
+  },
+  {
+    "id": "bind-q5",
+    "topic": "bind",
+    "question": "How do you bind a component's parameter two ways, for <code>&lt;Rating @bind-Value=\"stars\" /&gt;</code>?",
+    "options": [
+      "Only a Value parameter",
+      "Value plus a ValueChanged EventCallback",
+      "A [CascadingParameter]",
+      "IBindable"
+    ],
+    "answer": 1,
+    "why": "@bind-Value needs Value and ValueChanged (EventCallback<T>)."
+  },
+  {
+    "id": "life-q3",
+    "topic": "life",
+    "question": "In what order do these run on first render?<pre class=\"code\">OnAfterRender, OnInitialized, OnParametersSet</pre>",
+    "options": [
+      "OnInitialized, OnParametersSet, OnAfterRender",
+      "OnParametersSet, OnInitialized, OnAfterRender",
+      "OnAfterRender, OnInitialized, OnParametersSet",
+      "OnInitialized, OnAfterRender, OnParametersSet"
+    ],
+    "answer": 0,
+    "why": "Initialized, then parameters set, then render, then after render."
+  },
+  {
+    "id": "life-q4",
+    "topic": "life",
+    "question": "The parent re-renders and passes the same parameters again. What runs in the child?",
+    "options": [
+      "OnInitialized",
+      "OnParametersSet (unless the parameters are known unchanged)",
+      "Nothing",
+      "Dispose"
+    ],
+    "answer": 1,
+    "why": "OnInitialized runs once; OnParametersSet runs each time parameters are set, but Blazor skips it when all parameters are known immutable types that didn't change."
+  },
+  {
+    "id": "life-q5",
+    "topic": "life",
+    "question": "What does <code>firstRender</code> in <code>OnAfterRenderAsync</code> tell you?",
+    "options": [
+      "The app just started",
+      "This is the component's first render, so the DOM elements now exist",
+      "Prerendering is on",
+      "The render failed"
+    ],
+    "answer": 1,
+    "why": "Use it to run JS setup once."
+  },
+  {
+    "id": "modes-q4",
+    "topic": "modes",
+    "question": "Which render mode runs the component in the browser on .NET WebAssembly?",
+    "options": [
+      "InteractiveServer",
+      "InteractiveWebAssembly",
+      "InteractiveAuto",
+      "Static"
+    ],
+    "answer": 1,
+    "why": "InteractiveWebAssembly downloads the runtime and runs there."
+  },
+  {
+    "id": "modes-q5",
+    "topic": "modes",
+    "question": "What does InteractiveAuto do on a user's first visit?",
+    "options": [
+      "Runs on WebAssembly at once",
+      "Uses the server while WebAssembly downloads, then WebAssembly next time",
+      "Renders statically",
+      "Asks the user"
+    ],
+    "answer": 1,
+    "why": "Auto starts on the server and switches to WebAssembly once it's cached."
+  },
+  {
+    "id": "di-q4",
+    "topic": "di",
+    "question": "A Scoped service in an interactive server app lives for…",
+    "options": [
+      "One HTTP request",
+      "The user's circuit",
+      "The whole app",
+      "One render"
+    ],
+    "answer": 1,
+    "why": "In interactive server, a scope is the circuit."
+  },
+  {
+    "id": "di-q5",
+    "topic": "di",
+    "question": "In Blazor WebAssembly, Scoped services behave like…",
+    "options": [
+      "Transient",
+      "Singleton (one per app in that browser tab)",
+      "Per render",
+      "Per component"
+    ],
+    "answer": 1,
+    "why": "There's one scope for the app's lifetime in the browser."
+  },
+  {
+    "id": "route-q3",
+    "topic": "route",
+    "question": "Which URL matches <code>@page \"/product/{id:int}\"</code>?",
+    "options": [
+      "/product/abc",
+      "/product/42",
+      "/product",
+      "/product/42/edit"
+    ],
+    "answer": 1,
+    "why": "The :int constraint only matches integers."
+  },
+  {
+    "id": "route-q4",
+    "topic": "route",
+    "question": "How do you read <code>?page=3</code> into a parameter?",
+    "options": [
+      "[Parameter, SupplyParameterFromQuery] public int Page { get; set; }",
+      "[FromQuery] int page",
+      "Navigation.Query[\"page\"]",
+      "[QueryParameter]"
+    ],
+    "answer": 0,
+    "why": "SupplyParameterFromQuery fills a routable component's parameter from the query string."
+  },
+  {
+    "id": "route-q5",
+    "topic": "route",
+    "question": "Navigating from /product/1 to /product/2 on the same page component: what runs?",
+    "options": [
+      "OnInitialized again",
+      "OnParametersSet with the new id",
+      "Nothing",
+      "Dispose then OnInitialized"
+    ],
+    "answer": 1,
+    "why": "The same component instance is reused; its parameters change."
+  },
+  {
+    "id": "forms-q3",
+    "topic": "forms",
+    "question": "Which <code>EditForm</code> callback runs only when the model is valid?",
+    "options": [
+      "OnSubmit",
+      "OnValidSubmit",
+      "OnInvalidSubmit",
+      "OnChange"
+    ],
+    "answer": 1,
+    "why": "OnValidSubmit runs after validation passes; OnSubmit runs either way and you validate yourself."
+  },
+  {
+    "id": "forms-q4",
+    "topic": "forms",
+    "question": "What turns on DataAnnotations validation in an EditForm?",
+    "options": [
+      "[Required] attributes alone",
+      "&lt;DataAnnotationsValidator /&gt; inside the form",
+      "@bind:validate",
+      "ValidationSummary"
+    ],
+    "answer": 1,
+    "why": "The validator component hooks the attributes to the EditContext."
+  },
+  {
+    "id": "forms-q5",
+    "topic": "forms",
+    "question": "Which shows every validation message in one list?",
+    "options": [
+      "&lt;ValidationMessage For=\"...\" /&gt;",
+      "&lt;ValidationSummary /&gt;",
+      "&lt;ErrorList /&gt;",
+      "&lt;FieldErrors /&gt;"
+    ],
+    "answer": 1,
+    "why": "ValidationMessage shows one field's messages."
+  },
+  {
+    "id": "cascade-q2",
+    "topic": "cascade",
+    "question": "What does Child show?<pre class=\"code\">@* Parent *@\n&lt;CascadingValue Value=\"@(\"dark\")\"&gt;\n    &lt;Child /&gt;\n&lt;/CascadingValue&gt;\n\n@* Child *@\n&lt;p&gt;@Theme&lt;/p&gt;\n@code { [CascadingParameter] public string? Theme { get; set; } }</pre>",
+    "options": [
+      "dark",
+      "Nothing: it needs a Name",
+      "null",
+      "A compile error"
+    ],
+    "answer": 0,
+    "why": "Cascading parameters match by type when no name is given."
+  },
+  {
+    "id": "cascade-q3",
+    "topic": "cascade",
+    "question": "Two CascadingValues of type string are nested. How does a child pick the outer one?",
+    "options": [
+      "It can't",
+      "Give them Names and use [CascadingParameter(Name = \"...\")]",
+      "Use @key",
+      "The outer one always wins"
+    ],
+    "answer": 1,
+    "why": "Without names, the nearest value of the type wins."
+  },
+  {
+    "id": "cascade-q4",
+    "topic": "cascade",
+    "question": "What does <code>IsFixed=\"true\"</code> promise?",
+    "options": [
+      "The value never changes, so children needn't watch it",
+      "The value is read-only in children",
+      "The value can't be null",
+      "The value is cached on disk"
+    ],
+    "answer": 0,
+    "why": "Blazor skips change tracking for fixed values."
+  },
+  {
+    "id": "cascade-q5",
+    "topic": "cascade",
+    "question": "How do you cascade a value to the whole app without wrapping markup?",
+    "options": [
+      "builder.Services.AddCascadingValue(...)",
+      "A static field",
+      "[Inject]",
+      "@layout"
+    ],
+    "answer": 0,
+    "why": "Root-level cascading values are registered as services (.NET 8+)."
+  },
+  {
+    "id": "frag-q2",
+    "topic": "frag",
+    "question": "What does this show?<pre class=\"code\">&lt;Box&gt;Hi&lt;/Box&gt;\n\n@* Box.razor *@\n&lt;div&gt;[@ChildContent]&lt;/div&gt;\n@code { [Parameter] public RenderFragment? ChildContent { get; set; } }</pre>",
+    "options": [
+      "[Hi]",
+      "Hi",
+      "[]",
+      "[ChildContent]"
+    ],
+    "answer": 0,
+    "why": "Content between the tags goes to the ChildContent parameter."
+  },
+  {
+    "id": "frag-q3",
+    "topic": "frag",
+    "question": "How does a templated component give each item to its template?",
+    "options": [
+      "RenderFragment&lt;TItem&gt;, used as @ItemTemplate(item)",
+      "A static list",
+      "[CascadingParameter]",
+      "@bind"
+    ],
+    "answer": 0,
+    "why": "Inside the template the item is context, or the name set with Context=."
+  },
+  {
+    "id": "frag-q4",
+    "topic": "frag",
+    "question": "In <code>&lt;RowTemplate Context=\"person\"&gt;</code>, what does <code>Context</code> do?",
+    "options": [
+      "Names the template's parameter instead of context",
+      "Sets a CSS class",
+      "Supplies a cascading value",
+      "Sets the data source"
+    ],
+    "answer": 0,
+    "why": "It renames the implicit context parameter."
+  },
+  {
+    "id": "frag-q5",
+    "topic": "frag",
+    "question": "Which declares a type parameter for a generic component?",
+    "options": [
+      "@typeparam TItem",
+      "@generic TItem",
+      "@inherits TItem",
+      "&lt;T&gt; in the file name"
+    ],
+    "answer": 0,
+    "why": "@typeparam makes the component generic."
+  },
+  {
+    "id": "js-q3",
+    "topic": "js",
+    "question": "Why can't you call JS interop in OnInitialized during prerendering?",
+    "options": [
+      "JS isn't loaded yet: there's no browser connection",
+      "It's too slow",
+      "It's only for WebAssembly",
+      "You can"
+    ],
+    "answer": 0,
+    "why": "Call it in OnAfterRenderAsync, when the browser is there."
+  },
+  {
+    "id": "js-q4",
+    "topic": "js",
+    "question": "How do you call a function from a JS module that sits next to a component?",
+    "options": [
+      "await JS.InvokeAsync&lt;IJSObjectReference&gt;(\"import\", \"./Pages/Map.razor.js\"), then call it on the module",
+      "&lt;script src&gt; in the component",
+      "JS.Eval",
+      "[JSImport] in markup"
+    ],
+    "answer": 0,
+    "why": "Collocated modules are imported as an IJSObjectReference."
+  },
+  {
+    "id": "js-q5",
+    "topic": "js",
+    "question": "How does JavaScript call a .NET instance method?",
+    "options": [
+      "Pass a DotNetObjectReference and call invokeMethodAsync on it",
+      "window.dotnet.call()",
+      "fetch() to the server",
+      "It can't"
+    ],
+    "answer": 0,
+    "why": "Mark the method [JSInvokable]; dispose the reference when done."
+  },
+  {
+    "id": "state-q2",
+    "topic": "state",
+    "question": "A timer callback changes a field but the page doesn't update. Why?",
+    "options": [
+      "Timers are banned",
+      "It runs outside Blazor's event handling: call InvokeAsync(StateHasChanged)",
+      "The field needs @bind",
+      "ShouldRender is false"
+    ],
+    "answer": 1,
+    "why": "Only events and lifecycle methods re-render automatically."
+  },
+  {
+    "id": "state-q3",
+    "topic": "state",
+    "question": "Where does an interactive server component's state live?",
+    "options": [
+      "In the browser",
+      "In server memory for the circuit",
+      "In a cookie",
+      "In the database"
+    ],
+    "answer": 1,
+    "why": "It's lost if the circuit ends."
+  },
+  {
+    "id": "state-q4",
+    "topic": "state",
+    "question": "Which survives a full page reload in the browser?",
+    "options": [
+      "A field in a component",
+      "A Scoped service",
+      "localStorage (e.g. ProtectedLocalStorage)",
+      "A cascading value"
+    ],
+    "answer": 2,
+    "why": "Browser storage outlives the app instance."
+  },
+  {
+    "id": "state-q5",
+    "topic": "state",
+    "question": "What does <code>StateHasChanged()</code> do?",
+    "options": [
+      "Saves state",
+      "Queues a re-render of the component",
+      "Resets fields",
+      "Reloads the page"
+    ],
+    "answer": 1,
+    "why": "It asks Blazor to render this component again."
+  },
+  {
+    "id": "auth-q2",
+    "topic": "auth",
+    "question": "Which shows \"Sign in\" to anonymous users and their name to signed-in users?",
+    "options": [
+      "&lt;AuthorizeView&gt; with Authorized and NotAuthorized",
+      "@if (User != null)",
+      "[Authorize] on the page",
+      "&lt;LoginDisplay&gt; only"
+    ],
+    "answer": 0,
+    "why": "AuthorizeView switches content on the authentication state."
+  },
+  {
+    "id": "auth-q3",
+    "topic": "auth",
+    "question": "What does <code>[Authorize(Roles = \"Admin\")]</code> on a page do?",
+    "options": [
+      "Hides the page's buttons",
+      "Only users in the Admin role can route to it",
+      "Creates the role",
+      "Logs admin visits"
+    ],
+    "answer": 1,
+    "why": "Unauthorized users get the router's NotAuthorized content or a redirect."
+  },
+  {
+    "id": "auth-q4",
+    "topic": "auth",
+    "question": "In a component, how do you get the current user's ClaimsPrincipal?",
+    "options": [
+      "HttpContext.User always",
+      "(await AuthState).User from a cascading Task&lt;AuthenticationState&gt;",
+      "Thread.CurrentPrincipal",
+      "Navigation.User"
+    ],
+    "answer": 1,
+    "why": "Or ask AuthenticationStateProvider."
+  },
+  {
+    "id": "auth-q5",
+    "topic": "auth",
+    "question": "Is hiding a page's menu link enough to protect the page?",
+    "options": [
+      "Yes",
+      "No: protect the page with [Authorize] and the data on the server",
+      "Only with HTTPS",
+      "Only on WebAssembly"
+    ],
+    "answer": 1,
+    "why": "Users can type the URL; and WebAssembly code is readable."
+  },
+  {
+    "id": "net9-q1",
+    "topic": "net9",
+    "question": "In .NET 9, what is <code>RendererInfo.Name</code> while a component prerenders on the server?",
+    "options": [
+      "Server",
+      "Static",
+      "WebAssembly",
+      "Prerender"
+    ],
+    "answer": 1,
+    "why": "During prerendering the component is rendering statically."
+  },
+  {
+    "id": "net9-q2",
+    "topic": "net9",
+    "question": "What does <code>[ExcludeFromInteractiveRouting]</code> on a page do?",
+    "options": [
+      "Hides it from the router",
+      "Navigating to it does a full page load so it renders as static SSR",
+      "Makes it WebAssembly only",
+      "Turns off enhanced navigation for the app"
+    ],
+    "answer": 1,
+    "why": "Useful for pages that need HttpContext, such as Identity pages."
+  },
+  {
+    "id": "net9-q3",
+    "topic": "net9",
+    "question": "Which .NET 9 call serves static files compressed and fingerprinted at build time?",
+    "options": [
+      "app.UseStaticFiles()",
+      "app.MapStaticAssets()",
+      "app.UseCompression()",
+      "app.MapFiles()"
+    ],
+    "answer": 1,
+    "why": "MapStaticAssets replaces UseStaticFiles in the templates."
+  },
+  {
+    "id": "net9-q4",
+    "topic": "net9",
+    "question": "What does <code>RendererInfo.IsInteractive</code> tell a component?",
+    "options": [
+      "Whether it can handle events right now",
+      "Whether it is a page",
+      "Whether JS is enabled",
+      "Whether it uses InteractiveAuto"
+    ],
+    "answer": 0,
+    "why": "False while prerendering, true once interactive."
+  },
+  {
+    "id": "net9-q5",
+    "topic": "net9",
+    "question": "In .NET 9, can a component take services through its constructor?",
+    "options": [
+      "No, only [Inject]",
+      "Yes, with a public constructor",
+      "Only in WebAssembly",
+      "Only for singletons"
+    ],
+    "answer": 1,
+    "why": "Constructor injection was added in .NET 9."
+  },
+  {
+    "id": "net10-q1",
+    "topic": "net10",
+    "question": "In .NET 10, what does <code>[PersistentState]</code> on a public property do?",
+    "options": [
+      "Saves it to disk",
+      "Carries its prerendered value into the interactive render, so data isn't loaded twice",
+      "Makes it a cascading value",
+      "Stores it in localStorage"
+    ],
+    "answer": 1,
+    "why": "It replaces hand-written PersistentComponentState code."
+  },
+  {
+    "id": "net10-q2",
+    "topic": "net10",
+    "question": "Where do you set the page shown for unknown URLs in .NET 10?",
+    "options": [
+      "&lt;NotFound&gt; fragment in the Router",
+      "Router.NotFoundPage",
+      "app.UseStatusCodePages only",
+      "_Imports.razor"
+    ],
+    "answer": 1,
+    "why": "The old NotFound fragment isn't supported; use NotFoundPage."
+  },
+  {
+    "id": "net10-q3",
+    "topic": "net10",
+    "question": "With .NET 10's nested validation, what path does an error on the first item's description get?",
+    "options": [
+      "Description",
+      "OrderItems.Description",
+      "OrderItems[0].Description",
+      "0.Description"
+    ],
+    "answer": 2,
+    "why": "Errors carry full paths into nested objects and collections."
+  },
+  {
+    "id": "net10-q4",
+    "topic": "net10",
+    "question": "Can <code>[PersistentState]</code> go on a private field?",
+    "options": [
+      "Yes",
+      "No: public properties only",
+      "Only if readonly",
+      "Only in services"
+    ],
+    "answer": 1,
+    "why": "It goes on public properties of components and services."
+  },
+  {
+    "id": "net10-q5",
+    "topic": "net10",
+    "question": "What does the .NET 10 template's <code>ReconnectModal</code> component replace?",
+    "options": [
+      "The error bar",
+      "The built-in reconnection UI, with collocated CSS and JS that work under a strict CSP",
+      "The router",
+      "The login page"
+    ],
+    "answer": 1,
+    "why": "It's a normal component you can style."
+  },
+  {
+    "id": "layout-q5",
+    "topic": "layout",
+    "question": "What does this layout produce around the page?<pre class=\"code\">@inherits LayoutComponentBase\n&lt;header&gt;Top&lt;/header&gt;\n@Body\n&lt;footer&gt;End&lt;/footer&gt;</pre>",
+    "options": [
+      "Top, then the page, then End",
+      "Only the page",
+      "Top and End, no page",
+      "A compile error: Body needs a parameter"
+    ],
+    "answer": 0,
+    "why": "@Body renders the routed page at that point."
+  },
+  {
+    "id": "http-q5",
+    "topic": "http",
+    "question": "What is <code>forecasts</code> if the API returns <code>null</code> JSON?<pre class=\"code\">forecasts = await Http.GetFromJsonAsync&lt;Forecast[]&gt;(\"forecast\") ?? [];</pre>",
+    "options": [
+      "null",
+      "An empty array",
+      "An exception",
+      "One default Forecast"
+    ],
+    "answer": 1,
+    "why": "?? [] replaces null with an empty array."
+  },
+  {
+    "id": "grid-q5",
+    "topic": "grid",
+    "question": "How many rows does this grid show at once?<pre class=\"code\">PaginationState pagination = new() { ItemsPerPage = 10 };\n&lt;QuickGrid Items=\"items\" Pagination=\"pagination\"&gt; ... &lt;/QuickGrid&gt;</pre>",
+    "options": [
+      "All of them",
+      "10",
+      "3",
+      "25"
+    ],
+    "answer": 1,
+    "why": "The grid shows one page of ItemsPerPage rows."
+  },
+  {
+    "id": "upload-q5",
+    "topic": "upload",
+    "question": "What does this do with a 3 MB file?<pre class=\"code\">await file.OpenReadStream(maxAllowedSize: 1024 * 1024).CopyToAsync(fs);</pre>",
+    "options": [
+      "Copies it",
+      "Throws: it is over the 1 MB limit set here",
+      "Copies the first megabyte",
+      "Asks the user"
+    ],
+    "answer": 1,
+    "why": "The stream throws once more than maxAllowedSize is read."
+  },
+  {
+    "id": "ssr-q5",
+    "topic": "ssr",
+    "question": "A static SSR page has <code>@attribute [StreamRendering]</code> and loads data for 2 seconds. What does the user see first?",
+    "options": [
+      "A blank page for 2 seconds",
+      "The page with its loading placeholder, then the data streamed in",
+      "An error",
+      "The page only after a click"
+    ],
+    "answer": 1,
+    "why": "Streaming sends the initial render at once."
+  },
+  {
+    "id": "errors-q5",
+    "topic": "errors",
+    "question": "What shows when WeatherChart throws during render?<pre class=\"code\">&lt;ErrorBoundary&gt;\n    &lt;ChildContent&gt;&lt;WeatherChart /&gt;&lt;/ChildContent&gt;\n    &lt;ErrorContent&gt;Chart unavailable&lt;/ErrorContent&gt;\n&lt;/ErrorBoundary&gt;\n&lt;p&gt;Footer&lt;/p&gt;</pre>",
+    "options": [
+      "Only the error bar; the page stops",
+      "Chart unavailable, and the footer still shows",
+      "Nothing",
+      "The chart with a red border"
+    ],
+    "answer": 1,
+    "why": "The boundary replaces only its content."
+  },
+  {
+    "id": "css-q5",
+    "topic": "css",
+    "question": "Which elements does this rule in <code>Card.razor.css</code> style?<pre class=\"code\">p { color: gray; }</pre>",
+    "options": [
+      "Every p in the app",
+      "Only p elements rendered by Card itself",
+      "p elements in Card and its children",
+      "None until ::deep is added"
+    ],
+    "answer": 1,
+    "why": "Isolated selectors only match the component's own elements."
+  },
+  {
+    "id": "perf-q5",
+    "topic": "perf",
+    "question": "Why must Virtualize sit inside a scrolling element with a fixed height?",
+    "options": [
+      "For styling",
+      "So it can tell how many rows are visible; otherwise it renders everything",
+      "To enable OverscanCount",
+      "It doesn't"
+    ],
+    "answer": 1,
+    "why": "The viewport size decides which rows render."
+  },
+  {
+    "id": "test-q5",
+    "topic": "test",
+    "question": "What does this test check?<pre class=\"code\">var cut = ctx.Render&lt;Counter&gt;();\ncut.Find(\"button\").Click();\ncut.Find(\"p\").MarkupMatches(\"&lt;p&gt;Current count: 1&lt;/p&gt;\");</pre>",
+    "options": [
+      "That Counter compiles",
+      "That one click shows Current count: 1",
+      "That the button exists",
+      "That Counter has a parameter"
+    ],
+    "answer": 1,
+    "why": "Render, click, then compare the markup."
+  },
+  {
+    "id": "deploy-q5",
+    "topic": "deploy",
+    "question": "Where does <code>dotnet publish -c Release</code> put the app by default?",
+    "options": [
+      "bin/Debug",
+      "bin/Release/{TARGET FRAMEWORK}/publish",
+      "wwwroot",
+      "publish/ at the solution root"
+    ],
+    "answer": 1,
+    "why": "Use -o to choose another folder."
   }
 ]

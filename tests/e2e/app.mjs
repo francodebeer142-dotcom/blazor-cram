@@ -70,7 +70,7 @@ if (phase === 'first') {
   await shot('1-learn');
   await page.click('#doneL');
   await until(() => document.querySelector('.lesson h2')?.textContent.includes('Parameters'));
-  assert.match(await text('.readout'), /1 of 16 lessons read/);
+  assert.match(await text('.readout'), /1 of 31 lessons read/);
 
   // Flashcards for that lesson: flip with Space, grade Good with 3.
   await page.click('text=Drill these cards');
@@ -292,7 +292,7 @@ if (phase === 'first') {
   const readout = await text('.readout');
   console.log('after restart:', readout);
   assert.ok(readout.includes(`${readFileSync(`${shots}/new-left.txt`, 'utf8')} new`), 'the day\'s new items used are remembered');
-  assert.match(readout, /1 of 16 lessons read/);
+  assert.match(readout, /1 of 31 lessons read/);
   assert.match(readout, /1 of \d+ exercises passed/);
   const score = readFileSync(`${shots}/quiz-score.txt`, 'utf8');
   assert.ok(readout.includes(`best quiz ${score}`), `best quiz should still be ${score}`);

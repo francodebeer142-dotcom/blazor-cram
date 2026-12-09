@@ -7,11 +7,11 @@ public class ContentTests
     static readonly ContentLibrary Library = new();
 
     [Fact]
-    public void Everything_from_the_web_page_is_here()
+    public void The_planned_content_is_here()
     {
-        Assert.Equal(16, Library.Lessons.Count);
-        Assert.Equal(94, Library.Cards.Count);
-        Assert.Equal(24, Library.Quiz.Count);
+        Assert.Equal(31, Library.Lessons.Count);
+        Assert.True(Library.Cards.Count >= 300, $"{Library.Cards.Count} cards");
+        Assert.True(Library.Quiz.Count >= 150, $"{Library.Quiz.Count} questions");
         Assert.Equal(7, Library.CheatSheet.Count);
     }
 
@@ -38,6 +38,26 @@ public class ContentTests
     }
 
     [Fact]
+    public void Every_lesson_links_to_the_net_10_docs()
+    {
+        Assert.All(Library.Lessons, l =>
+        {
+            Assert.StartsWith("https://learn.microsoft.com/aspnet/core/", l.Docs);
+            Assert.EndsWith("?view=aspnetcore-10.0", l.Docs);
+        });
+    }
+
+    [Fact]
+    public void Every_lesson_has_cards_and_questions()
+    {
+        Assert.All(Library.Lessons, l =>
+        {
+            Assert.True(Library.Cards.Count(c => c.Topic == l.Id) >= 4, $"{l.Id} has few cards");
+            Assert.Contains(Library.Quiz, q => q.Topic == l.Id);
+        });
+    }
+
+    [Fact]
     public void Every_question_has_a_valid_answer()
     {
         Assert.All(Library.Quiz, q =>
@@ -52,6 +72,7 @@ public class ContentTests
     public void Nothing_is_blank()
     {
         Assert.All(Library.Lessons, l => Assert.False(new[] { l.Title, l.Body, l.Code, l.Gotcha }.Any(string.IsNullOrWhiteSpace), l.Id));
+        Assert.All(Library.Lessons, l => Assert.NotEmpty(l.Points));
         Assert.All(Library.Cards, c => Assert.False(string.IsNullOrWhiteSpace(c.Front) || string.IsNullOrWhiteSpace(c.Back), c.Id));
     }
 

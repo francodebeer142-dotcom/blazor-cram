@@ -562,5 +562,1289 @@
     "topic": "net10",
     "front": "Use ObjectGraphDataAnnotationsValidator on .NET 10?",
     "back": "No longer recommended; use AddValidation with [ValidatableType]."
+  },
+  {
+    "id": "layout-1",
+    "topic": "layout",
+    "front": "What must a layout component inherit?",
+    "back": "<code>LayoutComponentBase</code>, which gives it the <code>Body</code> property."
+  },
+  {
+    "id": "layout-2",
+    "topic": "layout",
+    "front": "Where does the page appear inside a layout?",
+    "back": "Wherever the layout writes <code>@Body</code>."
+  },
+  {
+    "id": "layout-3",
+    "topic": "layout",
+    "front": "How do you apply a layout to every component in a folder?",
+    "back": "Put <code>@layout MyLayout</code> in that folder's <code>_Imports.razor</code>; it applies to subfolders too."
+  },
+  {
+    "id": "layout-4",
+    "topic": "layout",
+    "front": "How do you set the app's default layout?",
+    "back": "<code>&lt;RouteView RouteData=\"routeData\" DefaultLayout=\"typeof(MainLayout)\" /&gt;</code> in the router."
+  },
+  {
+    "id": "layout-5",
+    "topic": "layout",
+    "front": "Which wins: a page's own <code>@layout</code>, the folder's <code>_Imports.razor</code>, or <code>DefaultLayout</code>?",
+    "back": "The page's own <code>@layout</code>, then <code>_Imports.razor</code>, then <code>DefaultLayout</code>."
+  },
+  {
+    "id": "layout-6",
+    "topic": "layout",
+    "front": "How do you nest layouts?",
+    "back": "Give the inner layout its own <code>@layout OuterLayout</code>; the inner layout renders where the outer one has <code>@Body</code>."
+  },
+  {
+    "id": "layout-7",
+    "topic": "layout",
+    "front": "How do you wrap arbitrary markup in a layout without routing?",
+    "back": "<code>&lt;LayoutView Layout=\"typeof(ErrorLayout)\"&gt;...&lt;/LayoutView&gt;</code>"
+  },
+  {
+    "id": "layout-8",
+    "topic": "layout",
+    "front": "What do <code>SectionOutlet</code> and <code>SectionContent</code> do?",
+    "back": "The outlet marks a slot (in a layout); a page's <code>SectionContent</code> with the same name or id fills it."
+  },
+  {
+    "id": "layout-9",
+    "topic": "layout",
+    "front": "Namespace for sections?",
+    "back": "<code>Microsoft.AspNetCore.Components.Sections</code>"
+  },
+  {
+    "id": "layout-10",
+    "topic": "layout",
+    "front": "Two <code>SectionContent</code> components fill the same section. What shows?",
+    "back": "The content of the last one rendered."
+  },
+  {
+    "id": "layout-11",
+    "topic": "layout",
+    "front": "<code>SectionName</code> or <code>SectionId</code>: which avoids accidental matches?",
+    "back": "<code>SectionId</code>, a static <code>object</code> field, e.g. <code>MainLayout.TopbarSection</code>."
+  },
+  {
+    "id": "layout-12",
+    "topic": "layout",
+    "front": "Can a section component set both <code>SectionName</code> and <code>SectionId</code>?",
+    "back": "No: one or the other."
+  },
+  {
+    "id": "layout-13",
+    "topic": "layout",
+    "front": "Why does <code>@rendermode InteractiveServer</code> on <code>MainLayout</code> throw under per-page interactivity?",
+    "back": "A render mode needs serializable parameters, and <code>Body</code> is a <code>RenderFragment</code> (a delegate), which can't be serialized."
+  },
+  {
+    "id": "layout-14",
+    "topic": "layout",
+    "front": "Where do cascading values flow into section content from?",
+    "back": "From where the <code>SectionContent</code> is written (the page), not from where the outlet sits."
+  },
+  {
+    "id": "http-1",
+    "topic": "http",
+    "front": "Which helper fetches JSON and deserializes it in one call?",
+    "back": "<code>Http.GetFromJsonAsync&lt;T&gt;(url)</code> from <code>System.Net.Http.Json</code>."
+  },
+  {
+    "id": "http-2",
+    "topic": "http",
+    "front": "How do you register <code>HttpClient</code> through the factory?",
+    "back": "<code>builder.Services.AddHttpClient()</code>, then inject <code>HttpClient</code> or <code>IHttpClientFactory</code>."
+  },
+  {
+    "id": "http-3",
+    "topic": "http",
+    "front": "What does <code>PostAsJsonAsync</code> return?",
+    "back": "An <code>HttpResponseMessage</code>; read its status, or the body with <code>ReadFromJsonAsync&lt;T&gt;()</code>."
+  },
+  {
+    "id": "http-4",
+    "topic": "http",
+    "front": "How do you throw when a response failed?",
+    "back": "<code>response.EnsureSuccessStatusCode()</code>"
+  },
+  {
+    "id": "http-5",
+    "topic": "http",
+    "front": "What carries out <code>HttpClient</code> requests in Blazor WebAssembly?",
+    "back": "The browser's Fetch API, so browser rules such as CORS apply."
+  },
+  {
+    "id": "http-6",
+    "topic": "http",
+    "front": "A WebAssembly call to another origin fails with \"No 'Access-Control-Allow-Origin' header\". Where is the fix?",
+    "back": "On the API server: it must allow your origin with CORS."
+  },
+  {
+    "id": "http-7",
+    "topic": "http",
+    "front": "How do you send cookies with a cross-origin request from WebAssembly?",
+    "back": "<code>request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include)</code>"
+  },
+  {
+    "id": "http-8",
+    "topic": "http",
+    "front": "What is a typed client?",
+    "back": "A class that takes <code>HttpClient</code> in its constructor, registered with <code>AddHttpClient&lt;MyClient&gt;()</code>, wrapping one API."
+  },
+  {
+    "id": "http-9",
+    "topic": "http",
+    "front": "Why use <code>IHttpClientFactory</code> on the server instead of <code>new HttpClient()</code> per call?",
+    "back": "It pools handlers, avoiding socket exhaustion and stale DNS."
+  },
+  {
+    "id": "http-10",
+    "topic": "http",
+    "front": "Where should a component start loading API data?",
+    "back": "In <code>OnInitializedAsync</code>, showing a loading state until it arrives."
+  },
+  {
+    "id": "http-11",
+    "topic": "http",
+    "front": "What does <code>GetFromJsonAsync</code> do on a 404?",
+    "back": "Throws <code>HttpRequestException</code>: it requires a success status."
+  },
+  {
+    "id": "http-12",
+    "topic": "http",
+    "front": "How do you send JSON with PUT?",
+    "back": "<code>Http.PutAsJsonAsync(url, value)</code>"
+  },
+  {
+    "id": "http-13",
+    "topic": "http",
+    "front": "How do you cancel a pending request when the component goes away?",
+    "back": "Pass a <code>CancellationToken</code> from a <code>CancellationTokenSource</code> you cancel in <code>Dispose</code>."
+  },
+  {
+    "id": "http-14",
+    "topic": "http",
+    "front": "Where does the base address of the default WebAssembly <code>HttpClient</code> come from?",
+    "back": "<code>builder.HostEnvironment.BaseAddress</code>, the app's own origin."
+  },
+  {
+    "id": "grid-1",
+    "topic": "grid",
+    "front": "Which package holds <code>QuickGrid</code>?",
+    "back": "<code>Microsoft.AspNetCore.Components.QuickGrid</code>"
+  },
+  {
+    "id": "grid-2",
+    "topic": "grid",
+    "front": "What two ways can a QuickGrid get its data?",
+    "back": "<code>Items</code> (an <code>IQueryable&lt;T&gt;</code>) or <code>ItemsProvider</code> (a callback); use one, not both."
+  },
+  {
+    "id": "grid-3",
+    "topic": "grid",
+    "front": "How do you show a property as a column?",
+    "back": "<code>&lt;PropertyColumn Property=\"@(p =&gt; p.Name)\" /&gt;</code>"
+  },
+  {
+    "id": "grid-4",
+    "topic": "grid",
+    "front": "How do you show buttons or custom markup in a column?",
+    "back": "<code>&lt;TemplateColumn&gt;</code>; the row item is <code>context</code>."
+  },
+  {
+    "id": "grid-5",
+    "topic": "grid",
+    "front": "How do you make a TemplateColumn sortable?",
+    "back": "Give it a <code>SortBy</code> (a <code>GridSort&lt;T&gt;</code>)."
+  },
+  {
+    "id": "grid-6",
+    "topic": "grid",
+    "front": "How do you sort by a column when the grid first shows?",
+    "back": "<code>IsDefaultSortColumn=\"true\"</code>, with <code>InitialSortDirection</code> if needed."
+  },
+  {
+    "id": "grid-7",
+    "topic": "grid",
+    "front": "How do you add paging?",
+    "back": "A <code>PaginationState</code> (e.g. <code>ItemsPerPage = 10</code>) passed to the grid's <code>Pagination</code> and to <code>&lt;Paginator State=\"...\" /&gt;</code>."
+  },
+  {
+    "id": "grid-8",
+    "topic": "grid",
+    "front": "Is <code>PaginationState</code>'s page index zero-based or one-based?",
+    "back": "Zero-based."
+  },
+  {
+    "id": "grid-9",
+    "topic": "grid",
+    "front": "What does <code>Virtualize=\"true\"</code> require?",
+    "back": "A constant row height, given as <code>ItemSize</code> in pixels."
+  },
+  {
+    "id": "grid-10",
+    "topic": "grid",
+    "front": "What does <code>ItemKey</code> do?",
+    "back": "Sets each row's <code>@key</code>, so rows match their data by id after a reload."
+  },
+  {
+    "id": "grid-11",
+    "topic": "grid",
+    "front": "What does <code>Format</code> on a <code>PropertyColumn</code> require?",
+    "back": "The property type must implement <code>IFormattable</code>."
+  },
+  {
+    "id": "grid-12",
+    "topic": "grid",
+    "front": "How do you make QuickGrid run EF Core queries asynchronously?",
+    "back": "<code>builder.Services.AddQuickGridEntityFrameworkAdapter()</code>"
+  },
+  {
+    "id": "grid-13",
+    "topic": "grid",
+    "front": "Why don't sorting and paging work on a statically rendered page?",
+    "back": "They need events: the grid must use an interactive render mode."
+  },
+  {
+    "id": "grid-14",
+    "topic": "grid",
+    "front": "How do you style a row based on its item?",
+    "back": "<code>RowClass=\"GetRowCssClass\"</code>, a method that takes the item and returns a class name."
+  },
+  {
+    "id": "upload-1",
+    "topic": "upload",
+    "front": "Which component picks files?",
+    "back": "<code>&lt;InputFile OnChange=\"Handler\" /&gt;</code>"
+  },
+  {
+    "id": "upload-2",
+    "topic": "upload",
+    "front": "How do you allow several files?",
+    "back": "Add the <code>multiple</code> attribute and read <code>e.GetMultipleFiles(max)</code>."
+  },
+  {
+    "id": "upload-3",
+    "topic": "upload",
+    "front": "What type is each picked file?",
+    "back": "<code>IBrowserFile</code>: <code>Name</code>, <code>Size</code>, <code>ContentType</code>, <code>LastModified</code>, <code>OpenReadStream</code>."
+  },
+  {
+    "id": "upload-4",
+    "topic": "upload",
+    "front": "Default size limit of <code>OpenReadStream()</code>?",
+    "back": "500 KB (512,000 bytes); larger files throw."
+  },
+  {
+    "id": "upload-5",
+    "topic": "upload",
+    "front": "How do you allow a 5 MB file?",
+    "back": "<code>file.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024)</code>"
+  },
+  {
+    "id": "upload-6",
+    "topic": "upload",
+    "front": "Default maximum count for <code>GetMultipleFiles()</code>?",
+    "back": "10; more files throw."
+  },
+  {
+    "id": "upload-7",
+    "topic": "upload",
+    "front": "Why not read an upload into a <code>MemoryStream</code>?",
+    "back": "It holds the whole file in memory; copy the stream to its destination instead."
+  },
+  {
+    "id": "upload-8",
+    "topic": "upload",
+    "front": "Should you save an upload under the name the user's file had?",
+    "back": "No: generate a name (e.g. <code>Path.GetRandomFileName()</code>); client file names can't be trusted."
+  },
+  {
+    "id": "upload-9",
+    "topic": "upload",
+    "front": "Does <code>accept=\".png\"</code> guarantee a PNG?",
+    "back": "No: it only filters the picker. Check the content on the server."
+  },
+  {
+    "id": "upload-10",
+    "topic": "upload",
+    "front": "What event args does <code>InputFile.OnChange</code> give you?",
+    "back": "<code>InputFileChangeEventArgs</code>, with <code>File</code>, <code>FileCount</code> and <code>GetMultipleFiles()</code>."
+  },
+  {
+    "id": "upload-11",
+    "topic": "upload",
+    "front": "Which property gives a picked file's size in bytes?",
+    "back": "<code>IBrowserFile.Size</code>"
+  },
+  {
+    "id": "upload-12",
+    "topic": "upload",
+    "front": "How do you read a picked file's bytes asynchronously?",
+    "back": "<code>await file.OpenReadStream(max).CopyToAsync(target)</code>"
+  },
+  {
+    "id": "upload-13",
+    "topic": "upload",
+    "front": "Can you re-read an <code>IBrowserFile</code> after the user picks other files?",
+    "back": "No: read it in the change handler; a new pick replaces the files."
+  },
+  {
+    "id": "upload-14",
+    "topic": "upload",
+    "front": "Where does <code>InputFile</code> live?",
+    "back": "<code>Microsoft.AspNetCore.Components.Forms</code>"
+  },
+  {
+    "id": "ssr-1",
+    "topic": "ssr",
+    "front": "What is static SSR?",
+    "back": "Rendering a component on the server to plain HTML, with no interactivity and no circuit."
+  },
+  {
+    "id": "ssr-2",
+    "topic": "ssr",
+    "front": "How do you turn on streaming rendering for a page?",
+    "back": "<code>@attribute [StreamRendering]</code>"
+  },
+  {
+    "id": "ssr-3",
+    "topic": "ssr",
+    "front": "What does streaming rendering do?",
+    "back": "Sends the page at once, then streams updates over the same response as async work finishes."
+  },
+  {
+    "id": "ssr-4",
+    "topic": "ssr",
+    "front": "What is enhanced navigation?",
+    "back": "Blazor fetches the new page and patches the DOM instead of a full page load."
+  },
+  {
+    "id": "ssr-5",
+    "topic": "ssr",
+    "front": "How do you turn off enhanced navigation for one link?",
+    "back": "<code>&lt;a href=\"...\" data-enhance-nav=\"false\"&gt;</code>"
+  },
+  {
+    "id": "ssr-6",
+    "topic": "ssr",
+    "front": "How do you make an <code>EditForm</code> post without a full reload?",
+    "back": "Add <code>Enhance</code>: <code>&lt;EditForm Model=\"...\" Enhance&gt;</code>"
+  },
+  {
+    "id": "ssr-7",
+    "topic": "ssr",
+    "front": "And a plain HTML form?",
+    "back": "<code>&lt;form method=\"post\" data-enhance&gt;</code>"
+  },
+  {
+    "id": "ssr-8",
+    "topic": "ssr",
+    "front": "How do you keep a JavaScript-changed element from being reset by enhanced navigation?",
+    "back": "Mark it <code>data-permanent</code>."
+  },
+  {
+    "id": "ssr-9",
+    "topic": "ssr",
+    "front": "How do you reload the current page from code?",
+    "back": "<code>Navigation.Refresh()</code>; <code>Refresh(forceReload: true)</code> for a full reload."
+  },
+  {
+    "id": "ssr-10",
+    "topic": "ssr",
+    "front": "New in .NET 10: how does a page say \"not found\"?",
+    "back": "<code>Navigation.NotFound()</code>, which renders the router's <code>NotFoundPage</code> with a 404."
+  },
+  {
+    "id": "ssr-11",
+    "topic": "ssr",
+    "front": "Does <code>@onclick</code> work on a static SSR page?",
+    "back": "No: there is no connection to handle events until the component is interactive."
+  },
+  {
+    "id": "ssr-12",
+    "topic": "ssr",
+    "front": "Which JS event fires after an enhanced navigation?",
+    "back": "<code>enhancedload</code> on <code>Blazor</code>: <code>Blazor.addEventListener('enhancedload', ...)</code>."
+  },
+  {
+    "id": "ssr-13",
+    "topic": "ssr",
+    "front": "Does enhanced navigation apply to links to other sites?",
+    "back": "No: only to URLs within the app's base path."
+  },
+  {
+    "id": "ssr-14",
+    "topic": "ssr",
+    "front": "What does a static SSR form need so Blazor can route its post?",
+    "back": "A name: <code>FormName</code> on <code>EditForm</code> (or <code>@formname</code>), plus antiforgery."
+  },
+  {
+    "id": "errors-1",
+    "topic": "errors",
+    "front": "What does <code>ErrorBoundary</code> do?",
+    "back": "Catches exceptions from the components inside it and shows <code>ErrorContent</code> instead, leaving the rest of the page working."
+  },
+  {
+    "id": "errors-2",
+    "topic": "errors",
+    "front": "How do you show the exception in <code>ErrorContent</code>?",
+    "back": "Name the context: <code>&lt;ErrorContent Context=\"ex\"&gt;@ex.Message&lt;/ErrorContent&gt;</code>"
+  },
+  {
+    "id": "errors-3",
+    "topic": "errors",
+    "front": "How do you reset an error boundary?",
+    "back": "Keep a <code>@ref</code> to it and call <code>Recover()</code>."
+  },
+  {
+    "id": "errors-4",
+    "topic": "errors",
+    "front": "How many errors does a boundary recover from by default?",
+    "back": "100 (<code>MaximumErrorCount</code>); after that it rethrows."
+  },
+  {
+    "id": "errors-5",
+    "topic": "errors",
+    "front": "What happens to an interactive server page on an unhandled exception without a boundary?",
+    "back": "The circuit ends: the page stops responding and the error bar shows."
+  },
+  {
+    "id": "errors-6",
+    "topic": "errors",
+    "front": "What is <code>#blazor-error-ui</code>?",
+    "back": "The element shown when an unhandled error occurs; the template's bar with a Reload link."
+  },
+  {
+    "id": "errors-7",
+    "topic": "errors",
+    "front": "How do you see full exception details in the browser while developing a server app?",
+    "back": "<code>AddInteractiveServerComponents(o =&gt; o.DetailedErrors = true)</code>, in development only."
+  },
+  {
+    "id": "errors-8",
+    "topic": "errors",
+    "front": "Is <code>DetailedErrors</code> on by default?",
+    "back": "No: it is false, so details are not sent to the browser."
+  },
+  {
+    "id": "errors-9",
+    "topic": "errors",
+    "front": "An ErrorBoundary is in a static MainLayout. Does it catch errors from interactive pages?",
+    "back": "No: a boundary in a non-interactive component only works during static SSR."
+  },
+  {
+    "id": "errors-10",
+    "topic": "errors",
+    "front": "Does an ErrorBoundary catch an exception from an un-awaited <code>Task.Run</code>?",
+    "back": "No: nothing awaits it inside the component's lifecycle or event handling."
+  },
+  {
+    "id": "errors-11",
+    "topic": "errors",
+    "front": "How do you log an exception from a component?",
+    "back": "Inject <code>ILogger&lt;MyComponent&gt;</code> and call <code>Logger.LogError(ex, \"...\")</code>."
+  },
+  {
+    "id": "errors-12",
+    "topic": "errors",
+    "front": "Where is the best place for error boundaries?",
+    "back": "Around the parts of a page that can fail on their own (a widget, a chart), inside interactive components."
+  },
+  {
+    "id": "errors-13",
+    "topic": "errors",
+    "front": "What does <code>ErrorBoundary</code> render when there is no <code>ErrorContent</code>?",
+    "back": "A default element with the CSS class <code>blazor-error-boundary</code>."
+  },
+  {
+    "id": "errors-14",
+    "topic": "errors",
+    "front": "Why recover a boundary on navigation?",
+    "back": "Otherwise it keeps showing the error after the user moves to another page in the same layout."
+  },
+  {
+    "id": "css-1",
+    "topic": "css",
+    "front": "How do you give a component its own styles?",
+    "back": "A file next to it named <code>Component.razor.css</code>."
+  },
+  {
+    "id": "css-2",
+    "topic": "css",
+    "front": "How does Blazor scope those styles?",
+    "back": "It adds an attribute like <code>b-3xxtam6d07</code> to the component's elements and makes each selector require it."
+  },
+  {
+    "id": "css-3",
+    "topic": "css",
+    "front": "What file do the scoped styles end up in?",
+    "back": "<code>{ASSEMBLY}.styles.css</code>, which the app must link in its head."
+  },
+  {
+    "id": "css-4",
+    "topic": "css",
+    "front": "How long is the generated scope id?",
+    "back": "<code>b-</code> plus ten characters."
+  },
+  {
+    "id": "css-5",
+    "topic": "css",
+    "front": "How does a parent style an element inside a child component?",
+    "back": "<code>::deep</code>: <code>.wrapper ::deep h1 { }</code>"
+  },
+  {
+    "id": "css-6",
+    "topic": "css",
+    "front": "Why can <code>::deep</code> fail with a child at the root of the parent's markup?",
+    "back": "The scope attribute is on the parent's own elements; wrap the child in an element of the parent."
+  },
+  {
+    "id": "css-7",
+    "topic": "css",
+    "front": "Are styles set by JavaScript at run time isolated?",
+    "back": "No: isolation is applied at build time to the .razor.css files."
+  },
+  {
+    "id": "css-8",
+    "topic": "css",
+    "front": "How do you turn CSS isolation off for a project?",
+    "back": "<code>&lt;ScopedCssEnabled&gt;false&lt;/ScopedCssEnabled&gt;</code> in the project file."
+  },
+  {
+    "id": "css-9",
+    "topic": "css",
+    "front": "How do you choose the scope name yourself?",
+    "back": "Set <code>CssScope</code> for the file in the project file, e.g. <code>&lt;None Update=\"Pages/Example.razor.css\" CssScope=\"custom-scope\" /&gt;</code>."
+  },
+  {
+    "id": "css-10",
+    "topic": "css",
+    "front": "Do a component's isolated styles reach its child components?",
+    "back": "No, unless you use <code>::deep</code>."
+  },
+  {
+    "id": "css-11",
+    "topic": "css",
+    "front": "How do you link the bundle in a Blazor Web App?",
+    "back": "<code>&lt;link rel=\"stylesheet\" href=\"@Assets[\"MyApp.styles.css\"]\" /&gt;</code> in App.razor."
+  },
+  {
+    "id": "css-12",
+    "topic": "css",
+    "front": "Can you use Sass with CSS isolation?",
+    "back": "Yes, if it compiles to .razor.css before Blazor's build step bundles it."
+  },
+  {
+    "id": "css-13",
+    "topic": "css",
+    "front": "Is there a <code>::deep</code> without a selector before it?",
+    "back": "No: it must follow a parent selector such as <code>.panel ::deep</code> or <code>div ::deep</code>."
+  },
+  {
+    "id": "css-14",
+    "topic": "css",
+    "front": "Where do Razor class library styles go?",
+    "back": "Into a <code>{PACKAGE ID}.styles.css</code> bundle that the consuming app links or imports."
+  },
+  {
+    "id": "l10n-1",
+    "topic": "l10n",
+    "front": "Globalization vs localization?",
+    "back": "Globalization: formats for numbers and dates. Localization: translated text."
+  },
+  {
+    "id": "l10n-2",
+    "topic": "l10n",
+    "front": "Which culture formats numbers and dates?",
+    "back": "<code>CultureInfo.CurrentCulture</code>"
+  },
+  {
+    "id": "l10n-3",
+    "topic": "l10n",
+    "front": "Which culture picks translated text?",
+    "back": "<code>CultureInfo.CurrentUICulture</code>"
+  },
+  {
+    "id": "l10n-4",
+    "topic": "l10n",
+    "front": "What do you register to use <code>IStringLocalizer</code>?",
+    "back": "<code>builder.Services.AddLocalization()</code>"
+  },
+  {
+    "id": "l10n-5",
+    "topic": "l10n",
+    "front": "How do you show a translated string in markup?",
+    "back": "<code>@inject IStringLocalizer&lt;MyComponent&gt; Loc</code>, then <code>@Loc[\"Key\"]</code>."
+  },
+  {
+    "id": "l10n-6",
+    "topic": "l10n",
+    "front": "Where do translations live?",
+    "back": "In <code>.resx</code> files, one per culture: <code>Strings.resx</code>, <code>Strings.fr.resx</code>."
+  },
+  {
+    "id": "l10n-7",
+    "topic": "l10n",
+    "front": "How does a server app choose the culture for a request?",
+    "back": "The request localization middleware: a culture cookie, the query string or <code>Accept-Language</code>."
+  },
+  {
+    "id": "l10n-8",
+    "topic": "l10n",
+    "front": "When must a WebAssembly app set its culture?",
+    "back": "At startup, before the app runs; changing it later needs a reload."
+  },
+  {
+    "id": "l10n-9",
+    "topic": "l10n",
+    "front": "How do you fix the culture for one bound field?",
+    "back": "<code>@bind:culture=\"CultureInfo.InvariantCulture\"</code>"
+  },
+  {
+    "id": "l10n-10",
+    "topic": "l10n",
+    "front": "Should you use <code>@bind:culture</code> with <code>type=\"date\"</code> inputs?",
+    "back": "No: those inputs always use the browser's invariant format, and Blazor handles it."
+  },
+  {
+    "id": "l10n-11",
+    "topic": "l10n",
+    "front": "What does <code>InvariantGlobalization</code> do?",
+    "back": "Uses only the invariant culture: a smaller, faster app that can't localize."
+  },
+  {
+    "id": "l10n-12",
+    "topic": "l10n",
+    "front": "What does <code>BlazorWebAssemblyLoadAllGlobalizationData</code> do?",
+    "back": "Loads all cultures' globalization data instead of only the app culture's subset."
+  },
+  {
+    "id": "l10n-13",
+    "topic": "l10n",
+    "front": "What does <code>@price.ToString(\"C\")</code> show?",
+    "back": "The price as currency in the current culture, e.g. $1,234.50 or 1 234,50 €."
+  },
+  {
+    "id": "l10n-14",
+    "topic": "l10n",
+    "front": "Shared translations for many components?",
+    "back": "A marker class (e.g. <code>SharedResource</code>) with its .resx, injected as <code>IStringLocalizer&lt;SharedResource&gt;</code>."
+  },
+  {
+    "id": "perf-1",
+    "topic": "perf",
+    "front": "Which component renders only the visible part of a long list?",
+    "back": "<code>&lt;Virtualize&gt;</code>"
+  },
+  {
+    "id": "perf-2",
+    "topic": "perf",
+    "front": "Two ways to give <code>Virtualize</code> its data?",
+    "back": "<code>Items</code> (an in-memory collection) or <code>ItemsProvider</code> (a callback that fetches a range)."
+  },
+  {
+    "id": "perf-3",
+    "topic": "perf",
+    "front": "<code>Virtualize</code> default <code>ItemSize</code> and <code>OverscanCount</code>?",
+    "back": "50 pixels and 3 items."
+  },
+  {
+    "id": "perf-4",
+    "topic": "perf",
+    "front": "What does <code>Virtualize</code>'s <code>Placeholder</code> show?",
+    "back": "Content for items not yet loaded by an <code>ItemsProvider</code>."
+  },
+  {
+    "id": "perf-5",
+    "topic": "perf",
+    "front": "How do you stop a component re-rendering when nothing it shows changed?",
+    "back": "Override <code>ShouldRender()</code> to return false."
+  },
+  {
+    "id": "perf-6",
+    "topic": "perf",
+    "front": "Does <code>ShouldRender()</code> stop the first render?",
+    "back": "No: the first render always happens."
+  },
+  {
+    "id": "perf-7",
+    "topic": "perf",
+    "front": "Why put <code>@key</code> on list items?",
+    "back": "So Blazor matches elements to items by key and moves them on reorder instead of rebuilding."
+  },
+  {
+    "id": "perf-8",
+    "topic": "perf",
+    "front": "Why avoid thousands of small components in a loop?",
+    "back": "Each instance has overhead (parameters, lifecycle, diffing); inline markup is cheaper."
+  },
+  {
+    "id": "perf-9",
+    "topic": "perf",
+    "front": "Does handling <code>@onclick</code> re-render the component even if no state changed?",
+    "back": "Yes; implement <code>IHandleEvent</code> to control that."
+  },
+  {
+    "id": "perf-10",
+    "topic": "perf",
+    "front": "What does <code>IsFixed=\"true\"</code> on a <code>CascadingValue</code> save?",
+    "back": "Children don't subscribe to changes, so there's less tracking and re-rendering."
+  },
+  {
+    "id": "perf-11",
+    "topic": "perf",
+    "front": "How do you speed up CPU-heavy WebAssembly code?",
+    "back": "Ahead-of-time compilation: <code>&lt;RunAOTCompilation&gt;true&lt;/RunAOTCompilation&gt;</code> (bigger download)."
+  },
+  {
+    "id": "perf-12",
+    "topic": "perf",
+    "front": "What does <code>EmptyContent</code> on <code>Virtualize</code> show?",
+    "back": "Content when the list has no items."
+  },
+  {
+    "id": "perf-13",
+    "topic": "perf",
+    "front": "How do you throttle an <code>oninput</code> that fires a costly render each key?",
+    "back": "Bind to <code>onchange</code>, or debounce: wait for a pause before updating."
+  },
+  {
+    "id": "perf-14",
+    "topic": "perf",
+    "front": "Which Blazor meter measures how long event handling takes (.NET 10)?",
+    "back": "<code>aspnetcore.components.handle_event.duration</code>"
+  },
+  {
+    "id": "signalr-1",
+    "topic": "signalr",
+    "front": "What carries an interactive server component's events and updates?",
+    "back": "A SignalR connection, the circuit."
+  },
+  {
+    "id": "signalr-2",
+    "topic": "signalr",
+    "front": "What is a SignalR hub?",
+    "back": "A server class inheriting <code>Hub</code> whose methods clients call, and which can call clients."
+  },
+  {
+    "id": "signalr-3",
+    "topic": "signalr",
+    "front": "How do you expose a hub?",
+    "back": "<code>app.MapHub&lt;ChatHub&gt;(\"/chathub\")</code>"
+  },
+  {
+    "id": "signalr-4",
+    "topic": "signalr",
+    "front": "Which package lets a component connect to a hub?",
+    "back": "<code>Microsoft.AspNetCore.SignalR.Client</code>"
+  },
+  {
+    "id": "signalr-5",
+    "topic": "signalr",
+    "front": "How do you build a hub connection in a component?",
+    "back": "<code>new HubConnectionBuilder().WithUrl(Navigation.ToAbsoluteUri(\"/chathub\")).Build()</code>"
+  },
+  {
+    "id": "signalr-6",
+    "topic": "signalr",
+    "front": "How do you handle a message from the hub?",
+    "back": "<code>hub.On&lt;string, string&gt;(\"ReceiveMessage\", (user, text) =&gt; ...)</code>"
+  },
+  {
+    "id": "signalr-7",
+    "topic": "signalr",
+    "front": "Why call <code>InvokeAsync(StateHasChanged)</code> in a hub handler?",
+    "back": "The message arrives on another thread; InvokeAsync runs the re-render on the component's dispatcher."
+  },
+  {
+    "id": "signalr-8",
+    "topic": "signalr",
+    "front": "How does a hub send a message to every client?",
+    "back": "<code>await Clients.All.SendAsync(\"ReceiveMessage\", user, text)</code>"
+  },
+  {
+    "id": "signalr-9",
+    "topic": "signalr",
+    "front": "How does a component call a hub method?",
+    "back": "<code>await hub.SendAsync(\"SendMessage\", user, text)</code>"
+  },
+  {
+    "id": "signalr-10",
+    "topic": "signalr",
+    "front": "Why implement <code>IAsyncDisposable</code> in a component with a hub connection?",
+    "back": "To <code>DisposeAsync</code> the connection when the component goes away."
+  },
+  {
+    "id": "signalr-11",
+    "topic": "signalr",
+    "front": "How long is a disconnected circuit kept on the server by default?",
+    "back": "3 minutes (<code>DisconnectedCircuitRetentionPeriod</code>)."
+  },
+  {
+    "id": "signalr-12",
+    "topic": "signalr",
+    "front": "What does the Blazor Web App template's <code>ReconnectModal</code> do?",
+    "back": "Shows the user that the connection was lost and is being re-established."
+  },
+  {
+    "id": "signalr-13",
+    "topic": "signalr",
+    "front": "Why can many idle tabs strain an interactive server app?",
+    "back": "Each holds a circuit with its component state in server memory."
+  },
+  {
+    "id": "signalr-14",
+    "topic": "signalr",
+    "front": "<code>Clients.All</code>, <code>Clients.Caller</code>, <code>Clients.Others</code>?",
+    "back": "Everyone; only the caller; everyone except the caller."
+  },
+  {
+    "id": "hybrid-1",
+    "topic": "hybrid",
+    "front": "Where do Razor components run in a Blazor Hybrid app?",
+    "back": "Natively in .NET in the app's process, not in a browser and not on WebAssembly."
+  },
+  {
+    "id": "hybrid-2",
+    "topic": "hybrid",
+    "front": "Which control hosts Blazor in a native app?",
+    "back": "<code>BlazorWebView</code>"
+  },
+  {
+    "id": "hybrid-3",
+    "topic": "hybrid",
+    "front": "Which UI frameworks have a <code>BlazorWebView</code>?",
+    "back": ".NET MAUI, WPF and Windows Forms."
+  },
+  {
+    "id": "hybrid-4",
+    "topic": "hybrid",
+    "front": "Which web view does Blazor Hybrid use on Windows?",
+    "back": "WebView2 (Chromium-based Edge)."
+  },
+  {
+    "id": "hybrid-5",
+    "topic": "hybrid",
+    "front": "What does <code>BlazorWebView</code>'s <code>HostPage</code> point to?",
+    "back": "The HTML page that loads the app, usually <code>wwwroot/index.html</code>."
+  },
+  {
+    "id": "hybrid-6",
+    "topic": "hybrid",
+    "front": "How do you tell <code>BlazorWebView</code> which component to show?",
+    "back": "A <code>RootComponent</code> with a <code>Selector</code> (e.g. <code>#app</code>) and a <code>ComponentType</code>."
+  },
+  {
+    "id": "hybrid-7",
+    "topic": "hybrid",
+    "front": "Which call registers the WPF web view's services?",
+    "back": "<code>services.AddWpfBlazorWebView()</code>"
+  },
+  {
+    "id": "hybrid-8",
+    "topic": "hybrid",
+    "front": "Can a Hybrid component read local files directly with <code>System.IO</code>?",
+    "back": "Yes: it runs with the app's full .NET access."
+  },
+  {
+    "id": "hybrid-9",
+    "topic": "hybrid",
+    "front": "How do you share components between a web app and a Hybrid app?",
+    "back": "Put them in a Razor class library referenced by both."
+  },
+  {
+    "id": "hybrid-10",
+    "topic": "hybrid",
+    "front": "What happens when a Hybrid app's page links to another website?",
+    "back": "By default it opens in the system browser."
+  },
+  {
+    "id": "hybrid-11",
+    "topic": "hybrid",
+    "front": "Is there a SignalR circuit in Blazor Hybrid?",
+    "back": "No: rendering goes over a local interop channel inside the app."
+  },
+  {
+    "id": "hybrid-12",
+    "topic": "hybrid",
+    "front": "Does Blazor Hybrid need a web server?",
+    "back": "No: the app serves its own static files to the web view."
+  },
+  {
+    "id": "hybrid-13",
+    "topic": "hybrid",
+    "front": "Is Blazor Hybrid sandboxed like a browser page?",
+    "back": "No: components run with the app's rights, so untrusted content needs care."
+  },
+  {
+    "id": "hybrid-14",
+    "topic": "hybrid",
+    "front": "This app is built on which Hybrid host?",
+    "back": "WPF, with <code>Microsoft.AspNetCore.Components.WebView.Wpf</code>."
+  },
+  {
+    "id": "test-1",
+    "topic": "test",
+    "front": "Is there an official Microsoft framework for unit-testing components?",
+    "back": "No: the community library bUnit is the usual choice."
+  },
+  {
+    "id": "test-2",
+    "topic": "test",
+    "front": "bUnit 2: which class starts a test?",
+    "back": "<code>BunitContext</code> (called <code>TestContext</code> in bUnit 1)."
+  },
+  {
+    "id": "test-3",
+    "topic": "test",
+    "front": "How do you render a component under test?",
+    "back": "<code>var cut = ctx.Render&lt;Counter&gt;();</code>"
+  },
+  {
+    "id": "test-4",
+    "topic": "test",
+    "front": "How do you pass a parameter when rendering?",
+    "back": "<code>ctx.Render&lt;Counter&gt;(ps =&gt; ps.Add(p =&gt; p.Step, 2))</code>"
+  },
+  {
+    "id": "test-5",
+    "topic": "test",
+    "front": "How do you click a button in a bUnit test?",
+    "back": "<code>cut.Find(\"button\").Click();</code>"
+  },
+  {
+    "id": "test-6",
+    "topic": "test",
+    "front": "How do you compare rendered HTML ignoring whitespace?",
+    "back": "<code>cut.Find(\"p\").MarkupMatches(\"&lt;p&gt;Count: 1&lt;/p&gt;\")</code>"
+  },
+  {
+    "id": "test-7",
+    "topic": "test",
+    "front": "How does a component under test get its injected services?",
+    "back": "Register them on <code>ctx.Services</code> before rendering."
+  },
+  {
+    "id": "test-8",
+    "topic": "test",
+    "front": "A component calls JavaScript and the test throws. Quick fix?",
+    "back": "<code>ctx.JSInterop.Mode = JSRuntimeMode.Loose;</code> or set up the expected call."
+  },
+  {
+    "id": "test-9",
+    "topic": "test",
+    "front": "How do you wait for an async update in bUnit?",
+    "back": "<code>cut.WaitForAssertion(() =&gt; ...)</code> or <code>cut.WaitForState(() =&gt; ...)</code>."
+  },
+  {
+    "id": "test-10",
+    "topic": "test",
+    "front": "How do you find all matching elements?",
+    "back": "<code>cut.FindAll(\"li\")</code>"
+  },
+  {
+    "id": "test-11",
+    "topic": "test",
+    "front": "What does \"CUT\" mean in bUnit examples?",
+    "back": "Component under test."
+  },
+  {
+    "id": "test-12",
+    "topic": "test",
+    "front": "Which tool tests a whole Blazor app in a real browser?",
+    "back": "An end-to-end tool such as Playwright."
+  },
+  {
+    "id": "test-13",
+    "topic": "test",
+    "front": "Do bUnit tests need a browser?",
+    "back": "No: bUnit renders to an in-memory DOM."
+  },
+  {
+    "id": "test-14",
+    "topic": "test",
+    "front": "How do you type into an input in bUnit?",
+    "back": "<code>cut.Find(\"input\").Input(\"Ana\")</code> (oninput) or <code>.Change(\"Ana\")</code> (onchange)."
+  },
+  {
+    "id": "security-1",
+    "topic": "security",
+    "front": "Can a client call an event handler for a button the page never showed?",
+    "back": "It can send such an event; enforce rules inside the handler, not by hiding the button."
+  },
+  {
+    "id": "security-2",
+    "topic": "security",
+    "front": "Is client-side validation enough in an interactive server app?",
+    "back": "No: a client can send any data; validate on the server in the handler."
+  },
+  {
+    "id": "security-3",
+    "topic": "security",
+    "front": "Is <code>@userInput</code> in markup safe from XSS?",
+    "back": "Yes: Razor HTML-encodes it."
+  },
+  {
+    "id": "security-4",
+    "topic": "security",
+    "front": "When is rendering user text dangerous?",
+    "back": "With <code>(MarkupString)</code>, which inserts it as raw HTML."
+  },
+  {
+    "id": "security-5",
+    "topic": "security",
+    "front": "Why can a \"click at most 3 times\" rule fail if only enforced by hiding the button?",
+    "back": "Events are asynchronous: several can arrive before the re-render hides it."
+  },
+  {
+    "id": "security-6",
+    "topic": "security",
+    "front": "Where should an authorization check for a delete action go?",
+    "back": "Inside the handler, using the current user from <code>AuthenticationStateProvider</code>."
+  },
+  {
+    "id": "security-7",
+    "topic": "security",
+    "front": "Should interactive components use <code>HttpContext</code>?",
+    "back": "No: it's only reliable during static SSR or the first request, not for the circuit's lifetime."
+  },
+  {
+    "id": "security-8",
+    "topic": "security",
+    "front": "Which middleware protects statically rendered forms from cross-site posts?",
+    "back": "Antiforgery: <code>app.UseAntiforgery()</code>; <code>EditForm</code> includes the token."
+  },
+  {
+    "id": "security-9",
+    "topic": "security",
+    "front": "How do you include the antiforgery token in a plain HTML form?",
+    "back": "Add <code>&lt;AntiforgeryToken /&gt;</code> inside the form."
+  },
+  {
+    "id": "security-10",
+    "topic": "security",
+    "front": "Why is <code>NavigationManager.NavigateTo(returnUrl)</code> with an unchecked URL risky?",
+    "back": "Open redirect: an attacker can send users to another site. Allow only local URLs."
+  },
+  {
+    "id": "security-11",
+    "topic": "security",
+    "front": "What protects an interactive server app from a client that stops acknowledging renders?",
+    "back": "The server stops sending updates after <code>MaxBufferedUnacknowledgedRenderBatches</code> (10)."
+  },
+  {
+    "id": "security-12",
+    "topic": "security",
+    "front": "Should secrets live in a WebAssembly app's code or config?",
+    "back": "No: everything sent to the browser can be read."
+  },
+  {
+    "id": "security-13",
+    "topic": "security",
+    "front": "What does <code>[Authorize]</code> on a page do?",
+    "back": "Requires an authenticated (or authorized) user to route to it."
+  },
+  {
+    "id": "security-14",
+    "topic": "security",
+    "front": "Can JavaScript in the page call your <code>[JSInvokable]</code> methods with any arguments?",
+    "back": "Yes: validate their arguments like any other input."
+  },
+  {
+    "id": "identity-1",
+    "topic": "identity",
+    "front": "Which template option adds ASP.NET Core Identity to a Blazor Web App?",
+    "back": "Individual Accounts: <code>dotnet new blazor -au Individual</code>"
+  },
+  {
+    "id": "identity-2",
+    "topic": "identity",
+    "front": "What is a passkey?",
+    "back": "A WebAuthn credential: a key pair where the device or password manager keeps the private key, used instead of a password."
+  },
+  {
+    "id": "identity-3",
+    "topic": "identity",
+    "front": "Which browser API do passkeys use?",
+    "back": "The Web Authentication API (WebAuthn)."
+  },
+  {
+    "id": "identity-4",
+    "topic": "identity",
+    "front": "Which .NET 10 template has built-in passkey support?",
+    "back": "The Blazor Web App template with Individual Accounts."
+  },
+  {
+    "id": "identity-5",
+    "topic": "identity",
+    "front": "How does an existing Identity app enable passkey storage?",
+    "back": "Set <code>options.Stores.SchemaVersion = IdentitySchemaVersions.Version3</code> and add a migration."
+  },
+  {
+    "id": "identity-6",
+    "topic": "identity",
+    "front": "Why are passkeys phishing-resistant?",
+    "back": "They are bound to the site's domain, and the private key never leaves the authenticator."
+  },
+  {
+    "id": "identity-7",
+    "topic": "identity",
+    "front": "Why are Identity's pages in the template rendered statically?",
+    "back": "Signing in sets a cookie, which needs an HTTP response."
+  },
+  {
+    "id": "identity-8",
+    "topic": "identity",
+    "front": "Which component shows content only to signed-in users?",
+    "back": "<code>&lt;AuthorizeView&gt;</code> with <code>Authorized</code> and <code>NotAuthorized</code>."
+  },
+  {
+    "id": "identity-9",
+    "topic": "identity",
+    "front": "How does a component read the current user?",
+    "back": "Inject <code>AuthenticationStateProvider</code>, or take a cascading <code>Task&lt;AuthenticationState&gt;</code>."
+  },
+  {
+    "id": "identity-10",
+    "topic": "identity",
+    "front": "Which migration name does Microsoft's guide use for passkeys?",
+    "back": "<code>AddPasskeySupport</code>"
+  },
+  {
+    "id": "identity-11",
+    "topic": "identity",
+    "front": "Does a passkey sign-in change how <code>[Authorize]</code> works?",
+    "back": "No: the user ends up with the same sign-in cookie and claims."
+  },
+  {
+    "id": "identity-12",
+    "topic": "identity",
+    "front": "Where do the template's account pages live?",
+    "back": "In <code>Components/Account</code>, as Razor components."
+  },
+  {
+    "id": "identity-13",
+    "topic": "identity",
+    "front": "What does <code>RequireConfirmedAccount</code> do?",
+    "back": "Users must confirm their email before they can sign in."
+  },
+  {
+    "id": "identity-14",
+    "topic": "identity",
+    "front": "What makes the authentication state available to every component?",
+    "back": "<code>builder.Services.AddCascadingAuthenticationState()</code>"
+  },
+  {
+    "id": "deploy-1",
+    "topic": "deploy",
+    "front": "How do you publish a Blazor app for release?",
+    "back": "<code>dotnet publish -c Release</code>"
+  },
+  {
+    "id": "deploy-2",
+    "topic": "deploy",
+    "front": "Where does <code>dotnet publish</code> put the output by default?",
+    "back": "<code>bin/Release/{TARGET FRAMEWORK}/publish</code>"
+  },
+  {
+    "id": "deploy-3",
+    "topic": "deploy",
+    "front": "What do you host for a standalone Blazor WebAssembly app?",
+    "back": "Static files only: any static file host or CDN."
+  },
+  {
+    "id": "deploy-4",
+    "topic": "deploy",
+    "front": "What do you host for a Blazor Web App?",
+    "back": "An ASP.NET Core app: a server, container or App Service."
+  },
+  {
+    "id": "deploy-5",
+    "topic": "deploy",
+    "front": "What does interactive server rendering need from the hosting?",
+    "back": "WebSockets, and sticky sessions when there are several servers."
+  },
+  {
+    "id": "deploy-6",
+    "topic": "deploy",
+    "front": "Why sticky sessions for interactive server apps?",
+    "back": "A user's circuit lives on one server; requests must go back to it."
+  },
+  {
+    "id": "deploy-7",
+    "topic": "deploy",
+    "front": "What service can carry Blazor Server connections at scale on Azure?",
+    "back": "Azure SignalR Service."
+  },
+  {
+    "id": "deploy-8",
+    "topic": "deploy",
+    "front": "The app lives at <code>/cram</code>. What must the base tag be?",
+    "back": "<code>&lt;base href=\"/cram/\" /&gt;</code>, with the trailing slash."
+  },
+  {
+    "id": "deploy-9",
+    "topic": "deploy",
+    "front": "And on the server for a sub-path?",
+    "back": "<code>app.UsePathBase(\"/cram\")</code>"
+  },
+  {
+    "id": "deploy-10",
+    "topic": "deploy",
+    "front": "A deep link in a static-hosted WebAssembly app returns 404. Why?",
+    "back": "The host must serve <code>index.html</code> for unknown paths so the Blazor router can handle them."
+  },
+  {
+    "id": "deploy-11",
+    "topic": "deploy",
+    "front": "Which environment variable sets Development or Production?",
+    "back": "<code>ASPNETCORE_ENVIRONMENT</code>"
+  },
+  {
+    "id": "deploy-12",
+    "topic": "deploy",
+    "front": "Should <code>DetailedErrors</code> be on in production?",
+    "back": "No: it sends exception details to the browser."
+  },
+  {
+    "id": "deploy-13",
+    "topic": "deploy",
+    "front": "Which compressed files does a published WebAssembly app include?",
+    "back": "Brotli (<code>.br</code>) and gzip (<code>.gz</code>) versions of its files."
+  },
+  {
+    "id": "deploy-14",
+    "topic": "deploy",
+    "front": "What should you clear before publishing again to avoid stale files?",
+    "back": "The target publish folder."
+  },
+  {
+    "id": "cascade-4",
+    "topic": "cascade",
+    "front": "Two cascaded values of the same type: pick one?",
+    "back": "Give each a <code>Name</code> and use <code>[CascadingParameter(Name = \"...\")]</code>."
+  },
+  {
+    "id": "cascade-5",
+    "topic": "cascade",
+    "front": "What does <code>IsFixed=\"true\"</code> on CascadingValue do?",
+    "back": "Promises the value never changes, so Blazor doesn't track subscribers."
+  },
+  {
+    "id": "auth-4",
+    "topic": "auth",
+    "front": "Show content only to signed-in users?",
+    "back": "<code>&lt;AuthorizeView&gt;</code> with <code>&lt;Authorized&gt;</code> and <code>&lt;NotAuthorized&gt;</code>."
+  },
+  {
+    "id": "auth-5",
+    "topic": "auth",
+    "front": "Get the user in a component?",
+    "back": "A cascading <code>Task&lt;AuthenticationState&gt;</code>: <code>(await AuthState).User</code>."
   }
 ]
