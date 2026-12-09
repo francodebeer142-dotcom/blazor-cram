@@ -1,0 +1,28 @@
+@inject IJSRuntime JS
+
+@* A plain code box: monospace, no spellcheck, Tab indents, Ctrl+Enter runs. *@
+<textarea id="@Id" class="code-input" @ref="box" value="@Value" @oninput="Changed" @onkeydown="Key"
+          spellcheck="false" autocomplete="off" aria-label="@Label" readonly="@ReadOnly"></textarea>
+
+@code {
+    [Parameter] public string Id { get; set; } = "editor";
+    [Parameter] public string Label { get; set; } = "Code editor";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public EventCallback OnCtrlEnter { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+
+    ElementReference box;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("cram.tabIndent", box);
+    }
+
+    Task Changed(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value?.ToString() ?? "");
+
+    async Task Key(KeyboardEventArgs e)
+    {
+        if (e.CtrlKey && e.Key == "Enter") await OnCtrlEnter.InvokeAsync();
+    }
+}

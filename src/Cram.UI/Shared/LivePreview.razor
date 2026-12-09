@@ -1,0 +1,101 @@
+@implements IDisposable
+
+@* Shows the learner's component running inside the app. A watchdog stops their code if it
+   holds the app's thread for more than two seconds (an endless loop in a click handler, say). *@
+<div class="preview" id="@Id" aria-label="Your component, running">
+    @if (component is null)
+    {
+        <p class="empty">@Empty</p>
+    }
+    else
+    {
+        <ErrorBoundary @key="runNumber">
+            <ChildContent>
+                <DynamicComponent Type="component" />
+            </ChildContent>
+            <ErrorContent Context="ex">
+                <div class="crash"><b>@Headline(ex)</b><pre>@ex.GetType().Name: @ex.Message</pre></div>
+            </ErrorContent>
+        </ErrorBoundary>
+    }
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "preview";
+    [Parameter] public string Empty { get; set; } = "Press Run to see your component here.";
+
+    Type? component;
+    LoadedCode? loaded;
+    int runNumber;
+    readonly CancellationTokenSource watch = new();
+
+    public sealed record Shown(CompileResult Compile, string? Problem);
+
+    protected override void OnInitialized()
+    {
+        var token = watch.Token;
+        _ = Task.Run(() => Watch(token));
+    }
+
+    /// <summary>Compiles the files and shows the named component, replacing what was shown.</summary>
+    public async Task<Shown> ShowAsync(IReadOnlyList<SourceFile> files, string componentName)
+    {
+        var result = await Task.Run(() => new SnippetCompiler().Compile(files));
+        if (!result.Success) return new Shown(result, null);
+
+        var next = new LoadedCode(result.AssemblyBytes!);
+        var type = next.FindComponent(componentName);
+        if (type is null)
+        {
+            next.Dispose();
+            return new Shown(result, $"Compiled, but there is no component called {componentName} to show.");
+        }
+
+        var previous = loaded;
+        loaded = next;
+        component = type;
+        runNumber++;
+        StateHasChanged();
+        await Task.Yield();
+        previous?.Dispose();
+        return new Shown(result, null);
+    }
+
+    static string Headline(Exception ex) => ex switch
+    {
+        Cram.Sandbox.CodeTookTooLongException => "Your code was stopped: it ran too long. Look for a loop that never ends.",
+        InsufficientExecutionStackException => "Your code was stopped: it called itself too many times (recursion that never stops).",
+        _ => "Your component threw an exception while running.",
+    };
+
+    // Runs off the app's thread. Every half second it asks the app's thread to do nothing;
+    // if that takes over two seconds, learner code is holding the thread, so trip the guard.
+    async Task Watch(CancellationToken stop)
+    {
+        while (!stop.IsCancellationRequested)
+        {
+            try
+            {
+                await Task.Delay(500, stop).ConfigureAwait(false);
+                var beat = InvokeAsync(() => { });
+                var first = await Task.WhenAny(beat, Task.Delay(2000, stop)).ConfigureAwait(false);
+                if (first != beat)
+                {
+                    Cram.Sandbox.Guard.Trip();
+                    await beat.ConfigureAwait(false);
+                    Cram.Sandbox.Guard.Reset();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        watch.Cancel();
+        loaded?.Dispose();
+    }
+}

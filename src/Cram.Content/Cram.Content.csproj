@@ -8,6 +8,10 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Content\*.json" LogicalName="Content.%(Filename)%(Extension)" />
+    <!-- Exercises are learner code, not this library's: built in as text, never compiled here. -->
+    <Compile Remove="Exercises\**" />
+    <None Remove="Exercises\**" />
+    <EmbeddedResource Include="Exercises\**\*" LogicalName="Exercises/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

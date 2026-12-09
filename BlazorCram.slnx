@@ -3,13 +3,17 @@
     <Project Path="src/Cram.App/Cram.App.csproj" />
     <Project Path="src/Cram.Content/Cram.Content.csproj" />
     <Project Path="src/Cram.Engine/Cram.Engine.csproj" />
+    <Project Path="src/Cram.Runner/Cram.Runner.csproj" />
+    <Project Path="src/Cram.Sandbox/Cram.Sandbox.csproj" />
     <Project Path="src/Cram.UI/Cram.UI.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Cram.Content.Tests/Cram.Content.Tests.csproj" />
     <Project Path="tests/Cram.Engine.Tests/Cram.Engine.Tests.csproj" />
+    <Project Path="tests/Cram.Runner.Tests/Cram.Runner.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Cram.DevHost/Cram.DevHost.csproj" />
+    <Project Path="tools/Cram.RunnerHost/Cram.RunnerHost.csproj" />
   </Folder>
 </Solution>

@@ -16,6 +16,15 @@ public sealed record SourceFile(string Name, string Text);
 /// <summary>A compiler error or warning, mapped back to the line the learner typed.</summary>
 public sealed record CompileError(string File, int Line, int Column, string Id, string Message, bool IsError);
 
+/// <summary>What is being compiled: a component library, or a program with a Main (top-level statements).</summary>
+public enum CodeKind { Components, Program }
+
+/// <summary>
+/// How to compile. Hidden files (an exercise's checks) are compiled with the learner's files.
+/// Instrument inserts the guard that stops endless loops and runaway recursion.
+/// </summary>
+public sealed record CompileOptions(CodeKind Kind = CodeKind.Components, IReadOnlyList<SourceFile>? HiddenFiles = null, bool Instrument = true);
+
 public sealed record CompileResult(
     bool Success,
     IReadOnlyList<CompileError> Errors,
@@ -65,11 +74,13 @@ public sealed class SnippetCompiler
         _ = RazorGenerators.Value;
     }
 
-    public CompileResult Compile(IEnumerable<SourceFile> files)
+    public CompileResult Compile(IEnumerable<SourceFile> files) => Compile(files, new CompileOptions());
+
+    public CompileResult Compile(IEnumerable<SourceFile> files, CompileOptions options)
     {
         var clock = Stopwatch.StartNew();
         var root = Path.Combine(AppContext.BaseDirectory, "usercode");
-        var all = files.Append(new SourceFile("_Imports.razor", Imports)).ToList();
+        var all = files.Concat(options.HiddenFiles ?? []).Append(new SourceFile("_Imports.razor", Imports)).ToList();
 
         var trees = all.Where(f => f.Name.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
             .Select(f => CSharpSyntaxTree.ParseText(f.Text, ParseOptions, Path.Combine(root, f.Name), Encoding.UTF8))
@@ -84,13 +95,20 @@ public sealed class SnippetCompiler
             trees,
             References.Value,
             new CSharpCompilationOptions(
-                OutputKind.DynamicallyLinkedLibrary,
+                options.Kind == CodeKind.Program ? OutputKind.ConsoleApplication : OutputKind.DynamicallyLinkedLibrary,
                 nullableContextOptions: NullableContextOptions.Enable,
                 optimizationLevel: OptimizationLevel.Debug));
 
         var driver = CSharpGeneratorDriver.Create(
             RazorGenerators.Value, razorFiles, ParseOptions, new Options(root));
         driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var generatorDiagnostics);
+
+        if (options.Instrument)
+        {
+            foreach (var tree in output.SyntaxTrees.ToList())
+                if (!tree.FilePath.EndsWith("GlobalUsings.g.cs", StringComparison.Ordinal))
+                    output = output.ReplaceSyntaxTree(tree, Instrumenter.Apply(tree));
+        }
 
         using var pe = new MemoryStream();
         var emit = output.Emit(pe);
@@ -123,7 +141,7 @@ public sealed class SnippetCompiler
             {
                 var name = Path.GetFileNameWithoutExtension(p);
                 return !name.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal)
-                    && !name.StartsWith("Cram.", StringComparison.Ordinal)
+                    && (!name.StartsWith("Cram.", StringComparison.Ordinal) || name == "Cram.Sandbox")
                     && !name.StartsWith("xunit", StringComparison.OrdinalIgnoreCase);
             })
             .Select(p => (MetadataReference)MetadataReference.CreateFromFile(p))

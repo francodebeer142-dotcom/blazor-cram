@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Cram.UI\Cram.UI.csproj" />
+    <!-- Built so the host can start it as the runner process. -->
+    <ProjectReference Include="..\Cram.RunnerHost\Cram.RunnerHost.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

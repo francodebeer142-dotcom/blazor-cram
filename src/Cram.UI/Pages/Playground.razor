@@ -1,52 +1,52 @@
 @page "/playground"
-@implements IDisposable
+@inject RunnerClient Runner
 
 <div class="shell">
-
     <section class="editor">
         <div class="bar">
-            <label for="file">File</label>
-            <input id="file" @bind="fileName" @bind:event="oninput" spellcheck="false" />
-            <button id="run" @onclick="Run" disabled="@running">@(running ? "Compiling…" : "Run  (Ctrl+Enter)")</button>
+            <label for="mode">Kind</label>
+            <select id="mode" @bind="mode">
+                <option value="component">Blazor component</option>
+                <option value="program">C# program</option>
+            </select>
+            @if (mode == "component")
+            {
+                <label for="file">File</label>
+                <input id="file" @bind="fileName" @bind:event="oninput" spellcheck="false" />
+            }
+            <button id="run" @onclick="Run" disabled="@running">@(running ? "Running…" : "Run  (Ctrl+Enter)")</button>
         </div>
-        <textarea id="editor" @bind="code" @bind:event="oninput" @onkeydown="OnKey"
-                  spellcheck="false" aria-label="Code editor"></textarea>
-        <div class="status" id="status">@status</div>
-        @if (errors.Count > 0)
+        @if (mode == "component")
         {
-            <ul class="errors">
-                @foreach (var e in errors)
-                {
-                    <li class="@(e.IsError ? "err" : "warn")">
-                        <b>@e.File line @e.Line</b> <code>@e.Id</code> @e.Message
-                    </li>
-                }
-            </ul>
-        }
-    </section>
-
-    <section class="preview" aria-label="Your component, running">
-        @if (component is null)
-        {
-            <p class="empty">Press Run to see your component here.</p>
+            <CodeArea Value="@component" ValueChanged="v => component = v" OnCtrlEnter="Run" />
         }
         else
         {
-            <ErrorBoundary @key="runNumber">
-                <ChildContent>
-                    <DynamicComponent Type="component" />
-                </ChildContent>
-                <ErrorContent Context="ex">
-                    <div class="crash"><b>Your component threw an exception while running.</b><pre>@ex.GetType().Name: @ex.Message</pre></div>
-                </ErrorContent>
-            </ErrorBoundary>
+            <CodeArea Value="@program" ValueChanged="v => program = v" OnCtrlEnter="Run" />
+            <label for="stdin" class="meta">Input: what Console.ReadLine reads, one line at a time</label>
+            <textarea id="stdin" class="stdin" @bind="stdin" @bind:event="oninput" spellcheck="false"></textarea>
         }
+        <div class="status" id="status">@status</div>
+        <ErrorList Errors="errors" />
     </section>
+
+    @if (mode == "component")
+    {
+        <LivePreview @ref="preview" />
+    }
+    else
+    {
+        <section class="preview">
+            <div class="meta">Output</div>
+            <pre id="output" class="output">@output</pre>
+        </section>
+    }
 </div>
 
 @code {
+    string mode = "component";
     string fileName = "Counter.razor";
-    string code = """
+    string component = """
         <h3>Count: @count</h3>
         <button @onclick="Increment">+1</button>
 
@@ -60,56 +60,60 @@
             private void Increment() => count++;
         }
         """;
+    string program = """
+        Console.Write("What's your name? ");
+        var name = Console.ReadLine();
+        Console.WriteLine($"Hello, {name}!");
 
+        for (var i = 3; i > 0; i--)
+            Console.WriteLine(i);
+        Console.WriteLine("Lift off!");
+        """;
+    string stdin = "Ana";
+    string output = "";
     bool running;
     string status = "";
-    int runNumber;
-    List<CompileError> errors = [];
-    Type? component;
-    LoadedCode? loaded;
-
-    async Task OnKey(KeyboardEventArgs e)
-    {
-        if (e.CtrlKey && e.Key == "Enter") await Run();
-    }
+    IReadOnlyList<CompileError> errors = [];
+    LivePreview? preview;
 
     async Task Run()
     {
         if (running) return;
         running = true;
-        status = "Compiling…";
-        var name = fileName.Trim();
-        if (!name.EndsWith(".razor", StringComparison.OrdinalIgnoreCase)) name += ".razor";
-        var source = code;
-
-        var result = await Task.Run(() => new SnippetCompiler().Compile([new SourceFile(name, source)]));
-        errors = result.Errors.ToList();
-        running = false;
-
-        if (!result.Success)
+        status = mode == "component" ? "Compiling…" : "Running…";
+        try
         {
-            status = $"Did not compile: {errors.Count(e => e.IsError)} error(s). {result.Elapsed.TotalMilliseconds:F0} ms";
-            return;
+            if (mode == "component") await RunComponent();
+            else await RunProgram();
         }
-
-        var next = new LoadedCode(result.AssemblyBytes!);
-        var type = next.FindComponent(System.IO.Path.GetFileNameWithoutExtension(name));
-        if (type is null)
+        finally
         {
-            next.Dispose();
-            status = "Compiled, but no component was found to show.";
-            return;
+            running = false;
         }
-
-        var previous = loaded;
-        loaded = next;
-        component = type;
-        runNumber++;
-        status = $"Compiled and running. {result.Elapsed.TotalMilliseconds:F0} ms";
-        StateHasChanged();
-        await Task.Yield();
-        previous?.Dispose();
     }
 
-    public void Dispose() => loaded?.Dispose();
+    async Task RunComponent()
+    {
+        var name = fileName.Trim();
+        if (!name.EndsWith(".razor", StringComparison.OrdinalIgnoreCase)) name += ".razor";
+        var shown = await preview!.ShowAsync([new SourceFile(name, component)], System.IO.Path.GetFileNameWithoutExtension(name));
+        errors = shown.Compile.Errors;
+        var ms = $"{shown.Compile.Elapsed.TotalMilliseconds:F0} ms";
+        status = !shown.Compile.Success ? $"Did not compile: {errors.Count(e => e.IsError)} error(s). {ms}"
+            : shown.Problem ?? $"Compiled and running. {ms}";
+    }
+
+    async Task RunProgram()
+    {
+        output = "";
+        var result = await Runner.RunAsync(new RunRequest(RunKind.Program, [new SourceFile("Program.cs", program)], Stdin: stdin));
+        errors = result.Errors;
+        output = result.Output + (result.OutputTruncated ? "\n… (the rest of the output was cut off)" : "");
+        status = result.Outcome switch
+        {
+            Outcome.Completed => $"Finished. Compiled in {result.CompileMs:F0} ms, ran in {result.RunMs:F0} ms.",
+            Outcome.DidNotCompile => $"Did not compile: {errors.Count(e => e.IsError)} error(s).",
+            _ => result.Message ?? result.Outcome.ToString(),
+        };
+    }
 }

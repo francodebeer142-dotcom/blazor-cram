@@ -1,0 +1,7 @@
+{
+  "title": "Greet as you type",
+  "topic": "bind",
+  "kind": "components",
+  "preview": "Greeting",
+  "prompt": "<p>Bind the <code>&lt;input&gt;</code> to <code>name</code> so the greeting updates on <b>every keystroke</b>, not only when the box loses focus. The <code>&lt;p&gt;</code> shows <code>Hello, NAME!</code>, or <code>Hello, stranger!</code> while the box is empty.</p>"
+}

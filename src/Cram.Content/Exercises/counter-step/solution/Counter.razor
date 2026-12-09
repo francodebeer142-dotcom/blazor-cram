@@ -1,0 +1,10 @@
+<p>Count: @count</p>
+<button @onclick="Add">Add @Step</button>
+
+@code {
+    int count;
+
+    [Parameter] public int Step { get; set; } = 1;
+
+    void Add() => count += Step;
+}

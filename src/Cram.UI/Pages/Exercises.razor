@@ -1,0 +1,168 @@
+@page "/exercises"
+@page "/exercises/{Id}"
+@implements IDisposable
+@inject StudyState Study
+@inject RunnerClient Runner
+
+<div class="exercises">
+    <div class="toc">
+        @foreach (var e in Study.Content.Exercises)
+        {
+            <a href="exercises/@e.Id" class="@(e.Id == exercise.Id ? "cur" : "")">
+                <span>@e.Title</span>
+                @if (Study.IsPassed(e.Id))
+                {
+                    <span class="tick" aria-label="passed">✓</span>
+                }
+            </a>
+        }
+    </div>
+
+    <article class="card ex" @key="exercise.Id">
+        <div class="meta">@Study.Content.TopicTitle(exercise.Topic) · @(exercise.Kind == "program" ? "C# program" : "Blazor components")</div>
+        <h2 tabindex="-1">@exercise.Title</h2>
+        @((MarkupString)exercise.Prompt)
+
+        @if (exercise.Files.Count > 1)
+        {
+            <div class="tabs" role="tablist">
+                @foreach (var f in exercise.Files)
+                {
+                    <button role="tab" class="@(f.Name == file ? "on" : "")" aria-selected="@(f.Name == file)" @onclick="() => Open(f.Name)">@f.Name</button>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="meta file">@file</div>
+        }
+        <CodeArea @key="file" Value="@texts[file]" ValueChanged="v => texts[file] = v" OnCtrlEnter="Check" />
+
+        <div class="row">
+            <button id="check" class="btn pri" @onclick="Check" disabled="@checking">@(checking ? "Checking…" : "Check  (Ctrl+Enter)")</button>
+            @if (confirmReset)
+            {
+                <span class="meta">Throw away your code and start again?</span>
+                <button class="btn red" id="resetYes" @onclick="Reset">Yes, start over</button>
+                <button class="btn" @onclick="() => confirmReset = false">Keep my code</button>
+            }
+            else
+            {
+                <button class="btn" id="reset" @onclick="() => confirmReset = true">Start over</button>
+            }
+            <button class="btn" id="answer" @onclick="() => showAnswer = !showAnswer">@(showAnswer ? "Hide the model answer" : "Show the model answer")</button>
+        </div>
+
+        @if (showAnswer)
+        {
+            <CodeBlock Code="@exercise.Files.First(f => f.Name == file).Solution" />
+        }
+
+        <div id="results" aria-live="polite">
+            @if (result is not null)
+            {
+                <p class="verdict @(result.AllChecksPassed ? "pass" : "fail")" id="verdict">@Verdict(result)</p>
+                <ErrorList Errors="result.Errors.Where(e => e.IsError).ToList()" />
+                @if (result.Checks.Count > 0)
+                {
+                    <ul class="checks">
+                        @foreach (var c in result.Checks)
+                        {
+                            <li class="@(c.Passed ? "pass" : "fail")">
+                                <span class="mark">@(c.Passed ? "✓" : "✗")</span>
+                                <span><b>@c.Description</b>@if (!c.Passed && c.Message is not null) { <br /><span class="why">@c.Message</span> }</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (exercise.Kind == "program")
+                {
+                    <div class="meta">Output</div>
+                    <pre class="output" id="output">@result.Output</pre>
+                }
+            }
+        </div>
+
+        @if (exercise.Preview is not null)
+        {
+            <h3>Your component, running</h3>
+            <LivePreview @ref="preview" Empty="Press Check to see your component running here." />
+        }
+    </article>
+</div>
+
+@code {
+    [Parameter] public string? Id { get; set; }
+
+    Exercise exercise = default!;
+    Dictionary<string, string> texts = [];
+    string file = "";
+    RunResult? result;
+    bool checking, confirmReset, showAnswer;
+    LivePreview? preview;
+
+    protected override void OnParametersSet()
+    {
+        var next = (Id is null ? null : Study.Content.Exercise(Id)) ?? Study.Content.Exercises[0];
+        if (next == exercise) return;
+        if (exercise is not null) SaveDrafts();
+        exercise = next;
+        texts = Study.Code(exercise);
+        file = exercise.Files[0].Name;
+        result = null;
+        confirmReset = showAnswer = false;
+    }
+
+    void Open(string name)
+    {
+        SaveDrafts();
+        file = name;
+    }
+
+    void SaveDrafts()
+    {
+        foreach (var (name, text) in texts) Study.SaveDraft(exercise, name, text);
+    }
+
+    void Reset()
+    {
+        Study.ResetDrafts(exercise);
+        texts = Study.Code(exercise);
+        result = null;
+        confirmReset = false;
+    }
+
+    async Task Check()
+    {
+        if (checking) return;
+        checking = true;
+        try
+        {
+            SaveDrafts();
+            var files = exercise.Files.Select(f => new SourceFile(f.Name, texts[f.Name])).ToList();
+            result = await Runner.RunAsync(new RunRequest(
+                RunKind.Checks, files,
+                exercise.Kind == "program" ? CodeKind.Program : CodeKind.Components,
+                [new SourceFile("Checks.cs", exercise.Checks)],
+                exercise.Stdin,
+                TimeoutMs: 15000));
+            Study.RecordAttempt(exercise.Id, result.AllChecksPassed);
+            if (exercise.Preview is not null && preview is not null && result.Outcome != Outcome.DidNotCompile)
+                await preview.ShowAsync(files, exercise.Preview);
+        }
+        finally
+        {
+            checking = false;
+        }
+    }
+
+    static string Verdict(RunResult r) => r.Outcome switch
+    {
+        Outcome.Completed when r.AllChecksPassed => $"All {r.Checks.Count} checks pass. Exercise done.",
+        Outcome.Completed => $"{r.Checks.Count(c => c.Passed)} of {r.Checks.Count} checks pass.",
+        Outcome.DidNotCompile => "Your code did not compile.",
+        _ => r.Message ?? r.Outcome.ToString(),
+    };
+
+    public void Dispose() => SaveDrafts();
+}

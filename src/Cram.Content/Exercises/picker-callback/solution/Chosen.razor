@@ -1,0 +1,9 @@
+<Picker Options="colours" OnPicked="Pick" />
+<p>You picked: @picked</p>
+
+@code {
+    List<string> colours = ["Red", "Green", "Blue"];
+    string picked = "nothing";
+
+    void Pick(string colour) => picked = colour;
+}
