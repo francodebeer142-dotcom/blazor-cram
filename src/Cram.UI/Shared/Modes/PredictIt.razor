@@ -1,0 +1,85 @@
+@inject RunnerClient Runner
+@inject IJSRuntime JS
+
+@* Predict: read the code, write what it prints (a program) or what text the page shows
+   (a component), then run it and compare. Spaces at the ends of lines, and blank lines at
+   the end, do not count. *@
+<p class="q predictq">@Exercise.Predict</p>
+
+@foreach (var f in Exercise.Files)
+{
+    <div class="meta file">@f.Name</div>
+    <CodeBlock Code="@f.Solution" />
+}
+
+<div class="meta">Your answer</div>
+<CodeArea Id="guess" Label="Your answer" Value="@guess" ValueChanged="v => guess = v" OnCtrlEnter="Run" ReadOnly="@(actual is not null)" />
+
+<div class="row">
+    <button id="check" class="btn pri" @onclick="Run" disabled="@(running || actual is not null)">@(running ? "Running…" : "Run it and compare  (Ctrl+Enter)")</button>
+</div>
+
+@if (actual is not null)
+{
+    <p class="verdict @(right ? "pass" : "fail")" id="verdict">@(right ? "Right. That is exactly what it shows." : "Not quite. Compare your answer with what it really shows.")</p>
+    @if (!right)
+    {
+        <div class="compare">
+            <div><div class="meta">You said</div><pre class="output">@guess</pre></div>
+            <div><div class="meta">It shows</div><pre class="output" id="actual">@actual</pre></div>
+        </div>
+    }
+    @if (problem is not null)
+    {
+        <div class="crash"><b>@problem</b></div>
+    }
+}
+
+@if (!Exercise.IsProgram)
+{
+    <h3>The component, running</h3>
+    <LivePreview @ref="preview" Empty="Press Run to see it here." />
+}
+
+@code {
+    [Parameter, EditorRequired] public Exercise Exercise { get; set; } = default!;
+    [Parameter] public EventCallback<Attempt> OnAttempt { get; set; }
+
+    string guess = "";
+    string? actual, problem;
+    bool running, right;
+    LivePreview? preview;
+
+    async Task Run()
+    {
+        if (running || actual is not null) return;
+        running = true;
+        try
+        {
+            var files = Exercise.Files.Select(f => new SourceFile(f.Name, f.Solution)).ToList();
+            if (Exercise.IsProgram)
+            {
+                var result = await Runner.RunAsync(new RunRequest(RunKind.Program, files, Stdin: Exercise.Stdin));
+                actual = result.Output;
+                if (result.Outcome != Outcome.Completed) problem = result.Message;
+            }
+            else if (preview is not null)
+            {
+                var shown = await preview.ShowAsync(files, Exercise.Preview!);
+                problem = shown.Problem ?? (shown.Compile.Success ? null : "The code did not compile.");
+                await Task.Delay(50);
+                actual = await JS.InvokeAsync<string>("cram.text", "preview");
+            }
+            right = Normalize(guess) == Normalize(actual ?? "");
+            await OnAttempt.InvokeAsync(new Attempt(right, !right, right ? Grade.Good : Grade.Again));
+        }
+        finally
+        {
+            running = false;
+        }
+    }
+
+    /// <summary>Line endings, spaces at line ends and blank lines at the end do not count.</summary>
+    public static string Normalize(string text) =>
+        string.Join("\n", text.Replace("\r\n", "\n").Split('\n').Select(l => l.TrimEnd())).TrimEnd('\n').Trim();
+}

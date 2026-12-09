@@ -1,0 +1,157 @@
+@page "/review"
+@implements IDisposable
+@inject StudyState Study
+@inject IJSRuntime JS
+
+@* Today's reviews, flashcards and code together, as Anki would show them: learning steps
+   that are due, then reviews, then new items, up to the day's limits. *@
+<div class="row spread reviewhead">
+    <h2>Review</h2>
+    <div class="counts" aria-label="Waiting today">
+        <span class="n-new" title="New">@counts.New</span>
+        <span class="n-learn" title="Learning">@counts.Learning</span>
+        <span class="n-review" title="To review">@counts.Review</span>
+    </div>
+</div>
+
+@if (item is null)
+{
+    <div class="card" id="done">
+        <h3>Today's reviews are done.</h3>
+        @if (Study.NextLearningDue() is { } next)
+        {
+            <p>Something you are still learning comes back at @next.ToLocalTime().ToString("HH:mm"). This page picks it up on its own.</p>
+        }
+        <p>To keep going, run a <a href="sprint">sprint</a>, practise any <a href="exercises">exercise</a>, or cram a <a href="cards/all">flashcard deck</a>.</p>
+    </div>
+}
+else if (item.Card is { } card)
+{
+    <div class="card flash" id="flash" tabindex="0" @ref="flashBox" @onclick="Flip" @onkeydown="OnKey" aria-live="polite">
+        <div class="meta">Flashcard · @Study.Content.TopicTitle(card.Topic)</div>
+        <div class="face q">@((MarkupString)card.Front)</div>
+        @if (flipped)
+        {
+            <div class="face a">@((MarkupString)card.Back)</div>
+        }
+        else
+        {
+            <div class="meta">Click or press Space to show the answer</div>
+        }
+    </div>
+    @if (flipped)
+    {
+        <GradeBar Item="item" OnGrade="Rate" />
+    }
+    else
+    {
+        <div class="row grade"><button class="btn pri" id="show" @onclick="Flip">Show answer</button></div>
+    }
+}
+else if (item.Exercise is { } exercise)
+{
+    <article class="card ex">
+        <div class="meta">@ModeNames.Title(item.Mode) · @Study.Content.TopicTitle(exercise.Topic) · @(exercise.IsProgram ? "C# program" : "Blazor components")</div>
+        <h2 tabindex="-1">@exercise.Title</h2>
+        @((MarkupString)exercise.Prompt)
+        <ModeView Exercise="exercise" Mode="item.Mode" Round="round" OnAttempt="Attempted" />
+        @if (attempt is { Finished: true })
+        {
+            <p class="meta">How well did you know it?</p>
+            <GradeBar Item="item" Suggested="attempt.Suggested" OnGrade="Rate" />
+        }
+    </article>
+}
+
+<details class="settings">
+    <summary>Daily limits</summary>
+    <label>New items a day <input type="number" id="newPerDay" min="0" max="9999" value="@Study.NewPerDay" @onchange="SetNew" /></label>
+    <label>Reviews a day <input type="number" min="0" max="99999" value="@Study.ReviewsPerDay" @onchange="SetReviews" /></label>
+    <p class="meta">Anki's defaults are 20 new and 200 reviews a day. Flashcards and code share these limits. Each exercise brings one way of practising it a day, as Anki does with sibling cards.</p>
+</details>
+
+@code {
+    ReviewItem? item;
+    DueCounts counts = new(0, 0, 0);
+    bool flipped, focusCard;
+    Attempt? attempt;
+    int round;
+    ElementReference flashBox;
+    readonly CancellationTokenSource stop = new();
+
+    protected override void OnInitialized()
+    {
+        Next();
+        _ = Poll(stop.Token);
+    }
+
+    void Next()
+    {
+        item = Study.NextDue();
+        counts = Study.Counts();
+        flipped = false;
+        attempt = null;
+        round++;
+        focusCard = item?.IsCard == true;
+    }
+
+    // When today is done but a learning step is waiting, check every 20 seconds for it.
+    async Task Poll(CancellationToken token)
+    {
+        try
+        {
+            while (!token.IsCancellationRequested)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(20), token);
+                if (item is null && Study.NextDue() is not null) await InvokeAsync(() => { Next(); StateHasChanged(); });
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusCard)
+        {
+            focusCard = false;
+            await JS.InvokeVoidAsync("cram.noSpaceScroll", flashBox);
+            await flashBox.FocusAsync();
+        }
+    }
+
+    void Flip() => flipped = true;
+
+    void Attempted(Attempt a)
+    {
+        // Once finished, a later try does not change the suggestion (looking at the answer stays a look).
+        if (attempt is { Finished: true }) return;
+        attempt = a;
+    }
+
+    void Rate(Grade grade)
+    {
+        if (item is null) return;
+        Study.Answer(item, grade);
+        Next();
+    }
+
+    void OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == " ") { Flip(); return; }
+        if (flipped && e.Key is "1" or "2" or "3" or "4") Rate((Grade)(e.Key[0] - '0'));
+    }
+
+    void SetNew(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var n)) Study.NewPerDay = n;
+        if (item is null) Next(); else counts = Study.Counts();
+    }
+
+    void SetReviews(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var n)) Study.ReviewsPerDay = n;
+        if (item is null) Next(); else counts = Study.Counts();
+    }
+
+    public void Dispose() => stop.Cancel();
+}

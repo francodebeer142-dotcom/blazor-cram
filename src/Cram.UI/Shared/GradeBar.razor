@@ -1,0 +1,29 @@
+@inject StudyState Study
+
+@* Anki's four answer buttons, each with how long until the item comes back. *@
+<div class="row grade" role="group" aria-label="How well did you know it?">
+    @foreach (var g in Grades)
+    {
+        var grade = g;
+        <button class="btn @(grade == Suggested ? "pri" : grade == Grade.Again ? "again" : "")" data-g="@((int)grade)"
+                @onclick="() => OnGrade.InvokeAsync(grade)">
+            <span>@((int)grade) · @Name(grade)</span><small>@Study.Preview(Item, grade)</small>
+        </button>
+    }
+</div>
+
+@code {
+    static readonly Grade[] Grades = [Grade.Again, Grade.Hard, Grade.Good, Grade.Easy];
+
+    [Parameter, EditorRequired] public ReviewItem Item { get; set; } = default!;
+    [Parameter] public Grade Suggested { get; set; } = Grade.Good;
+    [Parameter] public EventCallback<Grade> OnGrade { get; set; }
+
+    public static string Name(Grade g) => g switch
+    {
+        Grade.Again => "Again",
+        Grade.Hard => "Hard",
+        Grade.Good => "Good",
+        _ => "Easy",
+    };
+}

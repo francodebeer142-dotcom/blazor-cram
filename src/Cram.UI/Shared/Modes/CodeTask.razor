@@ -1,0 +1,119 @@
+@implements IDisposable
+@inject StudyState Study
+
+@* Build it, Recall and Fix the bug: edit the files until the hidden checks pass. *@
+@if (Mode == Mode.Bug && Exercise.BugHint is not null)
+{
+    <div class="bughint"><b>What goes wrong:</b> @((MarkupString)Exercise.BugHint)</div>
+}
+@if (Mode == Mode.Recall)
+{
+    <p class="meta">Write it from memory. Files that are not part of the task are filled in for you.</p>
+}
+
+@if (Exercise.Files.Count > 1)
+{
+    <div class="tabs" role="tablist">
+        @foreach (var f in Exercise.Files)
+        {
+            <button role="tab" class="@(f.Name == file ? "on" : "")" aria-selected="@(f.Name == file)" @onclick="() => Open(f.Name)">@f.Name</button>
+        }
+    </div>
+}
+else
+{
+    <div class="meta file">@file</div>
+}
+<CodeArea @key="file" Value="@texts[file]" ValueChanged="v => texts[file] = v" OnCtrlEnter="Check" />
+
+<div class="row">
+    <button id="check" class="btn pri" @onclick="Check" disabled="@checking">@(checking ? "Checking…" : "Check  (Ctrl+Enter)")</button>
+    @if (confirmReset)
+    {
+        <span class="meta">Throw away your code and start again?</span>
+        <button class="btn red" id="resetYes" @onclick="Reset">Yes, start over</button>
+        <button class="btn" @onclick="() => confirmReset = false">Keep my code</button>
+    }
+    else
+    {
+        <button class="btn" id="reset" @onclick="() => confirmReset = true">Start over</button>
+    }
+    <button class="btn" id="answer" @onclick="ToggleAnswer">@(showAnswer ? "Hide the model answer" : "Show the model answer")</button>
+</div>
+
+@if (showAnswer)
+{
+    <CodeBlock Code="@Exercise.Files.First(f => f.Name == file).Solution" />
+}
+
+<CheckRun @ref="run" Exercise="Exercise" />
+
+@code {
+    [Parameter, EditorRequired] public Exercise Exercise { get; set; } = default!;
+    [Parameter] public Mode Mode { get; set; } = Mode.Build;
+    [Parameter] public EventCallback<Attempt> OnAttempt { get; set; }
+
+    Dictionary<string, string> texts = [];
+    string file = "";
+    bool checking, confirmReset, showAnswer, revealed;
+    int tries;
+    CheckRun? run;
+
+    protected override void OnInitialized()
+    {
+        texts = Study.Code(Exercise, Mode);
+        // Open the first file the learner has to work on.
+        file = (Exercise.Files.FirstOrDefault(f => Exercise.StartText(f, Mode) != f.Solution) ?? Exercise.Files[0]).Name;
+    }
+
+    void Open(string name)
+    {
+        SaveDrafts();
+        file = name;
+    }
+
+    void SaveDrafts()
+    {
+        foreach (var (name, text) in texts) Study.SaveDraft(Exercise, name, text, Mode);
+    }
+
+    void Reset()
+    {
+        Study.ResetDrafts(Exercise, Mode);
+        texts = Study.Code(Exercise, Mode);
+        run?.Clear();
+        confirmReset = false;
+    }
+
+    async Task ToggleAnswer()
+    {
+        showAnswer = !showAnswer;
+        if (showAnswer && !revealed)
+        {
+            revealed = true;
+            await OnAttempt.InvokeAsync(new Attempt(false, true, Grade.Again));
+        }
+    }
+
+    async Task Check()
+    {
+        if (checking || run is null) return;
+        checking = true;
+        try
+        {
+            SaveDrafts();
+            tries++;
+            var files = Exercise.Files.Select(f => new SourceFile(f.Name, texts[f.Name])).ToList();
+            var result = await run.RunAsync(files);
+            Study.RecordAttempt(Exercise.Id, result.AllChecksPassed);
+            var suggested = revealed ? Grade.Again : tries == 1 ? Grade.Good : Grade.Hard;
+            await OnAttempt.InvokeAsync(new Attempt(result.AllChecksPassed, revealed, suggested));
+        }
+        finally
+        {
+            checking = false;
+        }
+    }
+
+    public void Dispose() => SaveDrafts();
+}

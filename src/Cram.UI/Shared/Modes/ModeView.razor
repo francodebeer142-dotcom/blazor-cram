@@ -1,0 +1,27 @@
+@* Shows an exercise in one mode. A new key per exercise and mode gives each a fresh start. *@
+@switch (Mode)
+{
+    case Mode.Type:
+        <TypeIt @key="Key" Exercise="Exercise" OnAttempt="OnAttempt" />
+        break;
+    case Mode.Gap:
+        <FillGap @key="Key" Exercise="Exercise" OnAttempt="OnAttempt" />
+        break;
+    case Mode.Predict:
+        <PredictIt @key="Key" Exercise="Exercise" OnAttempt="OnAttempt" />
+        break;
+    default:
+        <CodeTask @key="Key" Exercise="Exercise" Mode="Mode" OnAttempt="OnAttempt" />
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public Exercise Exercise { get; set; } = default!;
+    [Parameter] public Mode Mode { get; set; }
+    [Parameter] public EventCallback<Attempt> OnAttempt { get; set; }
+
+    /// <summary>Changes when the same exercise and mode is shown again, so it starts afresh.</summary>
+    [Parameter] public int Round { get; set; }
+
+    string Key => $"{Exercise.Id}:{Mode}:{Round}";
+}

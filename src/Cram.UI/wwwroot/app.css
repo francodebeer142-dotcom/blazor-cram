@@ -14,7 +14,7 @@ a { color: inherit; }
 .top { display: flex; align-items: end; gap: 24px; padding: 14px 20px 0; border-bottom: 2px solid var(--ink); flex-wrap: wrap; }
 .top h1 { padding-bottom: 10px; }
 nav { display: flex; gap: 2px; flex-wrap: wrap; }
-nav a { padding: 10px 16px; text-decoration: none; font-weight: 600; border-radius: 6px 6px 0 0; }
+nav a { padding: 10px 13px; text-decoration: none; font-weight: 600; border-radius: 6px 6px 0 0; }
 nav a.active { background: var(--ink); color: var(--bg); }
 main { flex: 1; overflow: auto; padding: 16px 20px 24px; }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
@@ -26,6 +26,8 @@ h2:focus { outline: none; }
 .readout .big { font: 700 64px/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
 .readout .big small { font-size: .35em; color: var(--red); }
 .readout p { margin: 0; opacity: .8; }
+.readrow { margin-top: 0; justify-content: space-between; }
+.readrow .btn.pri { background: var(--bg); color: var(--ink); border-color: var(--bg); }
 .strips { background: var(--panel); border-radius: 10px; padding: 10px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 20px; align-content: start; }
 .strip { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3em; gap: 8px; align-items: center; font: 13px "Segoe UI", sans-serif; background: none; border: 0; color: inherit; text-align: left; padding: 3px 0; cursor: pointer; }
 .strip .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
@@ -67,7 +69,7 @@ input[type=search] { width: min(100%, 420px); }
 .flash { min-height: 260px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; cursor: pointer; }
 .face { font-size: 20px; line-height: 1.45; }
 .face.q { font-weight: 600; font-size: 24px; }
-.boxes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
 .boxes div { background: var(--panel); border-radius: 6px; padding: 8px; text-align: center; font-size: 13px; color: var(--mute); }
 .boxes b { display: block; font-size: 22px; color: var(--ink); }
 
@@ -124,3 +126,53 @@ pre.output { background: var(--code); border: 1px solid var(--line); border-radi
 .ex .preview { border: 1px dashed var(--line); min-height: 120px; }
 .preview .output { flex: 1; max-height: none; }
 @media (max-width: 900px) { .exercises { grid-template-columns: minmax(0, 1fr); } }
+
+/* Step 2 fixes: the Kind box no longer cut off, long error lines wrap. */
+.bar { flex-wrap: wrap; }
+.bar select { min-width: 11em; }
+.crash pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Answer buttons: the label, and when the item comes back. */
+.grade .btn { flex-direction: column; align-items: center; min-width: 7em; gap: 0; }
+.grade .btn small { font-weight: 400; font-size: 12px; opacity: .8; }
+.btn.again { border-color: var(--red); color: var(--red); }
+
+/* Exercises: groups in the list, mode tabs. */
+.tochead { margin: 8px 0 2px; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
+.modes { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; border-bottom: 2px solid var(--ink); }
+.modes a { padding: 7px 14px; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 6px 6px 0 0; }
+.modes a.on { background: var(--ink); color: var(--bg); }
+.bughint { border-left: 4px solid var(--red); padding: 8px 14px; background: var(--code); border-radius: 0 6px 6px 0; margin: 12px 0; }
+.bughint p { display: inline; margin: 0; }
+
+/* Type it */
+pre.typeit { background: var(--code); border: 2px solid var(--line); border-radius: 8px; padding: 14px 16px; font: 15px/1.6 var(--mono); white-space: pre-wrap; tab-size: 4; max-height: 420px; overflow: auto; color: var(--mute); cursor: text; margin: 8px 0; }
+pre.typeit:focus { outline: none; border-color: var(--ink); }
+pre.typeit span.ok { color: var(--ink); }
+pre.typeit span.auto { color: var(--ink); }
+pre.typeit span.err { background: color-mix(in srgb, var(--red) 25%, transparent); color: var(--red); }
+pre.typeit span.ok.err { background: none; color: var(--ink); text-decoration: underline wavy var(--red); }
+pre.typeit span.cur { box-shadow: inset 2px 0 0 var(--ink); background: color-mix(in srgb, var(--ink) 10%, transparent); }
+pre.typeit span.nl::before { content: "↵"; opacity: .45; }
+pre.typeit span.nl.ok::before { opacity: .2; }
+.typestats { font-variant-numeric: tabular-nums; }
+
+/* Fill the gap */
+pre.gapcode { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font: 14px/1.9 var(--mono); white-space: pre-wrap; tab-size: 4; margin: 8px 0; }
+.gap { font: 14px var(--mono); padding: 1px 4px; border: 0; border-bottom: 2px solid var(--ink); background: var(--panel); color: var(--ink); border-radius: 3px 3px 0 0; vertical-align: baseline; }
+textarea.gap { display: inline-block; resize: none; flex: none; min-height: 0; }
+
+/* Predict */
+.predictq { font-weight: 600; font-size: 18px; }
+#guess { min-height: 110px; resize: vertical; }
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+
+/* Review and Sprint */
+.reviewhead { margin-bottom: 10px; }
+.counts { display: flex; gap: 14px; font: 700 22px "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.n-new { color: #2563eb; } .n-learn { color: var(--red); } .n-review { color: var(--ok); }
+.settings { margin-top: 18px; font-size: 14px; }
+.settings summary { cursor: pointer; color: var(--mute); }
+.settings label { display: inline-flex; gap: 8px; align-items: center; margin: 10px 18px 0 0; }
+.settings input { width: 6em; font: 15px "Segoe UI", sans-serif; padding: 4px 8px; border: 2px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
+.sprintclock { font: 700 32px "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }

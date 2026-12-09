@@ -17,11 +17,35 @@ public sealed class ProgressStore
         CREATE TABLE IF NOT EXISTS lesson_read (
             lesson_id TEXT PRIMARY KEY,
             read_utc  TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS card_state (
-            card_id      TEXT PRIMARY KEY,
-            box          INTEGER NOT NULL,
-            due_utc      TEXT NOT NULL,
-            reviewed_utc TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS review_state (
+            item_id       TEXT PRIMARY KEY,
+            phase         INTEGER NOT NULL,
+            step          INTEGER NOT NULL,
+            ease          REAL NOT NULL,
+            interval_days INTEGER NOT NULL,
+            due_utc       TEXT NOT NULL,
+            reps          INTEGER NOT NULL,
+            lapses        INTEGER NOT NULL,
+            fails         INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS review_log (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_id     TEXT NOT NULL,
+            answered_utc TEXT NOT NULL,
+            grade       INTEGER NOT NULL,
+            phase       INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS sprint_result (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            ended_utc   TEXT NOT NULL,
+            minutes     INTEGER NOT NULL,
+            done        INTEGER NOT NULL,
+            passed      INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS typing_result (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_id     TEXT NOT NULL,
+            typed_utc   TEXT NOT NULL,
+            chars       INTEGER NOT NULL,
+            mistakes    INTEGER NOT NULL,
+            ms          INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS quiz_result (
             id        INTEGER PRIMARY KEY AUTOINCREMENT,
             taken_utc TEXT NOT NULL,
@@ -76,23 +100,72 @@ public sealed class ProgressStore
             ("$id", lessonId), ("$t", Stamp(nowUtc)));
     }
 
-    // Cards
+    // Review schedule
 
-    public IReadOnlyDictionary<string, CardState> CardStates()
+    public IReadOnlyDictionary<string, ReviewState> ReviewStates()
     {
         using var db = Open();
-        return Query(db, "SELECT card_id, box, due_utc FROM card_state",
-                r => new CardState(r.GetString(0), r.GetInt32(1), Parse(r.GetString(2))))
-            .ToDictionary(s => s.CardId);
+        return Query(db, "SELECT item_id, phase, step, ease, interval_days, due_utc, reps, lapses, fails FROM review_state",
+                r => new ReviewState(r.GetString(0), (Phase)r.GetInt32(1), r.GetInt32(2), r.GetDouble(3), r.GetInt32(4),
+                    Parse(r.GetString(5)), r.GetInt32(6), r.GetInt32(7), r.GetInt32(8)))
+            .ToDictionary(s => s.ItemId);
     }
 
-    public void SaveCard(CardState state, DateTime nowUtc)
+    /// <summary>Saves an item's new state and logs the answer, in one transaction.</summary>
+    public void SaveReview(ReviewState state, Grade grade, Phase phaseBefore, DateTime nowUtc)
     {
         using var db = Open();
+        using var tx = db.BeginTransaction();
         Exec(db, """
-            INSERT INTO card_state (card_id, box, due_utc, reviewed_utc) VALUES ($id, $box, $due, $now)
-            ON CONFLICT(card_id) DO UPDATE SET box = $box, due_utc = $due, reviewed_utc = $now
-            """, ("$id", state.CardId), ("$box", state.Box), ("$due", Stamp(state.DueUtc)), ("$now", Stamp(nowUtc)));
+            INSERT INTO review_state (item_id, phase, step, ease, interval_days, due_utc, reps, lapses, fails)
+            VALUES ($id, $phase, $step, $ease, $ivl, $due, $reps, $lapses, $fails)
+            ON CONFLICT(item_id) DO UPDATE SET phase = $phase, step = $step, ease = $ease, interval_days = $ivl,
+                due_utc = $due, reps = $reps, lapses = $lapses, fails = $fails
+            """, ("$id", state.ItemId), ("$phase", (int)state.Phase), ("$step", state.Step), ("$ease", state.Ease),
+            ("$ivl", state.IntervalDays), ("$due", Stamp(state.DueUtc)), ("$reps", state.Reps),
+            ("$lapses", state.Lapses), ("$fails", state.Fails));
+        Exec(db, "INSERT INTO review_log (item_id, answered_utc, grade, phase) VALUES ($id, $t, $g, $p)",
+            ("$id", state.ItemId), ("$t", Stamp(nowUtc)), ("$g", (int)grade), ("$p", (int)phaseBefore));
+        tx.Commit();
+    }
+
+    /// <summary>Every answer since a moment: the item, and the phase it was in when answered.</summary>
+    public IReadOnlyList<(string ItemId, Phase PhaseBefore)> AnswersSince(DateTime sinceUtc)
+    {
+        using var db = Open();
+        return Query(db, "SELECT item_id, phase FROM review_log WHERE answered_utc >= $t",
+            r => (r.GetString(0), (Phase)r.GetInt32(1)), ("$t", Stamp(sinceUtc)));
+    }
+
+    // Sprints and typing
+
+    public void SaveSprint(DateTime endedUtc, int minutes, int done, int passed)
+    {
+        using var db = Open();
+        Exec(db, "INSERT INTO sprint_result (ended_utc, minutes, done, passed) VALUES ($t, $m, $d, $p)",
+            ("$t", Stamp(endedUtc)), ("$m", minutes), ("$d", done), ("$p", passed));
+    }
+
+    /// <summary>The most items passed in one sprint of this length, or 0.</summary>
+    public int BestSprint(int minutes)
+    {
+        using var db = Open();
+        return Query(db, "SELECT COALESCE(MAX(passed), 0) FROM sprint_result WHERE minutes = $m", r => r.GetInt32(0), ("$m", minutes)).Single();
+    }
+
+    public void SaveTyping(string itemId, int chars, int mistakes, long ms, DateTime nowUtc)
+    {
+        using var db = Open();
+        Exec(db, "INSERT INTO typing_result (item_id, typed_utc, chars, mistakes, ms) VALUES ($id, $t, $c, $x, $ms)",
+            ("$id", itemId), ("$t", Stamp(nowUtc)), ("$c", chars), ("$x", mistakes), ("$ms", ms));
+    }
+
+    /// <summary>The fastest typing of this item in characters per minute, or null if never typed.</summary>
+    public double? BestTyping(string itemId)
+    {
+        using var db = Open();
+        return Query(db, "SELECT MAX(chars * 60000.0 / ms) FROM typing_result WHERE item_id = $id AND ms > 0",
+            r => r.IsDBNull(0) ? (double?)null : r.GetDouble(0), ("$id", itemId)).Single();
     }
 
     // Quiz
@@ -112,7 +185,7 @@ public sealed class ProgressStore
             r => r.GetInt32(0)).Single();
     }
 
-    // Exercises
+    // Exercises (drafts are kept per workspace: the exercise id, or "id:mode")
 
     /// <summary>Records one press of Check. Passing once marks the exercise passed for good.</summary>
     public void RecordAttempt(string exerciseId, bool passed, DateTime nowUtc)

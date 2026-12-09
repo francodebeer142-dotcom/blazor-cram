@@ -1,0 +1,7 @@
+{
+  "title": "Join, count, step back",
+  "topic": "comp",
+  "kind": "program",
+  "prompt": "<p>Read the program. What does it print?</p>",
+  "predict": "What does this program print? One line per line of output."
+}

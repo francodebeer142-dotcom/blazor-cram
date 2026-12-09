@@ -1,0 +1,68 @@
+@inject RunnerClient Runner
+
+@* Runs an exercise's hidden checks on the learner's files and shows how they did:
+   the verdict, compile errors, each check, the program's output and the component running. *@
+<div id="results" aria-live="polite">
+    @if (result is not null)
+    {
+        <p class="verdict @(result.AllChecksPassed ? "pass" : "fail")" id="verdict">@Verdict(result)</p>
+        <ErrorList Errors="result.Errors.Where(e => e.IsError).ToList()" />
+        @if (result.Checks.Count > 0)
+        {
+            <ul class="checks">
+                @foreach (var c in result.Checks)
+                {
+                    <li class="@(c.Passed ? "pass" : "fail")">
+                        <span class="mark">@(c.Passed ? "✓" : "✗")</span>
+                        <span><b>@c.Description</b>@if (!c.Passed && c.Message is not null) { <br /><span class="why">@c.Message</span> }</span>
+                    </li>
+                }
+            </ul>
+        }
+        @if (Exercise.IsProgram)
+        {
+            <div class="meta">Output</div>
+            <pre class="output" id="output">@result.Output</pre>
+        }
+    }
+</div>
+
+@if (Exercise.Preview is not null)
+{
+    <h3>Your component, running</h3>
+    <LivePreview @ref="preview" Empty="@PreviewEmpty" />
+}
+
+@code {
+    [Parameter, EditorRequired] public Exercise Exercise { get; set; } = default!;
+    [Parameter] public string PreviewEmpty { get; set; } = "Press Check to see your component running here.";
+
+    RunResult? result;
+    LivePreview? preview;
+
+    public RunResult? Result => result;
+
+    public void Clear() => result = null;
+
+    public async Task<RunResult> RunAsync(IReadOnlyList<SourceFile> files)
+    {
+        result = await Runner.RunAsync(new RunRequest(
+            RunKind.Checks, files,
+            Exercise.IsProgram ? CodeKind.Program : CodeKind.Components,
+            [new SourceFile("Checks.cs", Exercise.Checks)],
+            Exercise.Stdin,
+            TimeoutMs: 15000));
+        StateHasChanged();
+        if (Exercise.Preview is not null && preview is not null && result.Outcome != Outcome.DidNotCompile)
+            await preview.ShowAsync(files, Exercise.Preview);
+        return result;
+    }
+
+    static string Verdict(RunResult r) => r.Outcome switch
+    {
+        Outcome.Completed when r.AllChecksPassed => $"All {r.Checks.Count} checks pass. Exercise done.",
+        Outcome.Completed => $"{r.Checks.Count(c => c.Passed)} of {r.Checks.Count} checks pass.",
+        Outcome.DidNotCompile => "Your code did not compile.",
+        _ => r.Message ?? r.Outcome.ToString(),
+    };
+}

@@ -3,5 +3,6 @@
   "topic": "params",
   "kind": "components",
   "preview": "Chosen",
-  "prompt": "<p><code>Picker</code> shows a button for each of its <code>Options</code>. Give it an <code>OnPicked</code> parameter of type <code>EventCallback&lt;string&gt;</code> and raise it with the option clicked. In <code>Chosen</code>, handle it so the <code>&lt;p&gt;</code> shows <code>You picked: OPTION</code> (it starts as <code>You picked: nothing</code>).</p>"
+  "prompt": "<p><code>Picker</code> shows a button for each of its <code>Options</code>. Give it an <code>OnPicked</code> parameter of type <code>EventCallback&lt;string&gt;</code> and raise it with the option clicked. In <code>Chosen</code>, handle it so the <code>&lt;p&gt;</code> shows <code>You picked: OPTION</code> (it starts as <code>You picked: nothing</code>).</p>",
+  "bug": "<p>Clicking any option throws an error instead of showing it.</p>"
 }
