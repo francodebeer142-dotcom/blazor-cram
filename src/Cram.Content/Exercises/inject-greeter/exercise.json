@@ -1,0 +1,7 @@
+{
+  "title": "Inject a service",
+  "topic": "di",
+  "kind": "components",
+  "prompt": "<p><code>Greeting</code> should show what the <code>IGreeter</code> service says for Ada. Inject the <b>interface</b>, not the class, so the app can choose which greeter to register.</p>",
+  "bug": "<p>The page fails when the app registers a different greeter.</p>"
+}

@@ -1,0 +1,6 @@
+<p>@(User ?? "nobody") reads @(Title ?? "nothing")</p>
+
+@code {
+    [CascadingParameter(Name = "Title")] public string? User { get; set; }
+    [CascadingParameter(Name = "User")] public string? Title { get; set; }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Ask the browser to confirm",
+  "topic": "js",
+  "kind": "components",
+  "prompt": "<p>When <b>Delete</b> is clicked, call the browser's <code>confirm</code> function with the text <code>Delete?</code> through <code>IJSRuntime</code>, and show <code>Deleted</code> if it returns true, <code>Kept</code> if false. Before any click the page shows <code>Nothing yet</code>.</p>",
+  "bug": "<p>The question asked is not <code>Delete?</code>.</p>"
+}

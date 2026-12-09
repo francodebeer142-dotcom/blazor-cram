@@ -1,0 +1,8 @@
+{
+  "title": "Tell other components about a change",
+  "topic": "state",
+  "kind": "components",
+  "preview": "Shop",
+  "prompt": "<p><code>AddButton</code> adds an item to the shared <code>CartState</code>. <code>CartCount</code>, elsewhere on the page, must show the new count: raise <code>Changed</code> when an item is added, subscribe to it in <code>CartCount</code> (and unsubscribe when disposed), and re-render.</p>",
+  "bug": "<p>The count stays at 0 although items are added.</p>"
+}

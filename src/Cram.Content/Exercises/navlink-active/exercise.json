@@ -1,0 +1,7 @@
+{
+  "title": "Highlight the current page",
+  "topic": "route",
+  "kind": "components",
+  "prompt": "<p>Turn the two links in <code>Menu</code> into <code>NavLink</code>s so the current page's link gets the <code>active</code> class. <b>Home</b> (<code>href=\"\"</code>) must be active only on the home page itself.</p>",
+  "bug": "<p>The Home link is highlighted on every page.</p>"
+}

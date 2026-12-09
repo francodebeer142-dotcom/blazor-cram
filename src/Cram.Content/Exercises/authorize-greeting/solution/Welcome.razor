@@ -1,0 +1,6 @@
+@using Microsoft.AspNetCore.Components.Authorization
+
+<⟦AuthorizeView⟧>
+    <Authorized><p>Hi, @⟦context.User.Identity?.Name⟧</p></Authorized>
+    <⟦NotAuthorized⟧><p>Please sign in</p></NotAuthorized>
+</AuthorizeView>

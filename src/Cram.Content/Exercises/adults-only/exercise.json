@@ -1,0 +1,8 @@
+{
+  "title": "A range rule",
+  "topic": "forms",
+  "kind": "components",
+  "preview": "Join",
+  "prompt": "<p>Only ages 18 to 120 are allowed. Add a <code>[Range]</code> rule with the message <code>Adults only</code>, show messages in a <code>ValidationSummary</code>, and show <code>Welcome</code> on a valid submit.</p>",
+  "bug": "<p>A 12-year-old is let in.</p>"
+}

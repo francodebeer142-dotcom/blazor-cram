@@ -1,0 +1,8 @@
+{
+  "title": "Pick from an enum",
+  "topic": "forms",
+  "kind": "components",
+  "preview": "SizePick",
+  "prompt": "<p>Replace the plain <code>&lt;select&gt;</code> with an <code>InputSelect</code> bound to <code>order.Size</code>, with one option for each <code>Size</code>. The <code>&lt;p&gt;</code> shows <code>Size: X</code>.</p>",
+  "bug": "<p>Large is missing from the list.</p>"
+}

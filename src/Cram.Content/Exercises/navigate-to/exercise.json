@@ -1,0 +1,7 @@
+{
+  "title": "Navigate from code",
+  "topic": "route",
+  "kind": "components",
+  "prompt": "<p>Clicking <b>Open 42</b> in <code>Home</code> takes the user to <code>/product/42</code>. Inject <code>NavigationManager</code> and call <code>NavigateTo</code>.</p>",
+  "bug": "<p>The click goes to the wrong address.</p>"
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Cascade a theme",
+  "topic": "cascade",
+  "kind": "components",
+  "preview": "ThemeRoot",
+  "prompt": "<p><code>ThemeRoot</code> should hand the theme <code>dark</code> to every component below it without passing parameters. Wrap its content in a <code>CascadingValue</code>, and have <code>ThemedButton</code> receive it as a cascading parameter. On its own, the button uses <code>light</code>.</p>",
+  "bug": "<p>The button is always light.</p>"
+}
