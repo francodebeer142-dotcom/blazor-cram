@@ -1,0 +1,7 @@
+<p>Child: @Value</p>
+
+@code {
+    [Parameter] public int Value { get; set; }
+
+    protected override void OnInitialized() => Value += 10;
+}

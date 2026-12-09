@@ -1,0 +1,8 @@
+{
+  "title": "Where does @ stop?",
+  "topic": "comp",
+  "kind": "components",
+  "preview": "Sum",
+  "prompt": "<p>Read the component.</p>",
+  "predict": "What text does the page show?"
+}

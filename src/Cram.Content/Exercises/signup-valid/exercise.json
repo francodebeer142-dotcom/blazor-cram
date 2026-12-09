@@ -1,0 +1,8 @@
+{
+  "title": "Only submit a valid form",
+  "topic": "forms",
+  "kind": "components",
+  "preview": "Signup",
+  "prompt": "<p>Make <code>Signup</code> validate: <code>Email</code> is required. Add the validator and a message for the field, and show <code>Thanks, EMAIL</code> only when a valid form is submitted.</p>",
+  "bug": "<p>An empty form is accepted.</p>"
+}

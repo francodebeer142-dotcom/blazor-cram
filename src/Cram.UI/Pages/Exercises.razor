@@ -7,22 +7,30 @@
 @* Open practice: any exercise in any mode. This does not move the review schedule;
    the Review and Sprint screens do. *@
 <div class="exercises">
-    <div class="toc">
+    <div class="toc ex-toc">
         <div class="meta tochead">Write code</div>
-        @foreach (var e in Study.CodingExercises)
+        @foreach (var (lesson, items) in Grouped(Study.CodingExercises))
         {
-            <a href="exercises/@e.Id" class="@(e.Id == exercise.Id ? "cur" : "")">
-                <span>@e.Title</span>
-                @if (Study.IsPassed(e.Id))
-                {
-                    <span class="tick" aria-label="passed">✓</span>
-                }
-            </a>
+            <div class="meta tocgroup">@lesson</div>
+            @foreach (var e in items)
+            {
+                <a href="exercises/@e.Id" class="@(e.Id == exercise.Id ? "cur" : "")">
+                    <span>@e.Title</span>
+                    @if (Study.IsPassed(e.Id))
+                    {
+                        <span class="tick" aria-label="passed">✓</span>
+                    }
+                </a>
+            }
         }
         <div class="meta tochead">Predict</div>
-        @foreach (var e in Study.Content.Exercises.Where(e => e.Predict is not null))
+        @foreach (var (lesson, items) in Grouped(Study.Content.Exercises.Where(e => e.Predict is not null)))
         {
-            <a href="exercises/@e.Id" class="@(e.Id == exercise.Id ? "cur" : "")"><span>@e.Title</span></a>
+            <div class="meta tocgroup">@lesson</div>
+            @foreach (var e in items)
+            {
+                <a href="exercises/@e.Id" class="@(e.Id == exercise.Id ? "cur" : "")"><span>@e.Title</span></a>
+            }
         }
     </div>
 
@@ -51,6 +59,12 @@
 
     Exercise exercise = default!;
     Mode mode;
+
+    /// <summary>Exercises under their lesson's title, in the order of the lessons.</summary>
+    IEnumerable<(string Lesson, List<Exercise> Items)> Grouped(IEnumerable<Exercise> exercises) =>
+        exercises.GroupBy(e => e.Topic)
+            .OrderBy(g => Study.Content.Lessons.ToList().FindIndex(l => l.Id == g.Key))
+            .Select(g => (Study.Content.TopicTitle(g.Key), g.ToList()));
 
     // A pass ticks the exercise in the list.
     protected override void OnInitialized() => Study.Changed += Refresh;

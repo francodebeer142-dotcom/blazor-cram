@@ -1,0 +1,13 @@
+@page "/weather"
+
+<p>@(forecast ?? "Loading…")</p>
+
+@code {
+    string? forecast;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(100);
+        forecast = "Sunny";
+    }
+}

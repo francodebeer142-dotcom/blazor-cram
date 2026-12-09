@@ -1,0 +1,7 @@
+{
+  "title": "A default DateTime",
+  "topic": "comp",
+  "kind": "program",
+  "prompt": "<p>Read the program.</p>",
+  "predict": "What does the program print?"
+}

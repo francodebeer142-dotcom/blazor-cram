@@ -10,6 +10,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Cram.Content.Tests/Cram.Content.Tests.csproj" />
     <Project Path="tests/Cram.Engine.Tests/Cram.Engine.Tests.csproj" />
+    <Project Path="tests/Cram.Reference.Tests/Cram.Reference.Tests.csproj" />
     <Project Path="tests/Cram.Runner.Tests/Cram.Runner.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">

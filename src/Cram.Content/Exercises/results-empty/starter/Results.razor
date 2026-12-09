@@ -1,0 +1,10 @@
+<ul>
+    @foreach (var item in Items)
+    {
+        <li>@item</li>
+    }
+</ul>
+
+@code {
+    [Parameter] public List<string> Items { get; set; } = [];
+}

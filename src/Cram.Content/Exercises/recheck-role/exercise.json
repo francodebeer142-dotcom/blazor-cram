@@ -1,0 +1,7 @@
+{
+  "title": "Check again in the handler",
+  "topic": "security",
+  "kind": "components",
+  "prompt": "<p>The Delete button is visible to everyone here. In <code>Delete</code>, ask <code>AuthenticationStateProvider</code> for the user and only delete if they are in the <code>Admin</code> role; otherwise show <code>Not allowed</code>.</p>",
+  "bug": "<p>Any signed-in user can delete.</p>"
+}

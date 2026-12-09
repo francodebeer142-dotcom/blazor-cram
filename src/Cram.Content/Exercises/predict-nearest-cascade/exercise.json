@@ -1,0 +1,8 @@
+{
+  "title": "Two cascades of one type",
+  "topic": "cascade",
+  "kind": "components",
+  "preview": "Outer",
+  "prompt": "<p><code>Outer</code> is shown.</p>",
+  "predict": "What text does the page show?"
+}

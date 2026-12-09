@@ -1,0 +1,8 @@
+{
+  "title": "Pass any attribute through",
+  "topic": "params",
+  "kind": "components",
+  "preview": "FancyInput",
+  "prompt": "<p><code>FancyInput</code> renders <code>&lt;input class=\"fancy\"&gt;</code>. Let it take any other attribute the parent sets, such as <code>placeholder</code> or <code>id</code>, and put them on the input. An attribute the parent sets wins over the default: <code>class=\"big\"</code> makes the class <code>big</code>.</p>",
+  "bug": "<p>A class from the parent is ignored.</p>"
+}

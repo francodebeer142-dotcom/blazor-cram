@@ -1,0 +1,12 @@
+<input @bind="text" @bind:event="oninput" />
+<ul>
+    @foreach (var f in fruits.Where(f => f.Contains(text)))
+    {
+        <li>@f</li>
+    }
+</ul>
+
+@code {
+    string text = "";
+    string[] fruits = ["Apple", "Banana", "Cherry", "Mango"];
+}

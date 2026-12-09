@@ -1,0 +1,16 @@
+<InputFile multiple OnChange="Chosen" />
+<ul>
+    @foreach (var f in files)
+    {
+        <li>@f</li>
+    }
+</ul>
+
+@code {
+    List<string> files = [];
+
+    void Chosen(InputFileChangeEventArgs e)
+    {
+        files = e.GetMultipleFiles(maximumFileCount: 1).Select(f => $"{f.Name} ({f.Size} bytes)").ToList();
+    }
+}

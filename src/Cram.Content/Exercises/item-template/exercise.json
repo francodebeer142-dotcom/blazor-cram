@@ -1,0 +1,8 @@
+{
+  "title": "A list with a template",
+  "topic": "frag",
+  "kind": "components",
+  "preview": "Names",
+  "prompt": "<p>Make <code>ItemList</code> generic over <code>TItem</code>, with <code>Items</code> and an <code>ItemTemplate</code> of type <code>RenderFragment&lt;TItem&gt;</code>; each item goes in an <code>&lt;li&gt;</code> through the template. <code>Names</code> uses it to show each name in bold.</p>",
+  "bug": "<p>Every row shows the first name.</p>"
+}

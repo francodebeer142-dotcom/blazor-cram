@@ -1,0 +1,14 @@
+@using Microsoft.AspNetCore.Components.Authorization
+
+<button @onclick="Delete">Delete</button>
+<p>@status</p>
+
+@code {
+    string status = "";
+
+    async Task Delete()
+    {
+        await Task.CompletedTask;
+        status = "Deleted";
+    }
+}

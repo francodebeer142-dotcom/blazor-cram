@@ -1,0 +1,13 @@
+<p>@string.Join(" > ", log)</p>
+
+@code {
+    List<string> log = [];
+
+    protected override void OnParametersSet() => log.Add("params");
+    protected override void OnInitialized() => log.Add("init");
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        log.Add("set");
+        return base.SetParametersAsync(parameters);
+    }
+}

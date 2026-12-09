@@ -1,0 +1,8 @@
+{
+  "title": "Contain an error",
+  "topic": "errors",
+  "kind": "components",
+  "preview": "Dashboard",
+  "prompt": "<p><code>Chart</code> throws while rendering. In <code>Dashboard</code>, wrap only the chart in an <code>ErrorBoundary</code> whose <code>ErrorContent</code> is <code>&lt;p class=\"error\"&gt;Chart unavailable&lt;/p&gt;</code>, so the footer still shows.</p>",
+  "bug": "<p>The footer disappears when the chart fails.</p>"
+}

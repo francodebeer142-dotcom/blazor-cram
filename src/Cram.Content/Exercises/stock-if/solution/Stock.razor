@@ -1,0 +1,12 @@
+@if (⟦Count > 0⟧)
+{
+    <p>In stock: @Count</p>
+}
+⟦else⟧
+{
+    <p>Sold out</p>
+}
+
+@code {
+    [Parameter] public int Count { get; set; }
+}

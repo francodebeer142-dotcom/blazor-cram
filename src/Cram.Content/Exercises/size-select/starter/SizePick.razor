@@ -1,0 +1,10 @@
+<EditForm Model="order">
+    <select></select>
+</EditForm>
+<p>Size: @order.Size</p>
+
+@code {
+    public enum Size { Small, Medium, Large }
+    public class Order { public Size Size { get; set; } }
+    Order order = new();
+}

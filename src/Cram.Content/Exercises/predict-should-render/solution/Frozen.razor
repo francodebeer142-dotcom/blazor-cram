@@ -1,0 +1,9 @@
+<p>@text</p>
+
+@code {
+    string text = "A";
+
+    protected override void OnInitialized() => text = "B";
+
+    protected override bool ShouldRender() => false;
+}

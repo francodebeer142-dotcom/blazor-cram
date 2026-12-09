@@ -1,0 +1,7 @@
+{
+  "title": "Grades with a switch expression",
+  "topic": "comp",
+  "kind": "program",
+  "prompt": "<p>A C# warm-up. For each score print <code>score: grade</code>: A from 90, B from 80, C from 70, otherwise F. Use a switch expression with relational patterns.</p>",
+  "bug": "<p>85 gets a C instead of a B.</p>"
+}

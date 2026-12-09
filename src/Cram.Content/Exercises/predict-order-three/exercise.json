@@ -1,0 +1,8 @@
+{
+  "title": "Three lifecycle methods",
+  "topic": "life",
+  "kind": "components",
+  "preview": "Log",
+  "prompt": "<p>The component is shown with no parameters.</p>",
+  "predict": "What text does the page show?"
+}

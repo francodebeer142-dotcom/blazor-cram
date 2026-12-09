@@ -1,0 +1,7 @@
+{
+  "title": "Lambdas in a for loop",
+  "topic": "events",
+  "kind": "program",
+  "prompt": "<p>Each lambda captures the loop variable.</p>",
+  "predict": "What does the program print?"
+}

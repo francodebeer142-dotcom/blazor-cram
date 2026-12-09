@@ -1,0 +1,7 @@
+{
+  "title": "Count words",
+  "topic": "comp",
+  "kind": "program",
+  "prompt": "<p>Count the words in the sentence, ignoring case, and print <code>word: count</code> in the order each word first appears.</p>",
+  "bug": "<p>THE is counted as a different word.</p>"
+}

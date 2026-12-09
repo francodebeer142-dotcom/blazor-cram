@@ -1,0 +1,13 @@
+<p>@status</p>
+<button @onclick="Save">Save</button>
+
+@code {
+    string status = "Not saved";
+
+    async void Save()
+    {
+        status = "Saving…";
+        await Task.Delay(50);
+        status = "Saved";
+    }
+}

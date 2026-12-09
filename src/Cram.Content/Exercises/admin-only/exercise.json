@@ -1,0 +1,7 @@
+{
+  "title": "Only admins see the button",
+  "topic": "auth",
+  "kind": "components",
+  "prompt": "<p>Show the <b>Delete</b> button only to users in the <code>Admin</code> role, using <code>AuthorizeView</code>.</p>",
+  "bug": "<p>Every signed-in user sees Delete.</p>"
+}

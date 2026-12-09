@@ -1,0 +1,17 @@
+@inject Clock Clock
+
+<p>Ticks: @ticks</p>
+
+@code {
+    int ticks;
+
+    protected override void OnInitialized() => Clock.Tick += OnTick;
+
+    void OnTick()
+    {
+        ticks++;
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Clock.Tick -= OnTick;
+}

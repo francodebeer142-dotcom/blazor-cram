@@ -1,0 +1,7 @@
+{
+  "title": "Singleton or transient",
+  "topic": "di",
+  "kind": "program",
+  "prompt": "<p>Each resolve of <code>Hits</code> adds one.</p>",
+  "predict": "What does the program print?"
+}

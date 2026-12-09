@@ -1,0 +1,8 @@
+{
+  "title": "Why EventCallback, not Action",
+  "topic": "params",
+  "kind": "components",
+  "preview": "Editor",
+  "prompt": "<p><code>SaveButton</code> tells its parent when it is clicked. Use an <code>EventCallback</code> parameter, not an <code>Action</code>: an EventCallback re-renders the parent, so <code>Saved N</code> updates.</p>",
+  "bug": "<p>Clicking saves, but the page still says <code>Saved 0</code>.</p>"
+}

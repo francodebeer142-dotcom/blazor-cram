@@ -1,0 +1,10 @@
+<p>Total: @total</p>
+@foreach (var n in steps)
+{
+    <button>+@n</button>
+}
+
+@code {
+    int[] steps = [1, 5, 10];
+    int total;
+}

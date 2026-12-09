@@ -1,0 +1,11 @@
+@using Microsoft.AspNetCore.Components.QuickGrid
+
+<QuickGrid Items="people" Pagination="pagination">
+    <PropertyColumn Property="@(p => p)" Title="Name" />
+</QuickGrid>
+<Paginator State="pagination" />
+
+@code {
+    IQueryable<string> people = new[] { "Ada", "Grace", "Linus", "Ken", "Barbara" }.AsQueryable();
+    PaginationState pagination = new() { ItemsPerPage = 3 };
+}

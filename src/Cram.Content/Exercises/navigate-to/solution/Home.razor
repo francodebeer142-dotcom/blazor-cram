@@ -1,0 +1,7 @@
+@inject ⟦NavigationManager⟧ Nav
+
+<button @onclick="Open">Open 42</button>
+
+@code {
+    void Open() => ⟦Nav.NavigateTo("/product/42")⟧;
+}

@@ -1,0 +1,7 @@
+{
+  "title": "A route with a parameter",
+  "topic": "route",
+  "kind": "components",
+  "prompt": "<p>Make <code>Product</code> a page at <code>/product/{Id:int}</code>, so only whole numbers match, with an <code>Id</code> parameter. Its <code>&lt;h1&gt;</code> shows <code>Product 42</code> for /product/42.</p>",
+  "bug": "<p><code>/product/abc</code> also matches this page.</p>"
+}

@@ -1,0 +1,8 @@
+{
+  "title": "A parameter nobody set",
+  "topic": "params",
+  "kind": "components",
+  "preview": "Hello",
+  "prompt": "<p>The component is shown with no parameters.</p>",
+  "predict": "What text does the page show?"
+}

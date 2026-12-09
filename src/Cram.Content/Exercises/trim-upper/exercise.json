@@ -1,0 +1,8 @@
+{
+  "title": "Your own setter",
+  "topic": "bind",
+  "kind": "components",
+  "preview": "Upper",
+  "prompt": "<p>Bind the box with <code>@bind:get</code> and <code>@bind:set</code> so that whatever is typed is stored trimmed and in capitals. The <code>&lt;p&gt;</code> shows what is stored.</p>",
+  "bug": "<p>Spaces typed around the text are kept.</p>"
+}

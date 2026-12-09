@@ -1,0 +1,7 @@
+{
+  "title": "The top three with LINQ",
+  "topic": "comp",
+  "kind": "program",
+  "prompt": "<p>Print the three highest scores as <code>Name: score</code>, highest first, using LINQ (<code>OrderByDescending</code> and <code>Take</code>).</p>",
+  "bug": "<p>It prints the three lowest scores.</p>"
+}

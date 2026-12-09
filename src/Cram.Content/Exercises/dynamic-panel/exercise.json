@@ -1,0 +1,8 @@
+{
+  "title": "Choose a component at run time",
+  "topic": "comp",
+  "kind": "components",
+  "preview": "Panels",
+  "prompt": "<p>Show the panel chosen in the drop-down with a <code>DynamicComponent</code>: <code>HelloPanel</code> at first, <code>ByePanel</code> once Bye is chosen.</p>",
+  "bug": "<p>Choosing Bye changes nothing.</p>"
+}

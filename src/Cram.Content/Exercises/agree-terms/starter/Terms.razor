@@ -1,0 +1,9 @@
+<EditForm Model="model">
+    <label><input type="checkbox" /> I agree</label>
+    <button type="submit">Join</button>
+</EditForm>
+
+@code {
+    public class Model { public bool Agree { get; set; } }
+    Model model = new();
+}

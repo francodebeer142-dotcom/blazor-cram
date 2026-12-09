@@ -1,0 +1,21 @@
+<input @bind="text" @bind:event="oninput" @onkeydown="OnKey" />
+<ul>
+    @foreach (var t in todos)
+    {
+        <li>@t</li>
+    }
+</ul>
+
+@code {
+    string text = "";
+    List<string> todos = [];
+
+    void OnKey(⟦KeyboardEventArgs⟧ e)
+    {
+        if (e.Key == ⟦"Enter"⟧ && text.Length > 0)
+        {
+            todos.Add(text);
+            ⟦text = ""⟧;
+        }
+    }
+}

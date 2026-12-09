@@ -12,7 +12,7 @@ public class ContentTests
         Assert.Equal(31, Library.Lessons.Count);
         Assert.True(Library.Cards.Count >= 300, $"{Library.Cards.Count} cards");
         Assert.True(Library.Quiz.Count >= 150, $"{Library.Quiz.Count} questions");
-        Assert.Equal(7, Library.CheatSheet.Count);
+        Assert.True(Library.CheatSheet.Sum(s => s.Rows.Count) >= 150, "the cheat sheet is short"); // completeness: Cram.Reference.Tests
     }
 
     [Fact]
@@ -74,6 +74,15 @@ public class ContentTests
         Assert.All(Library.Lessons, l => Assert.False(new[] { l.Title, l.Body, l.Code, l.Gotcha }.Any(string.IsNullOrWhiteSpace), l.Id));
         Assert.All(Library.Lessons, l => Assert.NotEmpty(l.Points));
         Assert.All(Library.Cards, c => Assert.False(string.IsNullOrWhiteSpace(c.Front) || string.IsNullOrWhiteSpace(c.Back), c.Id));
+    }
+
+    [Fact]
+    public void There_are_about_a_hundred_exercises()
+    {
+        Assert.True(Library.Exercises.Count >= 100, $"{Library.Exercises.Count} exercises");
+        Assert.True(Library.Exercises.Count(e => e.Predict is null) >= 60, "fewer than 60 to write");
+        Assert.True(Library.Exercises.Count(e => e.Files.Any(f => f.Gapped is not null)) >= 60, "fewer than 60 with gaps to fill");
+        Assert.True(Library.Exercises.Count(e => e.Files.Any(f => f.Buggy is not null)) >= 60, "fewer than 60 with a bug to fix");
     }
 
     [Fact]

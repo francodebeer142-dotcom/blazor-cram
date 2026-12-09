@@ -1,0 +1,17 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="model">
+    <InputText @bind-Value="model.Email" />
+    <button type="submit">Sign up</button>
+</EditForm>
+<p>@message</p>
+
+@code {
+    Model model = new();
+    string message = "";
+
+    public class Model
+    {
+        public string? Email { get; set; }
+    }
+}

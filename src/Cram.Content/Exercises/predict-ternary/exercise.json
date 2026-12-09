@@ -1,0 +1,8 @@
+{
+  "title": "One item or many",
+  "topic": "comp",
+  "kind": "components",
+  "preview": "Items",
+  "prompt": "<p>Read the component.</p>",
+  "predict": "What text does the page show?"
+}

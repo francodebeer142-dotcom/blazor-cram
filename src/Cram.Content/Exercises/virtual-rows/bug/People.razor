@@ -1,0 +1,10 @@
+<div style="height: 300px; overflow-y: auto">
+    @foreach (var person in people)
+    {
+        <div class="row">@person</div>
+    }
+</div>
+
+@code {
+    List<string> people = Enumerable.Range(1, 10_000).Select(i => $"Person {i}").ToList();
+}

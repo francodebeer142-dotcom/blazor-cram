@@ -1,0 +1,7 @@
+{
+  "title": "A card that wraps content",
+  "topic": "frag",
+  "kind": "components",
+  "prompt": "<p><code>Card</code> takes a <code>Title</code> and whatever markup is put between its tags. Render the title in an <code>&lt;h3&gt;</code> and the content under it, inside <code>&lt;div class=\"card\"&gt;</code>.</p>",
+  "bug": "<p>The content between the tags never appears.</p>"
+}

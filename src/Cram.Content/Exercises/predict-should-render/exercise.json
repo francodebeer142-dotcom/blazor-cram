@@ -1,0 +1,8 @@
+{
+  "title": "ShouldRender and the first render",
+  "topic": "perf",
+  "kind": "components",
+  "preview": "Frozen",
+  "prompt": "<p><code>ShouldRender</code> always returns false.</p>",
+  "predict": "What text does the page show?"
+}

@@ -1,0 +1,10 @@
+<input @bind="name" />
+<p>Name: @name</p>
+<p>Saved @saves times</p>
+
+@code {
+    string name = "";
+    int saves;
+
+    void Save() => saves++;
+}

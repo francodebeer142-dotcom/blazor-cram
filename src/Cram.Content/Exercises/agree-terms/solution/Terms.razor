@@ -1,0 +1,9 @@
+<EditForm Model="model">
+    <label><⟦InputCheckbox⟧ @bind-Value="model.Agree" /> I agree</label>
+    <button type="submit" disabled="@⟦(!model.Agree)⟧">Join</button>
+</EditForm>
+
+@code {
+    public class Model { public bool Agree { get; set; } }
+    Model model = new();
+}

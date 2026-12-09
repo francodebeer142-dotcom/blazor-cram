@@ -1,0 +1,7 @@
+{
+  "title": "Something to show when empty",
+  "topic": "frag",
+  "kind": "components",
+  "prompt": "<p><code>Results</code> lists its <code>Items</code> in a <code>&lt;ul&gt;</code>. Give it an <code>Empty</code> parameter (a <code>RenderFragment</code>) that is shown instead when there are no items.</p>",
+  "bug": "<p>The empty message never shows.</p>"
+}

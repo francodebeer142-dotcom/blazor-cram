@@ -1,0 +1,8 @@
+{
+  "title": "Two values of one type",
+  "topic": "cascade",
+  "kind": "components",
+  "preview": "Page",
+  "prompt": "<p><code>Page</code> cascades two strings: the user <code>Ada</code> and the title <code>Blazor</code>. Name them <code>User</code> and <code>Title</code>, and receive each by name in <code>Reader</code>, which shows <code>Ada reads Blazor</code>.</p>",
+  "bug": "<p>It says <code>Blazor reads Ada</code>.</p>"
+}

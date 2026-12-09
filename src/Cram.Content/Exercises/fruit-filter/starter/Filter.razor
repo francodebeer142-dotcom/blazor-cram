@@ -1,0 +1,12 @@
+<input @bind="text" />
+<ul>
+    @foreach (var f in fruits)
+    {
+        <li>@f</li>
+    }
+</ul>
+
+@code {
+    string text = "";
+    string[] fruits = ["Apple", "Banana", "Cherry", "Mango"];
+}

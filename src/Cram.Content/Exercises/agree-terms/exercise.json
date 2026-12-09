@@ -1,0 +1,8 @@
+{
+  "title": "A checkbox that enables a button",
+  "topic": "forms",
+  "kind": "components",
+  "preview": "Terms",
+  "prompt": "<p>Bind an <code>InputCheckbox</code> to <code>model.Agree</code>. The <b>Join</b> button is disabled until it is ticked.</p>",
+  "bug": "<p>The button works the wrong way round.</p>"
+}

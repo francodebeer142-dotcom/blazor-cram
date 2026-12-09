@@ -1,0 +1,7 @@
+{
+  "title": "Show user text safely",
+  "topic": "security",
+  "kind": "components",
+  "prompt": "<p>Show the <code>Comment</code> parameter in the <code>&lt;p&gt;</code> as plain text. Text a user typed must never become markup: <code>&lt;b&gt;hi&lt;/b&gt;</code> shows the tags, not bold text.</p>",
+  "bug": "<p>A user can put their own markup into the page.</p>"
+}

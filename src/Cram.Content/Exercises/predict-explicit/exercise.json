@@ -1,0 +1,8 @@
+{
+  "title": "An explicit expression",
+  "topic": "comp",
+  "kind": "components",
+  "preview": "Twice",
+  "prompt": "<p>Read the component.</p>",
+  "predict": "What text does the page show?"
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Save after each change",
+  "topic": "bind",
+  "kind": "components",
+  "preview": "Settings",
+  "prompt": "<p>When the name changes, <code>Settings</code> must call <code>Save</code> after the new value is set. Use <code>@bind:after</code>. The page shows <code>Name: X</code> and <code>Saved N times</code>.</p>",
+  "bug": "<p>The name changes but it is never saved.</p>"
+}

@@ -1,0 +1,7 @@
+{
+  "title": "List the chosen files",
+  "topic": "upload",
+  "kind": "components",
+  "prompt": "<p>When files are chosen in the <code>InputFile</code>, list each as <code>NAME (SIZE bytes)</code> in an <code>&lt;li&gt;</code>. Allow up to 3 files at once.</p>",
+  "bug": "<p>Choosing two files fails.</p>"
+}

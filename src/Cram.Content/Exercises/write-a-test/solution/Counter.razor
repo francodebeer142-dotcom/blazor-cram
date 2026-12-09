@@ -1,0 +1,10 @@
+<p>Count: @count</p>
+<button @onclick="() => count += Broken ? 1 : Step">Add</button>
+
+@code {
+    int count;
+    [Parameter] public int Step { get; set; } = 1;
+
+    // The checks set this to break the counter, to see whether your test notices.
+    public static bool Broken;
+}

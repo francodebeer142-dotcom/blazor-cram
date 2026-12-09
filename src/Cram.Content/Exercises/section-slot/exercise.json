@@ -1,0 +1,8 @@
+{
+  "title": "Fill a slot in the layout",
+  "topic": "layout",
+  "kind": "components",
+  "preview": "Shell",
+  "prompt": "<p><code>Shell</code> has a slot in its header. Put a <code>SectionOutlet</code> named <code>top</code> there, and in <code>Editor</code> put the <b>Save</b> button into it with <code>SectionContent</code>.</p>",
+  "bug": "<p>The Save button never appears.</p>"
+}
