@@ -1,0 +1,164 @@
+@page "/sprint"
+@implements IDisposable
+@inject StudyState Study
+
+@* Sprint: a timed round of code items, due ones first, in every mode. Each is graded on its
+   own: passing is Good (Hard after several tries), showing the answer or skipping is Again. *@
+<div class="row spread">
+    <h2>Sprint</h2>
+    @if (running)
+    {
+        <div class="sprintclock" id="clock">@Clock()</div>
+    }
+</div>
+
+@if (!running && !finished)
+{
+    <div class="card">
+        <p>A timed round of code: whatever is due first, then what you saw longest ago. Each item is graded for you: pass it and it is Good; show the answer or skip it and it is Again.</p>
+        <div class="row">
+            @foreach (var m in Lengths)
+            {
+                var minutes = m;
+                <button class="btn @(minutes == 10 ? "pri" : "")" data-min="@minutes" @onclick="() => Start(minutes)">@minutes minutes</button>
+            }
+        </div>
+        <p class="meta">Best so far: @string.Join(" · ", Lengths.Select(m => $"{m} min: {Study.BestSprint(m)} passed"))</p>
+    </div>
+}
+else if (finished)
+{
+    <div class="card" id="sprintDone">
+        <div class="result">@passed / @done</div>
+        <p>passed in @minutes minutes. @(passed > best ? "A new best." : $"Your best for {minutes} minutes is {best}.")</p>
+        <div class="row">
+            <button class="btn pri" @onclick="() => Start(minutes)">Again, @minutes minutes</button>
+            <button class="btn" @onclick="() => finished = false">Choose a length</button>
+        </div>
+    </div>
+}
+else if (item?.Exercise is { } exercise)
+{
+    <div class="timer"><i style="width:@(LeftFraction() * 100)%"></i></div>
+    <article class="card ex">
+        <div class="meta">@ModeNames.Title(item.Mode) · item @(done + 1) · @passed passed so far</div>
+        <h2 tabindex="-1">@exercise.Title</h2>
+        @((MarkupString)exercise.Prompt)
+        <ModeView Exercise="exercise" Mode="item.Mode" Round="round" OnAttempt="Attempted" />
+        <div class="row">
+            @if (attempt is { Finished: true })
+            {
+                <button class="btn pri" id="next" @onclick="Next">Next</button>
+            }
+            else
+            {
+                <button class="btn" id="skip" @onclick="Skip">Skip</button>
+            }
+            <button class="btn" @onclick="Finish">End the sprint</button>
+        </div>
+    </article>
+}
+else
+{
+    <div class="card"><p>There is no code to practise yet.</p></div>
+}
+
+@code {
+    static readonly int[] Lengths = [5, 10, 15];
+
+    bool running, finished;
+    int minutes = 10, done, passed, best, round;
+    DateTime endsAt;
+    ReviewItem? item;
+    Attempt? attempt;
+    readonly HashSet<string> used = [];
+    CancellationTokenSource? tick;
+
+    void Start(int length)
+    {
+        minutes = length;
+        best = Study.BestSprint(length);
+        done = passed = 0;
+        used.Clear();
+        finished = false;
+        running = true;
+        endsAt = DateTime.UtcNow.AddMinutes(length);
+        Take();
+        tick?.Cancel();
+        tick = new CancellationTokenSource();
+        _ = Tick(tick.Token);
+    }
+
+    void Take()
+    {
+        item = Study.NextForSprint(used);
+        if (item is not null) used.Add(item.Id);
+        attempt = null;
+        round++;
+    }
+
+    async Task Tick(CancellationToken token)
+    {
+        try
+        {
+            while (!token.IsCancellationRequested)
+            {
+                await Task.Delay(1000, token);
+                await InvokeAsync(() =>
+                {
+                    if (DateTime.UtcNow >= endsAt) Finish();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    void Attempted(Attempt a)
+    {
+        if (attempt is { Finished: true }) return;
+        attempt = a;
+    }
+
+    void Score(Grade grade, bool wasPassed)
+    {
+        if (item is null) return;
+        Study.Answer(item, grade);
+        done++;
+        if (wasPassed) passed++;
+    }
+
+    void Next()
+    {
+        if (attempt is { Finished: true } a) Score(a.Revealed ? Grade.Again : a.Suggested, a.Passed && !a.Revealed);
+        Take();
+    }
+
+    void Skip()
+    {
+        Score(Grade.Again, false);
+        Take();
+    }
+
+    void Finish()
+    {
+        if (!running) return;
+        // An item already finished when time runs out still counts.
+        if (attempt is { Finished: true } a) Score(a.Revealed ? Grade.Again : a.Suggested, a.Passed && !a.Revealed);
+        running = false;
+        finished = true;
+        tick?.Cancel();
+        Study.SaveSprint(minutes, done, passed);
+    }
+
+    double LeftFraction() => Math.Clamp((endsAt - DateTime.UtcNow).TotalMinutes / minutes, 0, 1);
+
+    string Clock()
+    {
+        var left = endsAt - DateTime.UtcNow;
+        if (left < TimeSpan.Zero) left = TimeSpan.Zero;
+        return $"{(int)left.TotalMinutes}:{left.Seconds:00}";
+    }
+
+    public void Dispose() => tick?.Cancel();
+}

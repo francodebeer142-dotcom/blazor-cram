@@ -1,0 +1,119 @@
+@inject StudyState Study
+
+@* Fill the gap: the model answer with its key parts blank. The hidden checks grade the
+   result, so any answer that works counts, not only the model's words. *@
+<p class="meta">Fill in each box, then press Check. Any answer that makes the checks pass counts.</p>
+
+@foreach (var (f, parts) in gapped)
+{
+    <div class="meta file">@f.Name</div>
+    <pre class="gapcode">@Code(f, parts)</pre>
+}
+
+<div class="row">
+    <button id="check" class="btn pri" @onclick="Check" disabled="@checking">@(checking ? "Checking…" : "Check  (Enter)")</button>
+    <button class="btn" id="answer" @onclick="Reveal">@(revealed ? "Model answer shown below" : "Show the model answer")</button>
+</div>
+
+@if (revealed)
+{
+    @foreach (var (f, _) in gapped)
+    {
+        <CodeBlock Code="@f.Solution" />
+    }
+}
+
+<CheckRun @ref="run" Exercise="Exercise" />
+
+@code {
+    [Parameter, EditorRequired] public Exercise Exercise { get; set; } = default!;
+    [Parameter] public EventCallback<Attempt> OnAttempt { get; set; }
+
+    List<(ExerciseFile File, IReadOnlyList<Gaps.Part> Parts)> gapped = [];
+    readonly Dictionary<(string, int), string> answers = [];
+    bool checking, revealed;
+    int tries;
+    CheckRun? run;
+
+    protected override void OnInitialized()
+    {
+        gapped = Exercise.Files.Where(f => f.Gapped is not null).Select(f => (f, Gaps.Split(f.Gapped!))).ToList();
+        foreach (var (f, parts) in gapped)
+            for (var i = 0; i < parts.Count; i++)
+                if (parts[i].IsGap) answers[(f.Name, i)] = "";
+    }
+
+    // Long enough for the model answer and a little more, so the box does not give away its length exactly.
+    static int Width(string text) => Math.Max(6, text.Split('\n').Max(l => l.Length) + 3);
+
+    // Built in code: whitespace inside a <pre> written as markup would end up in the code shown.
+    RenderFragment Code(ExerciseFile f, IReadOnlyList<Gaps.Part> parts) => b =>
+    {
+        var seq = 0;
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var key = (f.Name, i);
+            var p = parts[i];
+            if (!p.IsGap)
+            {
+                b.AddContent(seq++, p.Text);
+                continue;
+            }
+            var multiline = p.Text.Contains('\n');
+            b.OpenElement(seq++, multiline ? "textarea" : "input");
+            b.AddAttribute(seq++, "class", "gap");
+            b.AddAttribute(seq++, "spellcheck", "false");
+            b.AddAttribute(seq++, "autocomplete", "off");
+            b.AddAttribute(seq++, "aria-label", "Gap");
+            if (multiline)
+            {
+                b.AddAttribute(seq++, "rows", p.Text.Count(c => c == '\n') + 1);
+                b.AddAttribute(seq++, "cols", Width(p.Text));
+            }
+            else
+            {
+                b.AddAttribute(seq++, "style", $"width:{Width(p.Text) + 2}ch");
+                b.AddAttribute(seq++, "onkeydown", EventCallback.Factory.Create<KeyboardEventArgs>(this, Key));
+            }
+            b.AddAttribute(seq++, "value", answers[key]);
+            b.AddAttribute(seq++, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, e => answers[key] = e.Value?.ToString() ?? ""));
+            b.CloseElement();
+        }
+    };
+
+    async Task Key(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await Check();
+    }
+
+    string Filled(ExerciseFile f)
+    {
+        var entry = gapped.FirstOrDefault(g => g.File == f);
+        if (entry.Parts is null) return f.Solution;
+        return string.Concat(entry.Parts.Select((p, i) => p.IsGap ? answers[(f.Name, i)] : p.Text));
+    }
+
+    async Task Reveal()
+    {
+        if (revealed) return;
+        revealed = true;
+        await OnAttempt.InvokeAsync(new Attempt(false, true, Grade.Again));
+    }
+
+    async Task Check()
+    {
+        if (checking || run is null) return;
+        checking = true;
+        try
+        {
+            tries++;
+            var result = await run.RunAsync(Exercise.Files.Select(f => new SourceFile(f.Name, Filled(f))).ToList());
+            var suggested = revealed ? Grade.Again : tries == 1 ? Grade.Good : Grade.Hard;
+            await OnAttempt.InvokeAsync(new Attempt(result.AllChecksPassed, revealed, suggested));
+        }
+        finally
+        {
+            checking = false;
+        }
+    }
+}

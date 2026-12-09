@@ -9,9 +9,9 @@
 <div class="row deckbar">
     <label for="deckSel" class="meta">Deck</label>
     <select id="deckSel" value="@deck" @onchange="ChangeDeck">
-        <option value="due">Due now (all topics)</option>
+        <option value="due">Due today (all topics)</option>
         <option value="all">Cram: every card, shuffled</option>
-        <option value="weak">Weak: boxes 1–2</option>
+        <option value="weak">Forgotten: cards you pressed Again on</option>
         @foreach (var l in Study.Content.Lessons)
         {
             <option value="@l.Id">@l.Title</option>
@@ -19,7 +19,7 @@
     </select>
     @if (current is not null)
     {
-        <span class="meta" id="deckInfo">@(queue.Count + 1) left in this session</span>
+        <span class="meta" id="deckInfo">@(deck == "due" ? $"{Study.Counts(StudyState.IsCardItem).Total} due today" : $"{queue.Count + 1} left in this session")</span>
     }
 </div>
 
@@ -27,11 +27,11 @@
     @if (current is null)
     {
         <div class="face q">Session finished.</div>
-        <div class="meta">Pick another deck above, or try "Cram: every card" for a full run-through.</div>
+        <div class="meta">@(deck == "due" ? "No more cards today. The Review screen has code waiting too." : "Pick another deck above, or try \"Cram: every card\" for a full run-through.")</div>
     }
     else
     {
-        <div class="meta">@Study.Content.TopicTitle(current.Topic) · box @Study.State(current).Box</div>
+        <div class="meta">@Study.Content.TopicTitle(current.Topic) · @PhaseName(Study.State(current))</div>
         <div class="face q">@((MarkupString)current.Front)</div>
         @if (flipped)
         {
@@ -55,19 +55,18 @@
     }
     else
     {
-        <button class="btn red" data-g="1" @onclick="() => Rate(Grade.Again)">1 · Again</button>
-        <button class="btn" data-g="2" @onclick="() => Rate(Grade.Hard)">2 · Hard</button>
-        <button class="btn pri" data-g="3" @onclick="() => Rate(Grade.Good)">3 · Good</button>
+        <GradeBar Item="Study.Item(current)" OnGrade="Rate" />
     }
 </div>
 
+@{ var (fresh, learning, young, mature) = Study.Breakdown(StudyState.IsCardItem); }
 <div class="boxes">
-    @for (var b = 1; b <= Scheduler.Boxes; b++)
-    {
-        <div><b>@Study.InBox(b)</b>Box @b</div>
-    }
+    <div><b>@fresh</b>New</div>
+    <div><b>@learning</b>Learning</div>
+    <div><b>@young</b>Young</div>
+    <div><b>@mature</b>Mature (21+ days)</div>
 </div>
-<p class="note">Space or click flips the card. After flipping: 1 = Again, 2 = Hard, 3 = Good. Cards move up five boxes; a card in box 5 comes back after 8 days. Progress is saved on this PC.</p>
+<p class="note">Space or click flips the card. After flipping: 1 = Again, 2 = Hard, 3 = Good, 4 = Easy; under each button is when the card comes back. The schedule is Anki's, with its default settings. Progress is saved on this PC.</p>
 
 @code {
     [Parameter] public string? Deck { get; set; }
@@ -99,17 +98,33 @@
 
     void Start()
     {
-        queue = Study.Deck(deck, Random.Shared);
+        queue = deck == "due" ? [] : Study.Deck(deck, Random.Shared);
         Next();
     }
 
+    // "Due today" asks the schedule each time, so learning steps come back when they are due.
     void Next()
     {
-        current = queue.Count > 0 ? queue[0] : null;
-        if (queue.Count > 0) queue.RemoveAt(0);
+        if (deck == "due")
+        {
+            current = Study.NextDue(StudyState.IsCardItem)?.Card;
+        }
+        else
+        {
+            current = queue.Count > 0 ? queue[0] : null;
+            if (queue.Count > 0) queue.RemoveAt(0);
+        }
         flipped = false;
         focusCard = true;
     }
+
+    static string PhaseName(ReviewState s) => s.Phase switch
+    {
+        Phase.New => "new",
+        Phase.Learning => "learning",
+        Phase.Relearning => "relearning",
+        _ => s.IsMature ? $"mature, every {s.IntervalDays} days" : $"every {s.IntervalDays} {(s.IntervalDays == 1 ? "day" : "days")}",
+    };
 
     void Flip()
     {
@@ -119,8 +134,8 @@
     void Rate(Grade grade)
     {
         if (current is null || !flipped) return;
-        Study.Grade(current, grade);
-        if (grade == Grade.Again) queue.Insert(Math.Min(3, queue.Count), current);
+        Study.Answer(Study.Item(current), grade);
+        if (deck != "due" && grade == Grade.Again) queue.Insert(Math.Min(3, queue.Count), current);
         Next();
     }
 
@@ -132,6 +147,7 @@
             case "1": Rate(Grade.Again); break;
             case "2": Rate(Grade.Hard); break;
             case "3": Rate(Grade.Good); break;
+            case "4": Rate(Grade.Easy); break;
         }
     }
 }

@@ -1,0 +1,8 @@
+{
+  "title": "Which runs first?",
+  "topic": "life",
+  "kind": "components",
+  "preview": "Order",
+  "prompt": "<p>Read the component. It is shown with no parameters set.</p>",
+  "predict": "What text does the page show?"
+}

@@ -1,0 +1,11 @@
+<p>@string.Join(", ", log)</p>
+
+@code {
+    List<string> log = [];
+
+    [Parameter] public string Name { get; set; } = "Ada";
+
+    protected override void OnParametersSet() => log.Add("params");
+
+    protected override void OnInitialized() => log.Add("init " + Name);
+}

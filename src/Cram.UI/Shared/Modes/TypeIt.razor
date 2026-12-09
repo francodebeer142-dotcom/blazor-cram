@@ -1,0 +1,103 @@
+@implements IDisposable
+@inject StudyState Study
+@inject IJSRuntime JS
+
+@* Type it: copy-type the model answer exactly. A wrong key is marked and must be corrected;
+   the indentation at the start of each line is typed for you. When every file is typed,
+   the code runs, so the learner sees what they typed working. *@
+<p class="meta">Type the code exactly. Wrong keys are marked red; the indentation at the start of a line is filled in for you. Enter ends a line.</p>
+
+@if (toType.Count > 1)
+{
+    <div class="tabs">
+        @foreach (var (f, i) in toType.Select((f, i) => (f, i)))
+        {
+            <button class="@(i == index ? "on" : "")" disabled>@f.Name @(i < index ? "✓" : "")</button>
+        }
+    </div>
+}
+else
+{
+    <div class="meta file">@toType[0].Name</div>
+}
+
+@if (index < toType.Count)
+{
+    <pre class="typeit" id="typeit" tabindex="0" @ref="box" @key="index" aria-label="Type this code"></pre>
+    <div class="meta typestats" id="typestats" @ref="stats">Click the code and start typing.</div>
+}
+else
+{
+    <p class="verdict pass" id="typed">Typed: @Speed() words a minute, @Accuracy()% accurate (@mistakes @(mistakes == 1 ? "mistake" : "mistakes")).@(best is { } b && b > 0 ? $" Your best on this one: {Math.Round(b / 5)} words a minute." : "")</p>
+    @foreach (var f in toType)
+    {
+        <CodeBlock Code="@f.Solution" />
+    }
+}
+
+<CheckRun @ref="run" Exercise="Exercise" PreviewEmpty="Finish typing to see it running here." />
+
+@code {
+    [Parameter, EditorRequired] public Exercise Exercise { get; set; } = default!;
+    [Parameter] public EventCallback<Attempt> OnAttempt { get; set; }
+
+    List<ExerciseFile> toType = [];
+    int index;
+    int chars, mistakes;
+    long ms;
+    double? best;
+    ElementReference box, stats;
+    DotNetObjectReference<TypeIt>? self;
+    CheckRun? run;
+    bool started = true;
+
+    protected override void OnInitialized()
+    {
+        toType = Exercise.Files.Where(f => f.Starter != f.Solution).ToList();
+        if (toType.Count == 0) toType = Exercise.Files.ToList();
+        self = DotNetObjectReference.Create(this);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (started && index < toType.Count)
+        {
+            started = false;
+            await JS.InvokeVoidAsync("cram.typeIt", box, stats, toType[index].Solution, self);
+        }
+    }
+
+    /// <summary>Called from JavaScript when a file is fully typed.</summary>
+    [JSInvokable]
+    public async Task Typed(int typedChars, int typedMistakes, long typedMs)
+    {
+        chars += typedChars;
+        mistakes += typedMistakes;
+        ms += typedMs;
+        index++;
+        started = true;
+        if (index < toType.Count)
+        {
+            StateHasChanged();
+            return;
+        }
+
+        var item = Study.Item(Exercise, Mode.Type);
+        if (item is not null)
+        {
+            best = Study.BestTyping(item);
+            Study.SaveTyping(item, chars, mistakes, ms);
+        }
+        StateHasChanged();
+        if (run is not null) await run.RunAsync(Exercise.Files.Select(f => new SourceFile(f.Name, f.Solution)).ToList());
+        var accuracy = AccuracyFraction();
+        var suggested = accuracy >= 0.97 ? Grade.Good : accuracy >= 0.85 ? Grade.Hard : Grade.Again;
+        await OnAttempt.InvokeAsync(new Attempt(true, false, suggested));
+    }
+
+    double AccuracyFraction() => chars + mistakes == 0 ? 1 : (double)chars / (chars + mistakes);
+    int Accuracy() => (int)Math.Floor(AccuracyFraction() * 100);
+    int Speed() => ms <= 0 ? 0 : (int)Math.Round(chars / 5.0 / (ms / 60000.0));
+
+    public void Dispose() => self?.Dispose();
+}

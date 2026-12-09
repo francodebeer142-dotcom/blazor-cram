@@ -1,9 +1,9 @@
 @foreach (var option in Options)
 {
-    <button @onclick="() => OnPicked.InvokeAsync(option)">@option</button>
+    <button @onclick="⟦() => OnPicked.InvokeAsync(option)⟧">@option</button>
 }
 
 @code {
     [Parameter] public List<string> Options { get; set; } = [];
-    [Parameter] public EventCallback<string> OnPicked { get; set; }
+    [Parameter] public ⟦EventCallback<string>⟧ OnPicked { get; set; }
 }

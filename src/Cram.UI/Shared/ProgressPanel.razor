@@ -4,9 +4,14 @@
 
 <div class="console">
     <div class="readout">
-        <div class="label">Cards due now</div>
-        <div class="big" id="dueBig">@Study.DueCount <small>/ @Study.Content.Cards.Count</small></div>
-        <p>@Study.Mastered cards in box 4 or 5 · @Study.LessonsRead of @Study.Content.Lessons.Count lessons read · @Study.ExercisesPassed of @Study.Content.Exercises.Count exercises passed · best quiz @Study.BestQuizPercent%</p>
+        @{ var counts = Study.Counts(); }
+        <div class="label">Waiting today: flashcards and code</div>
+        <div class="row readrow">
+            <div class="big" id="dueBig">@counts.Total</div>
+            <a class="btn pri" href="review">Review now</a>
+        </div>
+        <p>@counts.New new · @counts.Learning learning · @counts.Review to review</p>
+        <p>@Study.Mature of @Study.Items.Count mature · @Study.LessonsRead of @Study.Content.Lessons.Count lessons read · @Study.ExercisesPassed of @Study.CodingExercises.Count() exercises passed · best quiz @Study.BestQuizPercent%</p>
     </div>
     <div class="strips" aria-label="Progress by topic">
         @foreach (var lesson in Study.Content.Lessons)
