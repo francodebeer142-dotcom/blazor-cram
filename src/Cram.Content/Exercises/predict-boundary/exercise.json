@@ -1,0 +1,8 @@
+{
+  "title": "An error inside a boundary",
+  "topic": "errors",
+  "kind": "components",
+  "preview": "Page",
+  "prompt": "<p><code>Page</code> is shown. <code>Broken</code> throws.</p>",
+  "predict": "What text does the page show?"
+}

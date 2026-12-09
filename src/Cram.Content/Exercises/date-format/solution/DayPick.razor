@@ -1,0 +1,6 @@
+<input type="date" @bind="⟦day⟧" @bind:format="⟦yyyy-MM-dd⟧" />
+<p>@day.DayOfWeek</p>
+
+@code {
+    DateTime day = new(2026, 12, 9);
+}

@@ -1,0 +1,8 @@
+{
+  "title": "A button per step",
+  "topic": "events",
+  "kind": "components",
+  "preview": "Steps",
+  "prompt": "<p><code>Steps</code> shows a button for each number in <code>steps</code>. Clicking one adds that number to the total shown in the <code>&lt;p&gt;</code> as <code>Total: N</code>.</p>",
+  "bug": "<p>Clicking any button throws an error.</p>"
+}

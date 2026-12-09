@@ -1,0 +1,8 @@
+{
+  "title": "Text that looks like markup",
+  "topic": "security",
+  "kind": "components",
+  "preview": "Note",
+  "prompt": "<p>Read the component.</p>",
+  "predict": "What text does the page show?"
+}

@@ -1,0 +1,15 @@
+<EditForm Model="order">
+    <⟦InputSelect⟧ @bind-Value="⟦order.Size⟧">
+        @foreach (var size in ⟦Enum.GetValues<Size>()⟧)
+        {
+            <option value="@size">@size</option>
+        }
+    </InputSelect>
+</EditForm>
+<p>Size: @order.Size</p>
+
+@code {
+    public enum Size { Small, Medium, Large }
+    public class Order { public Size Size { get; set; } }
+    Order order = new();
+}

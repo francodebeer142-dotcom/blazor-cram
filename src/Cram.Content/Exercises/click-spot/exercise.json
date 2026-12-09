@@ -1,0 +1,8 @@
+{
+  "title": "Where was the click?",
+  "topic": "events",
+  "kind": "components",
+  "preview": "ClickSpot",
+  "prompt": "<p><code>ClickSpot</code> shows <code>Not clicked yet</code>. When its <code>&lt;div&gt;</code> is clicked, the <code>&lt;p&gt;</code> shows <code>Clicked at X, Y</code> with the mouse position from the event (<code>ClientX</code>, <code>ClientY</code>).</p>",
+  "bug": "<p>The two numbers come out the wrong way round.</p>"
+}

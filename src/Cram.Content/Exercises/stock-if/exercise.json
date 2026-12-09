@@ -1,0 +1,8 @@
+{
+  "title": "In stock or sold out",
+  "topic": "comp",
+  "kind": "components",
+  "preview": "Stock",
+  "prompt": "<p><code>Stock</code> has a <code>Count</code> parameter. When it is above 0, show <code>In stock: N</code> in a <code>&lt;p&gt;</code>; otherwise show <code>Sold out</code>.</p>",
+  "bug": "<p>With a count of 0 it still says it is in stock.</p>"
+}

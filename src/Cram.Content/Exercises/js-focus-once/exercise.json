@@ -1,0 +1,7 @@
+{
+  "title": "Call JS after the first render",
+  "topic": "js",
+  "kind": "components",
+  "prompt": "<p><code>NameBox</code> must call the JS function <code>focusFirst</code> once, after its first render (the input only exists then), and never again on later renders.</p>",
+  "bug": "<p>It calls <code>focusFirst</code> on every render.</p>"
+}

@@ -1,0 +1,7 @@
+{
+  "title": "One per scope",
+  "topic": "di",
+  "kind": "program",
+  "prompt": "<p>Register <code>Tally</code> so there is one per scope: the first scope adds twice and prints <code>2</code>, and a new scope starts again and prints <code>0</code>. (In a Blazor Server app a scope is one user's circuit.)</p>",
+  "bug": "<p>The second scope starts at 2, not 0.</p>"
+}

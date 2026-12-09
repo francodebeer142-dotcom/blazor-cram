@@ -1,0 +1,21 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="model" OnSubmit="Save">
+    <DataAnnotationsValidator />
+    <InputText @bind-Value="model.Email" />
+    <ValidationMessage For="() => model.Email" />
+    <button type="submit">Sign up</button>
+</EditForm>
+<p>@message</p>
+
+@code {
+    Model model = new();
+    string message = "";
+
+    void Save() => message = $"Thanks, {model.Email}";
+
+    public class Model
+    {
+        [Required] public string? Email { get; set; }
+    }
+}

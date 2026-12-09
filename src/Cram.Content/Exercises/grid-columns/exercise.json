@@ -1,0 +1,8 @@
+{
+  "title": "A QuickGrid",
+  "topic": "grid",
+  "kind": "components",
+  "preview": "People",
+  "prompt": "<p>Show <code>people</code> in a <code>QuickGrid</code> with two <code>PropertyColumn</code>s: <code>Name</code> and <code>Age</code>.</p>",
+  "bug": "<p>The Age column shows the name again.</p>"
+}

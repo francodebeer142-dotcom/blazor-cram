@@ -1,0 +1,7 @@
+{
+  "title": "Stream a slow page",
+  "topic": "ssr",
+  "kind": "components",
+  "prompt": "<p>The weather takes a moment to load. Mark the page with <code>[StreamRendering]</code> so static rendering sends <code>Loading…</code> at once, and show the forecast in a <code>&lt;p&gt;</code> when it arrives.</p>",
+  "bug": "<p>A static page waits for the data before sending anything.</p>"
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Write a bUnit test",
+  "topic": "test",
+  "kind": "components",
+  "prompt": "<p>Write the test in <code>CounterTests</code>: render <code>Counter</code> with <code>Step</code> 3, click its button twice, and check the <code>&lt;p&gt;</code> is <code>&lt;p&gt;Count: 6&lt;/p&gt;</code> with <code>MarkupMatches</code>. The checks run your test against the real counter, and against a broken one it must catch.</p>",
+  "bug": "<p>The test fails even on the working counter.</p>"
+}

@@ -1,0 +1,7 @@
+{
+  "title": "When the API fails",
+  "topic": "http",
+  "kind": "components",
+  "prompt": "<p>If the API answers with an error, <code>Weather</code> must show <code>Could not load</code> instead of crashing. Catch the exception that <code>GetFromJsonAsync</code> throws for an error status.</p>",
+  "bug": "<p>An error from the API still crashes the page.</p>"
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Load JSON from an API",
+  "topic": "http",
+  "kind": "components",
+  "prompt": "<p><code>Users</code> shows <code>Loading…</code>, then gets <code>users</code> from the API with <code>GetFromJsonAsync&lt;User[]&gt;</code> and shows each name in an <code>&lt;li&gt;</code>.</p>",
+  "bug": "<p>The request goes to the wrong address.</p>"
+}

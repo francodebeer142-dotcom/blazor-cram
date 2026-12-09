@@ -1,0 +1,8 @@
+{
+  "title": "A badge with two parameters",
+  "topic": "params",
+  "kind": "components",
+  "preview": "Badge",
+  "prompt": "<p>Give <code>Badge</code> two parameters: <code>Text</code> (shown in the span) and <code>Color</code>, which defaults to <code>grey</code>. The span's class is <code>badge</code> followed by the colour, for example <code>badge grey</code>.</p>",
+  "bug": "<p>Without a colour the class is not <code>badge grey</code>.</p>"
+}

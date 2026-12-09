@@ -1,0 +1,8 @@
+{
+  "title": "Pages of rows",
+  "topic": "grid",
+  "kind": "components",
+  "preview": "Pages",
+  "prompt": "<p>Show the 5 people two at a time: give the grid a <code>PaginationState</code> with <code>ItemsPerPage = 2</code>, and add a <code>Paginator</code> for it.</p>",
+  "bug": "<p>The first page shows three people.</p>"
+}

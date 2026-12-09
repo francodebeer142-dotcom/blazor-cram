@@ -1,0 +1,7 @@
+{
+  "title": "What runs before the await finishes",
+  "topic": "life",
+  "kind": "program",
+  "prompt": "<p>Read the program.</p>",
+  "predict": "What does the program print?"
+}

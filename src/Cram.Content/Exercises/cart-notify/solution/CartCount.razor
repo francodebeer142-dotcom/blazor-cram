@@ -1,0 +1,10 @@
+@inject CartState Cart
+@implements IDisposable
+
+<p>@Cart.Items.Count items</p>
+
+@code {
+    protected override void OnInitialized() => Cart.Changed += ⟦Refresh⟧;
+    void Refresh() => ⟦InvokeAsync(StateHasChanged)⟧;
+    public void Dispose() => Cart.Changed -= Refresh;
+}

@@ -1,0 +1,8 @@
+@using Microsoft.AspNetCore.Components.QuickGrid
+
+<p>A grid goes here</p>
+
+@code {
+    record Person(string Name, int Age);
+    IQueryable<Person> people = new List<Person> { new("Ada", 36), new("Grace", 85) }.AsQueryable();
+}

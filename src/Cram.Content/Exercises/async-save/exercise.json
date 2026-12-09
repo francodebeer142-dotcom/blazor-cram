@@ -1,0 +1,8 @@
+{
+  "title": "Saving… then Saved",
+  "topic": "events",
+  "kind": "components",
+  "preview": "Saver",
+  "prompt": "<p>When the button is clicked, <code>Saver</code> shows <code>Saving…</code>, waits 50 ms (standing in for a database), then shows <code>Saved</code>. Before any click it shows <code>Not saved</code>. Make the handler <code>async</code> so the page updates when the wait ends.</p>",
+  "bug": "<p>It stays on <code>Saving…</code>.</p>"
+}

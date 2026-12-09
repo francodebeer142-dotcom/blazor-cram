@@ -1,0 +1,6 @@
+<input @attributes="Extra" class="fancy" />
+
+@code {
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? Extra { get; set; }
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Recompute when a parameter changes",
+  "topic": "life",
+  "kind": "components",
+  "preview": "Square",
+  "prompt": "<p><code>Square</code> shows <code>N² = X</code>. Work out <code>square</code> in the lifecycle method that runs every time parameters are set, so it is right when the parent changes <code>N</code>.</p>",
+  "bug": "<p>When <code>N</code> changes the square stays the old one.</p>"
+}

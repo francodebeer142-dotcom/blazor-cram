@@ -1,0 +1,10 @@
+<p>
+    @foreach (var n in new[] { 1, 2, 3 })
+    {
+        @Square(n)
+    }
+</p>
+
+@code {
+    RenderFragment<int> Square = n => @<span>@(n * n) </span>;
+}

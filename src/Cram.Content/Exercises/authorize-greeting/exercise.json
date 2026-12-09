@@ -1,0 +1,7 @@
+{
+  "title": "Different content when signed in",
+  "topic": "auth",
+  "kind": "components",
+  "prompt": "<p>Use <code>AuthorizeView</code> so a signed-in user sees <code>Hi, NAME</code> and everyone else sees <code>Please sign in</code>, both in a <code>&lt;p&gt;</code>.</p>",
+  "bug": "<p>Signed-in users are not greeted by name.</p>"
+}

@@ -1,0 +1,21 @@
+@using Microsoft.AspNetCore.Components.Authorization
+
+@inject AuthenticationStateProvider Auth
+
+<button @onclick="Delete">Delete</button>
+<p>@status</p>
+
+@code {
+    string status = "";
+
+    async Task Delete()
+    {
+        var user = (await Auth.GetAuthenticationStateAsync()).User;
+        if (user.Identity?.IsAuthenticated != true)
+        {
+            status = "Not allowed";
+            return;
+        }
+        status = "Deleted";
+    }
+}

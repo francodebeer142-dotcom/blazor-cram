@@ -1,0 +1,7 @@
+{
+  "title": "Strings don't change",
+  "topic": "state",
+  "kind": "program",
+  "prompt": "<p>Read the program.</p>",
+  "predict": "What does the program print?"
+}

@@ -1,0 +1,20 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="model" OnValidSubmit="() => welcome = true">
+    <DataAnnotationsValidator />
+    ⟦<ValidationSummary />⟧
+    <InputNumber @bind-Value="model.Age" />
+    <button type="submit">Join</button>
+</EditForm>
+@if (welcome) { <p>Welcome</p> }
+
+@code {
+    Model model = new();
+    bool welcome;
+
+    public class Model
+    {
+        [Range(⟦18, 120⟧, ErrorMessage = ⟦"Adults only"⟧)]
+        public int Age { get; set; }
+    }
+}

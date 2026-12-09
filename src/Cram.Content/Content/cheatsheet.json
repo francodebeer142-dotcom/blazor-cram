@@ -1,54 +1,111 @@
 [
   {
-    "section": "Syntax",
+    "section": "Razor syntax",
     "rows": [
       {
-        "write": "@expr / @(expr)",
-        "meaning": "Output a C# value, HTML-encoded"
+        "write": "@name / @(a + b)",
+        "meaning": "Output a C# value, HTML-encoded. @( ) for anything with spaces or operators"
       },
       {
-        "write": "@code { }",
-        "meaning": "Fields, properties, methods"
+        "write": "@{ var x = 1; }",
+        "meaning": "A C# code block inside markup"
       },
       {
-        "write": "@if / @foreach / @switch",
-        "meaning": "Control flow in markup"
+        "write": "@((MarkupString)html)",
+        "meaning": "Output trusted HTML without encoding"
+      },
+      {
+        "write": "@: text / <text>…</text>",
+        "meaning": "Plain text inside a C# block"
+      },
+      {
+        "write": "@if / else if / else",
+        "meaning": "Conditional markup"
+      },
+      {
+        "write": "@switch (x) { case …: }",
+        "meaning": "Switch in markup"
+      },
+      {
+        "write": "@for / @foreach / @while / @do",
+        "meaning": "Loops in markup"
+      },
+      {
+        "write": "@try { } catch { } finally { }",
+        "meaning": "Exception handling in markup"
+      },
+      {
+        "write": "@lock (obj) { }",
+        "meaning": "A lock around markup code"
       },
       {
         "write": "@* … *@",
-        "meaning": "Razor comment"
+        "meaning": "Razor comment: never sent to the browser"
       },
       {
-        "write": "@page \"/x\"",
-        "meaning": "Make routable"
+        "write": "@@",
+        "meaning": "A literal @"
       },
       {
-        "write": "@layout MainLayout",
-        "meaning": "Choose a layout"
+        "write": "Name=\"@value\" / disabled=\"@isOff\"",
+        "meaning": "Attribute from C#; a false or null bool attribute is left out"
+      }
+    ]
+  },
+  {
+    "section": "Directives",
+    "rows": [
+      {
+        "write": "@attribute [Authorize]",
+        "meaning": "Put an attribute on the component class"
       },
       {
-        "write": "@inject T Name",
-        "meaning": "Inject a service"
+        "write": "@code { }",
+        "meaning": "The component's fields, properties and methods"
+      },
+      {
+        "write": "@functions { }",
+        "meaning": "Same as @code (the older name)"
       },
       {
         "write": "@implements IDisposable",
         "meaning": "Implement an interface"
       },
       {
-        "write": "@inherits Base",
-        "meaning": "Custom base class"
+        "write": "@inherits LayoutComponentBase",
+        "meaning": "Choose the base class"
       },
       {
-        "write": "@typeparam T",
-        "meaning": "Generic component"
+        "write": "@inject NavigationManager Nav",
+        "meaning": "Inject a service into a property"
       },
       {
-        "write": "@attribute [Authorize]",
-        "meaning": "Class attribute"
+        "write": "@layout MainLayout",
+        "meaning": "Choose the layout for a page"
+      },
+      {
+        "write": "@namespace MyApp.Pages",
+        "meaning": "Set the component's namespace"
+      },
+      {
+        "write": "@page \"/items/{Id:int}\"",
+        "meaning": "Make a component routable; more than one is allowed"
+      },
+      {
+        "write": "@preservewhitespace true",
+        "meaning": "Keep whitespace the compiler would trim"
       },
       {
         "write": "@rendermode InteractiveServer",
-        "meaning": "Set render mode"
+        "meaning": "Set the component's render mode"
+      },
+      {
+        "write": "@typeparam TItem where TItem : class",
+        "meaning": "Generic component, with an optional constraint"
+      },
+      {
+        "write": "@using System.Globalization",
+        "meaning": "Import a namespace (put shared ones in _Imports.razor)"
       }
     ]
   },
@@ -56,89 +113,214 @@
     "section": "Directive attributes",
     "rows": [
       {
-        "write": "@onclick=\"M\"",
-        "meaning": "Event handler"
+        "write": "@attributes=\"dict\"",
+        "meaning": "Spread a dictionary of attributes onto an element"
       },
       {
-        "write": "@onclick:preventDefault",
-        "meaning": "Prevent default"
-      },
-      {
-        "write": "@onclick:stopPropagation",
-        "meaning": "Stop bubbling"
-      },
-      {
-        "write": "@bind=\"f\"",
-        "meaning": "Two-way bind (onchange)"
+        "write": "@bind=\"field\"",
+        "meaning": "Two-way bind; updates on change (when focus leaves)"
       },
       {
         "write": "@bind:event=\"oninput\"",
-        "meaning": "Bind per keystroke"
+        "meaning": "Bind on every keystroke"
       },
       {
-        "write": "@bind:after=\"M\"",
-        "meaning": "Run after set"
+        "write": "@bind:format=\"yyyy-MM-dd\"",
+        "meaning": "Format a date for display and parsing"
       },
       {
-        "write": "@bind:get / @bind:set",
-        "meaning": "Custom get/set"
+        "write": "@bind:culture=\"CultureInfo.InvariantCulture\"",
+        "meaning": "Culture used to format and parse"
       },
       {
-        "write": "@bind:format=\"…\"",
-        "meaning": "Date format"
+        "write": "@bind:get=\"v\" @bind:set=\"Set\"",
+        "meaning": "Bind with your own setter"
       },
       {
-        "write": "@bind-Value=\"f\"",
-        "meaning": "Bind a component"
+        "write": "@bind:after=\"SaveAsync\"",
+        "meaning": "Run code after the bound value is set"
+      },
+      {
+        "write": "@bind-Value=\"field\"",
+        "meaning": "Bind a component's Value + ValueChanged parameters"
+      },
+      {
+        "write": "@bind-Value:event / :after / :format",
+        "meaning": "The same modifiers, on a component's bind"
+      },
+      {
+        "write": "@formname=\"edit\"",
+        "meaning": "Name a plain <form> for static SSR posts"
       },
       {
         "write": "@key=\"item.Id\"",
-        "meaning": "Stable identity"
+        "meaning": "Keep elements and components matched to items when a list changes"
       },
       {
-        "write": "@ref=\"r\"",
-        "meaning": "Capture reference"
+        "write": "@ref=\"field\"",
+        "meaning": "Capture an ElementReference or a component instance"
       },
       {
-        "write": "@attributes=\"dict\"",
-        "meaning": "Spread attributes"
+        "write": "@onclick=\"Handler\"",
+        "meaning": "Handle a DOM event (see Events)"
+      },
+      {
+        "write": "@onclick=\"() => Add(1)\"",
+        "meaning": "Handler with arguments, as a lambda"
+      },
+      {
+        "write": "@onclick:preventDefault",
+        "meaning": "Stop the browser's own action (e.g. following a link)"
+      },
+      {
+        "write": "@onclick:stopPropagation",
+        "meaning": "Stop the event bubbling to parent elements"
+      },
+      {
+        "write": "@rendermode=\"InteractiveWebAssembly\"",
+        "meaning": "Set the render mode of one component instance"
       }
     ]
   },
   {
-    "section": "Lifecycle",
+    "section": "Events",
     "rows": [
       {
-        "write": "SetParametersAsync",
-        "meaning": "Parameters arrive"
+        "write": "@onclick @ondblclick @oncontextmenu",
+        "meaning": "Clicks: MouseEventArgs"
       },
       {
-        "write": "OnInitialized{Async}",
-        "meaning": "Once on creation (twice with prerender)"
+        "write": "@onmousedown @onmouseup @onmousemove @onmouseover @onmouseout @onmouseenter @onmouseleave",
+        "meaning": "Mouse: MouseEventArgs"
       },
       {
-        "write": "OnParametersSet{Async}",
-        "meaning": "After init and each new parameter set"
+        "write": "@onwheel @onmousewheel",
+        "meaning": "Wheel: WheelEventArgs"
       },
       {
-        "write": "ShouldRender",
-        "meaning": "Return false to skip"
+        "write": "@onpointerdown @onpointerup @onpointermove @onpointerover @onpointerout @onpointerenter @onpointerleave @onpointercancel @ongotpointercapture @onlostpointercapture",
+        "meaning": "Pointer: PointerEventArgs"
       },
       {
-        "write": "OnAfterRender{Async}(firstRender)",
-        "meaning": "After DOM update; JS here"
+        "write": "@onpointerlockchange @onpointerlockerror",
+        "meaning": "Pointer lock: EventArgs"
+      },
+      {
+        "write": "@onkeydown @onkeyup @onkeypress",
+        "meaning": "Keyboard: KeyboardEventArgs (Key, Code, CtrlKey…)"
+      },
+      {
+        "write": "@onfocus @onblur @onfocusin @onfocusout",
+        "meaning": "Focus: FocusEventArgs"
+      },
+      {
+        "write": "@onchange @oninput",
+        "meaning": "Value changes: ChangeEventArgs (Value)"
+      },
+      {
+        "write": "@onsubmit @onreset @oninvalid",
+        "meaning": "Forms: EventArgs"
+      },
+      {
+        "write": "@onselect @onselectstart @onselectionchange",
+        "meaning": "Selection: EventArgs"
+      },
+      {
+        "write": "@oncopy @oncut @onpaste",
+        "meaning": "Clipboard: ClipboardEventArgs"
+      },
+      {
+        "write": "@onbeforecopy @onbeforecut @onbeforepaste",
+        "meaning": "Before clipboard: EventArgs"
+      },
+      {
+        "write": "@ondrag @ondragstart @ondragend @ondragenter @ondragleave @ondragover @ondrop",
+        "meaning": "Drag and drop: DragEventArgs"
+      },
+      {
+        "write": "@ontouchstart @ontouchend @ontouchmove @ontouchcancel @ontouchenter @ontouchleave",
+        "meaning": "Touch: TouchEventArgs"
+      },
+      {
+        "write": "@onloadstart @onprogress @onload @onloadend @onabort @ontimeout",
+        "meaning": "Loading: ProgressEventArgs"
+      },
+      {
+        "write": "@onerror",
+        "meaning": "Error: ErrorEventArgs"
+      },
+      {
+        "write": "@oncanplay @oncanplaythrough @oncuechange @ondurationchange @onemptied @onended @onpause @onplay @onplaying @onratechange @onseeked @onseeking @onstalled @onstop @onsuspend @ontimeupdate @onvolumechange @onwaiting @onloadeddata @onloadedmetadata",
+        "meaning": "Media: EventArgs"
+      },
+      {
+        "write": "@onscroll @ontoggle @oncancel @onclose",
+        "meaning": "Scrolling, <details> toggle, <dialog> cancel and close: EventArgs"
+      },
+      {
+        "write": "@onfullscreenchange @onfullscreenerror",
+        "meaning": "Full screen: EventArgs"
+      },
+      {
+        "write": "@onactivate @onbeforeactivate @onbeforedeactivate @ondeactivate @onreadystatechange",
+        "meaning": "Older events: EventArgs"
+      }
+    ]
+  },
+  {
+    "section": "Lifecycle and ComponentBase",
+    "rows": [
+      {
+        "write": "SetParametersAsync(ParameterView)",
+        "meaning": "First: parameters arrive. Override rarely; call base"
+      },
+      {
+        "write": "OnInitialized / OnInitializedAsync",
+        "meaning": "Once per instance (twice with prerendering: once per render)"
+      },
+      {
+        "write": "OnParametersSet / OnParametersSetAsync",
+        "meaning": "After initialization and whenever parameters may have changed"
+      },
+      {
+        "write": "ShouldRender()",
+        "meaning": "Return false to skip a re-render (not on the first render)"
+      },
+      {
+        "write": "BuildRenderTree(builder)",
+        "meaning": "The markup, compiled; override only in hand-written components"
+      },
+      {
+        "write": "OnAfterRender / OnAfterRenderAsync(bool firstRender)",
+        "meaning": "After the DOM is updated; JS interop goes here. Not during prerender"
       },
       {
         "write": "StateHasChanged()",
-        "meaning": "Request a render"
+        "meaning": "Ask for a re-render"
       },
       {
         "write": "InvokeAsync(StateHasChanged)",
-        "meaning": "Render from another thread"
+        "meaning": "Re-render from outside Blazor (a timer, an event from a service)"
       },
       {
-        "write": "Dispose / DisposeAsync",
-        "meaning": "Clean up"
+        "write": "DispatchExceptionAsync(ex)",
+        "meaning": "Hand an exception from background work to the nearest ErrorBoundary"
+      },
+      {
+        "write": "RendererInfo.Name / RendererInfo.IsInteractive",
+        "meaning": "Where it is rendering now: Static, Server, WebAssembly, WebView"
+      },
+      {
+        "write": "AssignedRenderMode",
+        "meaning": "The render mode this component was given, or null"
+      },
+      {
+        "write": "Assets[\"app.css\"]",
+        "meaning": "The fingerprinted URL of a static asset (.NET 9+)"
+      },
+      {
+        "write": "Dispose() / DisposeAsync()",
+        "meaning": "Clean up: with @implements IDisposable or IAsyncDisposable"
       }
     ]
   },
@@ -146,69 +328,93 @@
     "section": "Render modes",
     "rows": [
       {
-        "write": "(none)",
-        "meaning": "Static SSR"
+        "write": "(no render mode)",
+        "meaning": "Static server-side rendering: HTML only, no events"
       },
       {
         "write": "InteractiveServer",
-        "meaning": "SignalR circuit"
+        "meaning": "Runs on the server; UI events over a SignalR circuit"
       },
       {
         "write": "InteractiveWebAssembly",
-        "meaning": ".NET in the browser"
+        "meaning": "Runs in the browser on .NET WebAssembly"
       },
       {
         "write": "InteractiveAuto",
-        "meaning": "Server, then WebAssembly"
+        "meaning": "Server first, WebAssembly once it is downloaded"
       },
       {
-        "write": "prerender: false",
-        "meaning": "Skip prerendering"
+        "write": "new InteractiveServerRenderMode(prerender: false)",
+        "meaning": "Turn prerendering off"
       },
       {
-        "write": "AddInteractiveServerComponents()",
-        "meaning": "Services setup"
+        "write": "[StreamRendering]",
+        "meaning": "Static SSR page: send the page now, stream the rest when async work ends"
       },
       {
-        "write": "AddInteractiveServerRenderMode()",
-        "meaning": "Endpoint setup"
+        "write": "[ExcludeFromInteractiveRouting]",
+        "meaning": "Keep a page static SSR in an interactive app (.NET 9+)"
+      },
+      {
+        "write": "AddInteractiveServerComponents() / AddInteractiveWebAssemblyComponents()",
+        "meaning": "Program.cs: register the services"
+      },
+      {
+        "write": "AddInteractiveServerRenderMode() / AddInteractiveWebAssemblyRenderMode()",
+        "meaning": "Program.cs: enable the endpoints"
       }
     ]
   },
   {
-    "section": "Parameters",
+    "section": "Parameters and attributes",
     "rows": [
       {
         "write": "[Parameter]",
-        "meaning": "From parent"
+        "meaning": "Set by the parent"
       },
       {
-        "write": "[EditorRequired]",
-        "meaning": "Warn if missing"
+        "write": "[Parameter, EditorRequired]",
+        "meaning": "Warn when the parent leaves it out"
+      },
+      {
+        "write": "[Parameter(CaptureUnmatchedValues = true)]",
+        "meaning": "Collect attributes the component doesn't declare"
       },
       {
         "write": "[CascadingParameter]",
-        "meaning": "From an ancestor"
+        "meaning": "From an ancestor CascadingValue, matched by type or Name"
       },
       {
-        "write": "[SupplyParameterFromQuery]",
-        "meaning": "From query string"
+        "write": "[SupplyParameterFromQuery(Name = \"q\")]",
+        "meaning": "From the query string"
       },
       {
         "write": "[SupplyParameterFromForm]",
-        "meaning": "From a posted form"
+        "meaning": "From a posted form (static SSR)"
       },
       {
-        "write": "EventCallback<T>",
-        "meaning": "Child → parent event"
+        "write": "[Inject]",
+        "meaning": "Inject a service into a property (code-behind)"
+      },
+      {
+        "write": "[PersistentState]",
+        "meaning": "Keep a prerendered value for the interactive render (.NET 10)"
+      },
+      {
+        "write": "[Authorize] / [AllowAnonymous]",
+        "meaning": "Who may route to a page"
+      },
+      {
+        "write": "EventCallback / EventCallback<T>",
+        "meaning": "A child-to-parent event; re-renders the parent"
       },
       {
         "write": "RenderFragment",
-        "meaning": "Markup parameter"
+        "meaning": "A piece of markup passed as a parameter (ChildContent)"
       },
       {
         "write": "RenderFragment<T>",
-        "meaning": "Template with context"
+        "meaning": "A template that takes a value (context)"
       }
     ]
   },
@@ -216,93 +422,254 @@
     "section": "Built-in components",
     "rows": [
       {
-        "write": "EditForm",
-        "meaning": "Form + EditContext"
+        "write": "Router",
+        "meaning": "Matches the URL to a page; NotFoundPage for unknown URLs"
       },
       {
-        "write": "DataAnnotationsValidator",
-        "meaning": "Attribute validation"
+        "write": "RouteView",
+        "meaning": "Renders the matched page in its layout"
       },
       {
-        "write": "ValidationSummary / ValidationMessage",
-        "meaning": "Show errors"
+        "write": "AuthorizeRouteView",
+        "meaning": "RouteView that checks [Authorize]"
       },
       {
-        "write": "InputText, InputNumber, InputDate, InputSelect, InputCheckbox, InputFile",
-        "meaning": "Inputs"
+        "write": "LayoutView",
+        "meaning": "Render content inside a given layout"
+      },
+      {
+        "write": "FocusOnNavigate",
+        "meaning": "Focus an element (Selector=\"h1\") after navigation"
       },
       {
         "write": "NavLink",
-        "meaning": "Link with active class"
+        "meaning": "A link that gets the active class on its page"
       },
       {
-        "write": "AuthorizeView",
-        "meaning": "Auth-dependent UI"
-      },
-      {
-        "write": "Virtualize",
-        "meaning": "Windowed list"
-      },
-      {
-        "write": "ErrorBoundary",
-        "meaning": "Catch render errors"
+        "write": "NavigationLock",
+        "meaning": "Intercept navigation: confirm before leaving"
       },
       {
         "write": "CascadingValue",
-        "meaning": "Provide to descendants"
+        "meaning": "Provide a value to every descendant"
+      },
+      {
+        "write": "CascadingAuthenticationState",
+        "meaning": "Cascade the authentication state"
+      },
+      {
+        "write": "AuthorizeView",
+        "meaning": "Show content by sign-in, role or policy"
       },
       {
         "write": "DynamicComponent",
-        "meaning": "Render a Type"
+        "meaning": "Render a component chosen by Type at run time"
+      },
+      {
+        "write": "ErrorBoundary",
+        "meaning": "Catch errors from its children and show ErrorContent"
       },
       {
         "write": "SectionOutlet / SectionContent",
-        "meaning": "Fill a layout slot"
+        "meaning": "A slot in a layout, filled from a page"
       },
       {
-        "write": "HeadOutlet / PageTitle / HeadContent",
-        "meaning": "Edit <head>"
+        "write": "HeadOutlet",
+        "meaning": "Where PageTitle and HeadContent go in <head>"
+      },
+      {
+        "write": "PageTitle",
+        "meaning": "Set the page's <title>"
+      },
+      {
+        "write": "HeadContent",
+        "meaning": "Add tags to <head>"
+      },
+      {
+        "write": "Virtualize",
+        "meaning": "Render only the visible rows of a long list"
+      },
+      {
+        "write": "EditForm",
+        "meaning": "A form with an EditContext and validation"
+      },
+      {
+        "write": "AntiforgeryToken",
+        "meaning": "The anti-forgery field for a plain <form>"
+      },
+      {
+        "write": "FormMappingScope",
+        "meaning": "Name a scope for [SupplyParameterFromForm] in nested forms"
+      },
+      {
+        "write": "DataAnnotationsValidator",
+        "meaning": "Validate with [Required], [Range]…"
+      },
+      {
+        "write": "ValidationSummary",
+        "meaning": "All validation messages"
+      },
+      {
+        "write": "ValidationMessage",
+        "meaning": "Messages for one field: For=\"() => model.Name\""
+      },
+      {
+        "write": "InputText / InputTextArea",
+        "meaning": "Text"
+      },
+      {
+        "write": "InputNumber",
+        "meaning": "Numbers"
+      },
+      {
+        "write": "InputDate",
+        "meaning": "Dates and times"
+      },
+      {
+        "write": "InputCheckbox",
+        "meaning": "A bool"
+      },
+      {
+        "write": "InputSelect",
+        "meaning": "A drop-down"
+      },
+      {
+        "write": "InputRadioGroup / InputRadio",
+        "meaning": "Radio buttons"
+      },
+      {
+        "write": "InputFile",
+        "meaning": "Pick files to upload"
+      },
+      {
+        "write": "InputHidden",
+        "meaning": "A hidden field bound to the model"
+      },
+      {
+        "write": "ImportMap",
+        "meaning": "Write the import map for fingerprinted JS modules"
+      },
+      {
+        "write": "ResourcePreloader",
+        "meaning": "Preload the framework's static assets (.NET 10)"
       },
       {
         "write": "QuickGrid",
-        "meaning": "Data grid (package)"
+        "meaning": "Data grid (package Microsoft.AspNetCore.Components.QuickGrid)"
+      },
+      {
+        "write": "PropertyColumn / TemplateColumn",
+        "meaning": "QuickGrid columns: a property, or your own markup"
+      },
+      {
+        "write": "Paginator",
+        "meaning": "Page buttons for a QuickGrid's PaginationState"
       }
     ]
   },
   {
-    "section": "Interop & services",
+    "section": "Interop and services",
     "rows": [
       {
-        "write": "IJSRuntime.InvokeAsync<T>",
-        "meaning": "Call JS, get result"
+        "write": "IJSRuntime.InvokeAsync<T>(\"fn\", args)",
+        "meaning": "Call JS and get a result"
       },
       {
-        "write": "InvokeVoidAsync",
+        "write": "InvokeVoidAsync(\"fn\", args)",
         "meaning": "Call JS, no result"
       },
       {
+        "write": "InvokeAsync<IJSObjectReference>(\"import\", \"./X.razor.js\")",
+        "meaning": "Load a JS module"
+      },
+      {
         "write": "DotNetObjectReference.Create(this)",
-        "meaning": "Pass .NET to JS"
+        "meaning": "Pass a .NET object to JS; dispose it"
       },
       {
         "write": "[JSInvokable]",
-        "meaning": "Callable from JS"
+        "meaning": "A .NET method JS can call with invokeMethodAsync"
       },
       {
-        "write": "NavigationManager.NavigateTo",
-        "meaning": "Navigate"
+        "write": "NavigationManager.NavigateTo(url, forceLoad)",
+        "meaning": "Go to a URL"
+      },
+      {
+        "write": "NavigationManager.Refresh(forceReload)",
+        "meaning": "Refresh the current page (.NET 8+)"
+      },
+      {
+        "write": "NavigationManager.NotFound()",
+        "meaning": "Show the not-found page (.NET 10)"
+      },
+      {
+        "write": "NavigationManager.Uri / LocationChanged",
+        "meaning": "The current URL, and an event when it changes"
       },
       {
         "write": "AuthenticationStateProvider",
-        "meaning": "Current user"
+        "meaning": "The current user"
       },
       {
         "write": "PersistentComponentState",
-        "meaning": "Keep prerender data"
+        "meaning": "Hand prerendered data to the interactive render"
+      },
+      {
+        "write": "HttpClient.GetFromJsonAsync<T>",
+        "meaning": "Call a JSON API"
+      },
+      {
+        "write": "IStringLocalizer<T>",
+        "meaning": "Translated strings: Loc[\"Key\"]"
       },
       {
         "write": "AddScoped / AddSingleton / AddTransient",
-        "meaning": "DI lifetimes"
+        "meaning": "DI lifetimes; Scoped is per circuit on the server"
+      }
+    ]
+  },
+  {
+    "section": "Program.cs",
+    "rows": [
+      {
+        "write": "builder.Services.AddRazorComponents()",
+        "meaning": "Register Blazor"
+      },
+      {
+        "write": "app.MapRazorComponents<App>()",
+        "meaning": "Serve the root component"
+      },
+      {
+        "write": "app.MapStaticAssets()",
+        "meaning": "Serve compressed, fingerprinted static files (.NET 9+)"
+      },
+      {
+        "write": "app.UseAntiforgery()",
+        "meaning": "Anti-forgery for forms"
+      },
+      {
+        "write": "AddCascadingAuthenticationState()",
+        "meaning": "Cascade the user to every component"
+      },
+      {
+        "write": "AddCascadingValue(sp => …)",
+        "meaning": "A root-level cascading value"
+      },
+      {
+        "write": "AddValidation()",
+        "meaning": "Nested validation with [ValidatableType] (.NET 10)"
+      },
+      {
+        "write": "AddLocalization() / UseRequestLocalization(…)",
+        "meaning": "Cultures and translated strings"
+      },
+      {
+        "write": "AddSignalR() / MapHub<ChatHub>(\"/chathub\")",
+        "meaning": "A SignalR hub"
+      },
+      {
+        "write": "AddAdditionalAssemblies(typeof(Client._Imports).Assembly)",
+        "meaning": "Pages from the WebAssembly client project"
       }
     ]
   }

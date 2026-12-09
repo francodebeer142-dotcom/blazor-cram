@@ -1,0 +1,7 @@
+{
+  "title": "Records compare by value",
+  "topic": "state",
+  "kind": "program",
+  "prompt": "<p>Two records, then two classes, with the same data.</p>",
+  "predict": "What does the program print?"
+}

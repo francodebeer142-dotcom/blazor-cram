@@ -1,0 +1,7 @@
+{
+  "title": "When does LINQ run?",
+  "topic": "comp",
+  "kind": "program",
+  "prompt": "<p>The query is written before the list changes.</p>",
+  "predict": "What does the program print?"
+}

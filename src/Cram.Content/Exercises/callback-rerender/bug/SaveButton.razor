@@ -1,0 +1,5 @@
+<button @onclick="() => OnSave?.Invoke()">Save</button>
+
+@code {
+    [Parameter] public Action? OnSave { get; set; }
+}

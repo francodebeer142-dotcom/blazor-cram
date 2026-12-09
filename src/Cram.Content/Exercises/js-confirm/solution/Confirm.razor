@@ -1,0 +1,14 @@
+@inject IJSRuntime JS
+
+<button @onclick="Delete">Delete</button>
+<p>@status</p>
+
+@code {
+    string status = "Nothing yet";
+
+    async Task Delete()
+    {
+        var sure = await JS.⟦InvokeAsync<bool>⟧("confirm", ⟦"Delete?"⟧);
+        status = sure ? "Deleted" : "Kept";
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Numbers in two cultures",
+  "topic": "l10n",
+  "kind": "program",
+  "prompt": "<p>Print 1234.5 with two decimals and a thousands separator (format <code>N2</code>) for <code>en-US</code>, then for <code>de-DE</code>. Pass the culture explicitly; never rely on the computer's own.</p>",
+  "bug": "<p>The German line uses English separators.</p>"
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Pattern matching on types",
+  "topic": "comp",
+  "kind": "program",
+  "prompt": "<p>Print each shape's area to one decimal place with a switch expression on the type: a circle is π·r², a rectangle is w·h.</p>",
+  "bug": "<p>The circle\\'s area is wrong.</p>"
+}

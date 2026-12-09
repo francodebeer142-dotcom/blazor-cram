@@ -1,0 +1,8 @@
+<div class="spot" @onclick="Clicked">Click me</div>
+<p>@message</p>
+
+@code {
+    string message = "Not clicked yet";
+
+    void Clicked(⟦MouseEventArgs⟧ e) => message = $"Clicked at {⟦e.ClientX⟧}, {⟦e.ClientY⟧}";
+}

@@ -1,0 +1,8 @@
+{
+  "title": "A literal @",
+  "topic": "comp",
+  "kind": "components",
+  "preview": "Handle",
+  "prompt": "<p>Read the component.</p>",
+  "predict": "What text does the page show?"
+}
